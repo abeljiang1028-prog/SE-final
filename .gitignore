@@ -12,3 +12,5 @@ venv/
 
 # VS Code 個人設定
 .vscode/
+!.env.example
+*_backup.sql
