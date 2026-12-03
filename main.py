@@ -45,12 +45,15 @@ def home():
 def test_db():
     with get_db() as conn:
         with conn.cursor() as cur:
-            cur.execute(
-                "SELECT current_database() AS database"
-            )
+            cur.execute("""
+                SELECT
+                    current_database() AS database,
+                    current_user AS db_user
+            """)
             result = cur.fetchone()
 
     return {
         "status": "success",
-        "database": result["database"]
+        "database": result["database"],
+        "db_user": result["db_user"]
     }
