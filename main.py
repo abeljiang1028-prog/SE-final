@@ -8,6 +8,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from db import get_db
 from routes.auth import router as auth_router
 from routes.admin import router as admin_router
+from routes.borrow import router as borrow_router
 
 load_dotenv()
 
@@ -34,6 +35,7 @@ app.add_middleware(
 # 加入帳號系統路由
 app.include_router(auth_router)
 app.include_router(admin_router)
+app.include_router(borrow_router)
 
 
 @app.get("/")

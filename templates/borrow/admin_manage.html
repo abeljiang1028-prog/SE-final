@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% set status_labels = {
+  "pending": "待審核",
+  "approved": "已核准",
+  "rejected": "已退件",
+  "cancelled": "已取消",
+  "checked_out": "已借出",
+  "returned": "已歸還"
+} %}
+
+{% block title %}管理員審核與領還管理 - 空間/物品預約借用{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>管理員借用審核、領用與歸還管理</h2>
+  <p class="muted">
+    核准申請單時，系統會自動將同一教室、同一日期、重疊節次的其他「待審核」申請單退件；領用鑰匙或物品時請註記「領用借出」，歸還後請按「確認歸還」[cite: 4]。
+  </p>
+
+  <form method="get" action="/borrow/admin" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px;">
+    <label for="status_filter" style="margin: 0;">狀態篩選：</label>
+    <select id="status_filter" name="status" style="width: auto;" onchange="this.form.submit()">
+      <option value="all" {% if status_filter == 'all' %}selected{% endif %}>全部紀錄</option>
+      <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>待審核 (pending)</option>
+      <option value="approved" {% if status_filter == 'approved' %}selected{% endif %}>已核准 (approved)</option>
+      <option value="checked_out" {% if status_filter == 'checked_out' %}selected{% endif %}>已借出 (checked_out)</option>
+      <option value="returned" {% if status_filter == 'returned' %}selected{% endif %}>已歸還 (returned)</option>
+      <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>已退件 (rejected)</option>
+    </select>
+  </form>
+
+  {% if not requests %}
+    <p class="muted">目前沒有符合條件的借用紀錄。</p>
+  {% else %}
+    <div style="overflow-x: auto;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>單號</th>
+            <th>申請人</th>
+            <th>教室與時段</th>
+            <th>借用物品</th>
+            <th>用途</th>
+            <th>狀態</th>
+            <th>審核 / 領還操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for req in requests %}
+            <tr>
+              <td>#{{ req.id }}</td>
+              <td>
+                <strong>{{ req.user_name }}</strong><br />
+                <span class="muted">@{{ req.user_username }}</span>
+              </td>
+              <td>
+                <strong>{{ req.room_code }} {{ req.room_name }}</strong><br />
+                {{ req.borrow_date.isoformat() }}（第 {{ req.start_period }}～{{ req.end_period }} 節）
+              </td>
+              <td>
+                {% if req.items %}
+                  {% for it in req.items %}
+                    <div>{{ it.item_name }} × {{ it.quantity }}</div>
+                  {% endfor %}
+                {% else %}
+                  <span class="muted">僅借用教室</span>
+                {% endif %}
+              </td>
+              <td>{{ req.purpose or "-" }}</td>
+              <td>
+                <span class="badge st-{{ req.status }}">
+                  {{ status_labels.get(req.status, req.status) }}
+                </span>
+                {% if req.review_comment %}
+                  <div class="muted" style="margin-top: 4px;">意見：{{ req.review_comment }}</div>
+                {% endif %}
+                {% if req.checked_out_at %}
+                  <div class="muted">借出：{{ req.checked_out_at.strftime("%m-%d %H:%M") }}</div>
+                {% endif %}
+                {% if req.returned_at %}
+                  <div class="muted">歸還：{{ req.returned_at.strftime("%m-%d %H:%M") }}</div>
+                {% endif %}
+              </td>
+              <td style="min-width: 240px;">
+                {% if req.status == 'pending' %}
+                  <form action="/borrow/admin/{{ req.id }}/review" method="post">
+                    <div class="field" style="margin-bottom: 8px;">
+                      <input
+                        type="text"
+                        name="review_comment"
+                        placeholder="審核意見（選填）"
+                      />
+                    </div>
+                    <div style="display: flex; gap: 6px;">
+                      <button type="submit" name="decision" value="approve" class="btn btn-primary btn-sm">
+                        核准通過
+                      </button>
+                      <button type="submit" name="decision" value="reject" class="btn btn-danger btn-sm">
+                        退件
+                      </button>
+                    </div>
+                  </form>
+                {% elif req.status == 'approved' %}
+                  <form action="/borrow/admin/{{ req.id }}/checkout" method="post">
+                    <button type="submit" class="btn btn-primary btn-sm">
+                      註記領用借出
+                    </button>
+                  </form>
+                {% elif req.status == 'checked_out' %}
+                  <form action="/borrow/admin/{{ req.id }}/return" method="post">
+                    <button type="submit" class="btn btn-secondary btn-sm">
+                      確認歸還
+                    </button>
+                  </form>
+                {% else %}
+                  <span class="muted">已完成或已結案</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
