@@ -251,4 +251,97 @@ $("cancelBtn").onclick = () => {
 
 $("searchInput").addEventListener("input", renderTable);
 
+// ==============================
+// 360° 全景照片管理
+// ==============================
+
+let adminPanoramaViewer = null;
+
+function clearPanoramaPreview() {
+    if (adminPanoramaViewer) {
+        adminPanoramaViewer.destroy();
+        adminPanoramaViewer = null;
+    }
+
+    $("adminPanorama").innerHTML = "";
+    $("adminPanorama").hidden = true;
+}
+
+function previewPanorama() {
+    clearPanoramaPreview();
+
+    const url = $("panorama_url").value.trim();
+
+    if (!url) {
+        $("panoramaStatus").textContent =
+            "請先輸入全景照片路徑";
+        return;
+    }
+
+    try {
+        const imageURL = new URL(url, window.location.origin);
+
+        if (!["http:", "https:"].includes(imageURL.protocol)) {
+            throw new Error("不支援的圖片路徑");
+        }
+
+        $("adminPanorama").hidden = false;
+
+        $("panoramaStatus").textContent =
+            "正在載入全景照片...";
+
+        adminPanoramaViewer = pannellum.viewer("adminPanorama", {
+            type: "equirectangular",
+            panorama: imageURL.href,
+            autoLoad: true,
+            autoRotate: -2,
+            showZoomCtrl: true,
+            showFullscreenCtrl: true,
+            compass: false,
+            hfov: 100
+        });
+
+        adminPanoramaViewer.on("load", function () {
+            $("panoramaStatus").textContent =
+                "全景照片載入成功";
+        });
+
+        adminPanoramaViewer.on("error", function () {
+            $("panoramaStatus").textContent =
+                "載入失敗，請確認圖片路徑是否正確";
+        });
+
+    } catch (error) {
+        clearPanoramaPreview();
+
+        $("panoramaStatus").textContent =
+            "無法載入全景照片：" + error.message;
+    }
+}
+
+$("previewPanoramaBtn").onclick = previewPanorama;
+
+$("removePanoramaBtn").onclick = function () {
+    $("panorama_url").value = "";
+
+    clearPanoramaPreview();
+
+    $("panoramaStatus").textContent =
+        "已清除全景照片路徑，請按儲存資料確認變更";
+};
+
+$("panorama_url").addEventListener("input", function () {
+    clearPanoramaPreview();
+
+    $("panoramaStatus").textContent =
+        "路徑已變更，請按預覽全景";
+});
+
+dialog.addEventListener("close", function () {
+    clearPanoramaPreview();
+
+    $("panoramaStatus").textContent =
+        "尚未預覽全景照片";
+});
+
 loadRooms();

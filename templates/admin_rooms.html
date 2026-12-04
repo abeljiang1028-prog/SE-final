@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>空間管理後台</title>
-    <link rel="stylesheet" href="/static/css/admin_rooms.css">
+    <link rel="stylesheet" href="/static/css/admin_rooms.css?v=2">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
 </head>
 <body>
 
@@ -111,10 +112,32 @@
                 <input id="image_url" placeholder="/static/images/room.jpg">
             </label>
 
-            <label class="full">
-                環景照片路徑
-                <input id="panorama_url">
-            </label>
+            <div class="full panorama-section">
+
+                <label>
+                    360° 全景照片路徑
+                    <input id="panorama_url"
+                        placeholder="/static/panoramas/112.jpg">
+                </label>
+
+                <div class="panorama-actions">
+                    <button type="button" id="previewPanoramaBtn">
+                        預覽全景
+                    </button>
+
+                    <button type="button" id="removePanoramaBtn"
+                            class="secondary">
+                        移除全景
+                    </button>
+                </div>
+
+            <div id="adminPanorama" hidden></div>
+
+    <p id="panoramaStatus">
+        尚未預覽全景照片
+    </p>
+
+</div>
 
             <label>
                 地圖 X 座標
@@ -140,6 +163,7 @@
 
 <footer>國立暨南國際大學｜管院空間管理系統</footer>
 
-<script src="/static/js/admin_rooms.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+<script src="/static/js/admin_rooms.js?v=2"></script>
 </body>
 </html>

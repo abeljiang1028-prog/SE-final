@@ -232,6 +232,87 @@ function showFloorMap(room) {
         "目前位置：" + room.code + "｜" + room.name;
 }
 
+// 360° 全景瀏覽
+
+function showPanorama(room) {
+
+    const container = $("panorama");
+    const message = $("panoramaMessage");
+
+    const url = safeURL(room.panorama_url);
+
+    // 檢查是否有全景照片
+
+    if (!url) {
+        container.style.display = "none";
+        message.textContent = "尚未提供全景照片";
+        return;
+    }
+
+    // 檢查 Pannellum 是否成功載入
+
+    if (typeof pannellum === "undefined") {
+        message.textContent = "無法載入全景瀏覽器";
+        return;
+    }
+
+    container.style.display = "block";
+
+    // 測試照片提示
+
+    if (new URL(url).pathname === "/static/panoramas/test.jpg") {
+        message.textContent = "測試用全景照片，非實際教室";
+    } else {
+        message.textContent = "拖曳滑鼠旋轉視角，使用滾輪縮放";
+    }
+
+    // 建立全景瀏覽器
+
+    requestAnimationFrame(function () {
+
+        try {
+
+            const viewer = pannellum.viewer("panorama", {
+
+                type: "equirectangular",
+
+                panorama: url,
+
+                autoLoad: true,
+
+                autoRotate: -2,
+
+                showControls: true,
+
+                showFullscreenCtrl: true,
+
+                showZoomCtrl: true,
+
+                mouseZoom: true,
+
+                draggable: true,
+
+                compass: false,
+
+                hfov: 100,
+
+                minHfov: 50,
+
+                maxHfov: 120
+
+            });
+
+            viewer.on("error", function () {
+                message.textContent = "無法載入全景照片";
+            });
+
+        } catch (error) {
+            message.textContent = "全景瀏覽器初始化失敗";
+        }
+
+    });
+}
+
 async function loadRoomDetail() {
 
     try {
@@ -262,7 +343,7 @@ async function loadRoomDetail() {
         showEquipment(room.equipment);
         showDescription(room.description);
         showFloorMap(room);
-
+        showPanorama(room);
         $("message").hidden = true;
         $("detailContent").hidden = false;
 
