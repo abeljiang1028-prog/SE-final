@@ -204,24 +204,6 @@ button.secondary {
     padding: 10px 0;
 }
 
-dialog {
-    width: 90%;
-    max-width: 650px;
-    border: none;
-    border-radius: 16px;
-    padding: 28px;
-    color: #243746;
-}
-
-dialog::backdrop {
-    background: #00000080;
-}
-
-#roomDetail {
-    margin-top: 20px;
-    line-height: 1.8;
-}
-
 footer {
     text-align: center;
     padding: 30px;
@@ -247,4 +229,38 @@ footer {
     .hero h1 {
         font-size: 28px;
     }
+}
+
+/* 空間卡片排版優化 */
+
+.room-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.room-image {
+    display: block;
+    flex-shrink: 0;
+}
+
+.room-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.room-content p {
+    margin: 6px 0;
+}
+
+.room-content .detail-btn {
+    margin-top: auto;
+}
+
+.room-content p:last-of-type {
+    margin-bottom: 20px;
+}
+
+.room-content > span {
+    align-self: flex-start;
 }

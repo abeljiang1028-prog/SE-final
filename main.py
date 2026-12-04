@@ -86,3 +86,11 @@ def admin_rooms_page(
         request=request,
         name="admin_rooms.html"
     )
+
+@app.get("/rooms-page/{room_id}", response_class=HTMLResponse)
+def room_detail_page(request: Request, room_id: int):
+    return templates.TemplateResponse(
+        request=request,
+        name="room_detail.html",
+        context={"room_id": room_id}
+    )

@@ -2,8 +2,6 @@ const searchForm = document.getElementById("searchForm");
 const roomList = document.getElementById("roomList");
 const resultCount = document.getElementById("resultCount");
 const message = document.getElementById("message");
-const roomDialog = document.getElementById("roomDialog");
-const roomDetail = document.getElementById("roomDetail");
 
 function escapeHTML(value) {
     const div = document.createElement("div");
@@ -103,7 +101,6 @@ async function loadRooms() {
                     <p>樓層：${escapeHTML(room.floor)}</p>
                     <p>容量：${escapeHTML(room.capacity)} 人</p>
                     <p>設備：${escapeHTML(room.equipment || "未提供")}</p>
-                    <p>${escapeHTML(room.description || "暫無介紹")}</p>
 
                     <button class="detail-btn">
                         查看詳細資訊
@@ -113,7 +110,8 @@ async function loadRooms() {
 
             card.querySelector(".detail-btn")
                 .addEventListener("click", function () {
-                    showRoomDetail(room.id);
+                    window.location.href =
+                        "/rooms-page/" + encodeURIComponent(room.id);
                 });
 
             roomList.appendChild(card);
@@ -121,38 +119,6 @@ async function loadRooms() {
 
     } catch (error) {
         message.textContent = error.message;
-    }
-}
-
-async function showRoomDetail(roomId) {
-    roomDetail.textContent = "載入中...";
-    roomDialog.showModal();
-
-    try {
-        const response = await fetch(
-            "/rooms/" + encodeURIComponent(roomId)
-        );
-
-        const room = await response.json();
-
-        if (!response.ok) {
-            throw new Error("無法取得空間詳細資料");
-        }
-
-        roomDetail.innerHTML = `
-            ${roomImage(room)}
-
-            <h2>${escapeHTML(room.code)}｜
-                ${escapeHTML(room.name)}</h2>
-
-            <p>樓層：${escapeHTML(room.floor)}</p>
-            <p>容量：${escapeHTML(room.capacity)} 人</p>
-            <p>設備：${escapeHTML(room.equipment || "未提供")}</p>
-            <p>介紹：${escapeHTML(room.description || "未提供")}</p>
-        `;
-
-    } catch (error) {
-        roomDetail.textContent = error.message;
     }
 }
 
