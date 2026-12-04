@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+from psycopg.errors import UniqueViolation
 
 from db import get_db
 from routes.admin import require_admin
@@ -11,9 +12,9 @@ router = APIRouter(
 )
 # 空間新增資料格式
 class RoomCreate(BaseModel):
-    code: str
-    name: str
-    floor: str
+    code: str = Field(min_length=1)
+    name: str = Field(min_length=1)
+    floor: str = Field(min_length=1)
     capacity: int = Field(gt=0)
     equipment: str | None = None
     description: str | None = None
@@ -22,6 +23,15 @@ class RoomCreate(BaseModel):
     map_x: float | None = None
     map_y: float | None = None
 
+    @field_validator("code", "name", "floor")
+    @classmethod
+    def validate_text(cls, value: str):
+        value = value.strip()
+
+        if not value:
+            raise ValueError("欄位不得為空白")
+
+        return value
 
 # 1. 查詢所有空間
 @router.get("/")
@@ -32,6 +42,13 @@ def get_rooms(
     max_capacity: int = Query(default=None, ge=0),
     equipment: str = Query(default=None, description="設備")
 ):
+    if min_capacity is not None and max_capacity is not None:
+        if min_capacity > max_capacity:
+            raise HTTPException(
+                status_code=400,
+                detail="最低容量不得大於最高容量"
+            )
+        
     sql = """
         SELECT *
         FROM rooms
@@ -98,40 +115,47 @@ def create_room(
     room: RoomCreate,
     admin=Depends(require_admin)
 ):
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute(
-                """
-                INSERT INTO rooms (
-                    code,
-                    name,
-                    floor,
-                    capacity,
-                    equipment,
-                    description,
-                    image_url,
-                    panorama_url,
-                    map_x,
-                    map_y
+    try:
+        with get_db() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    INSERT INTO rooms (
+                        code,
+                        name,
+                        floor,
+                        capacity,
+                        equipment,
+                        description,
+                        image_url,
+                        panorama_url,
+                        map_x,
+                        map_y
+                    )
+                    VALUES (
+                        %(code)s,
+                        %(name)s,
+                        %(floor)s,
+                        %(capacity)s,
+                        %(equipment)s,
+                        %(description)s,
+                        %(image_url)s,
+                        %(panorama_url)s,
+                        %(map_x)s,
+                        %(map_y)s
+                    )
+                    RETURNING *
+                    """,
+                    room.model_dump()
                 )
-                VALUES (
-                    %(code)s,
-                    %(name)s,
-                    %(floor)s,
-                    %(capacity)s,
-                    %(equipment)s,
-                    %(description)s,
-                    %(image_url)s,
-                    %(panorama_url)s,
-                    %(map_x)s,
-                    %(map_y)s
-                )
-                RETURNING *
-                """,
-                room.model_dump()
-            )
 
-            new_room = cur.fetchone()
+                new_room = cur.fetchone()
+
+    except UniqueViolation:
+        raise HTTPException(
+            status_code=409,
+            detail="此空間編號已存在"
+        )
 
     return {
         "message": "空間新增成功",
@@ -145,29 +169,36 @@ def update_room(
     room: RoomCreate,
     admin=Depends(require_admin)
 ):
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute(
-                """
-                UPDATE rooms
-                SET
-                    code = %(code)s,
-                    name = %(name)s,
-                    floor = %(floor)s,
-                    capacity = %(capacity)s,
-                    equipment = %(equipment)s,
-                    description = %(description)s,
-                    image_url = %(image_url)s,
-                    panorama_url = %(panorama_url)s,
-                    map_x = %(map_x)s,
-                    map_y = %(map_y)s
-                WHERE id = %(id)s
-                RETURNING *
-                """,
-                {**room.model_dump(), "id": room_id}
-            )
+    try:
+        with get_db() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    UPDATE rooms
+                    SET
+                        code = %(code)s,
+                        name = %(name)s,
+                        floor = %(floor)s,
+                        capacity = %(capacity)s,
+                        equipment = %(equipment)s,
+                        description = %(description)s,
+                        image_url = %(image_url)s,
+                        panorama_url = %(panorama_url)s,
+                        map_x = %(map_x)s,
+                        map_y = %(map_y)s
+                    WHERE id = %(id)s
+                    RETURNING *
+                    """,
+                    {**room.model_dump(), "id": room_id}
+                )
 
-            updated_room = cur.fetchone()
+                updated_room = cur.fetchone()
+
+    except UniqueViolation:
+        raise HTTPException(
+            status_code=409,
+            detail="此空間編號已存在"
+        )
 
     if not updated_room:
         raise HTTPException(
