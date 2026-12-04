@@ -1,0 +1,336 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, "Microsoft JhengHei", sans-serif;
+    background: #f1f5f9;
+    color: #243746;
+}
+
+header {
+    background: #183449;
+    color: white;
+    padding: 22px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.brand {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 20px;
+    padding-bottom: 8px;
+}
+
+nav a.active {
+    border-bottom: 3px solid #7dd3fc;
+}
+
+main {
+    max-width: 1250px;
+    margin: auto;
+    padding: 35px 24px;
+}
+
+.hero {
+    background: linear-gradient(120deg, #183449, #316782);
+    color: white;
+    padding: 45px;
+    border-radius: 18px;
+    margin-bottom: 30px;
+}
+
+.hero h1 {
+    font-size: 38px;
+    margin: 12px 0;
+}
+
+.subtitle {
+    letter-spacing: 4px;
+    font-size: 13px;
+    color: #bae6fd;
+}
+
+.panel {
+    background: white;
+    padding: 28px;
+    border-radius: 16px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 20px #00000008;
+}
+
+h2 {
+    margin-top: 0;
+    font-size: 22px;
+}
+
+#floorButtons {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+}
+
+#floorButtons button {
+    background: #e2e8f0;
+    color: #334155;
+    border: none;
+    border-radius: 10px;
+    padding: 18px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#floorButtons button:hover {
+    background: #cbd5e1;
+}
+
+#floorButtons button.active {
+    background: #183449;
+    color: white;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    margin: 0;
+}
+
+#originalImage {
+    color: #0369a1;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+#mapContainer {
+    position: relative;
+    width: 100%;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+#floorImage {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+#mapMarkers {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.source {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 0;
+}
+
+.source a {
+    color: #0369a1;
+    text-decoration: none;
+}
+
+#roomCount {
+    color: #64748b;
+    font-size: 14px;
+}
+
+#floorRoomList {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.floor-room-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    transition: 0.2s;
+}
+
+.floor-room-card:hover {
+    border-color: #316782;
+    background: #f8fafc;
+    transform: translateY(-3px);
+}
+
+.room-code {
+    display: inline-block;
+    background: #e0f2fe;
+    color: #0369a1;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+.floor-room-card h3 {
+    margin: 5px 0;
+}
+
+.floor-room-card p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0;
+}
+
+.room-link {
+    display: block;
+    width: 100%;
+    margin-top: auto;
+    background: #183449;
+    color: white;
+    padding: 12px;
+    border-radius: 8px;
+    text-align: center;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.room-link:hover {
+    background: #316782;
+}
+
+#message {
+    color: #64748b;
+    line-height: 1.8;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+@media (max-width: 900px) {
+
+    #floorRoomList {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    main {
+        padding: 20px 15px;
+    }
+
+    .hero {
+        padding: 25px;
+    }
+
+    .hero h1 {
+        font-size: 28px;
+    }
+
+    .panel {
+        padding: 18px;
+    }
+
+    #floorButtons {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    #floorRoomList {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+/* 教室位置標記 */
+
+.map-marker {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    pointer-events: auto;
+    cursor: pointer;
+    z-index: 5;
+    text-decoration: none;
+}
+
+/* 紅色定位圖示 */
+
+.map-pin {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    background: #dc2626;
+    border: 2px solid white;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    box-shadow: 0 2px 6px #00000040;
+}
+
+.map-pin::after {
+    content: "";
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: white;
+    border-radius: 50%;
+    top: 6px;
+    left: 6px;
+}
+
+/* 教室名稱提示 */
+
+.marker-label {
+    position: absolute;
+    bottom: 35px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #183449;
+    color: white;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: bold;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: 0.2s;
+}
+
+/* 滑鼠移入標記 */
+
+.map-marker:hover,
+.map-marker:focus-visible {
+    z-index: 20;
+}
+
+.map-marker:hover .marker-label,
+.map-marker:focus-visible .marker-label {
+    opacity: 1;
+    visibility: visible;
+}
+
+.map-marker:hover .map-pin {
+    background: #b91c1c;
+    transform: rotate(-45deg) scale(1.15);
+}

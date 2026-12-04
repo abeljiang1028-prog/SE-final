@@ -136,6 +136,102 @@ function showDescription(description) {
     }
 }
 
+// 顯示教室所在樓層及位置
+
+function showFloorMap(room) {
+
+    const container = $("roomFloorMap");
+    const status = $("mapStatus");
+
+    container.replaceChildren();
+
+    const floors = ["B1", "1F", "2F", "3F", "4F", "5F"];
+
+    // 確認樓層是否有效
+
+    if (!floors.includes(room.floor)) {
+        status.textContent = "尚未提供此樓層平面圖";
+        return;
+    }
+
+    // 建立平面圖容器
+
+    const map = document.createElement("div");
+
+    map.className = "detail-map-container";
+
+    // 載入對應樓層圖片
+
+    const img = document.createElement("img");
+
+    img.className = "detail-map-image";
+
+    img.src = "/static/floorplans/" + room.floor + ".png";
+
+    img.alt = room.floor + " 樓層平面圖";
+
+    img.onerror = function () {
+        container.replaceChildren();
+        status.textContent = "無法載入樓層平面圖";
+    };
+
+    map.appendChild(img);
+
+    container.appendChild(map);
+
+    // 檢查教室是否已設定座標
+
+    if (room.map_x == null || room.map_y == null) {
+        status.textContent = "此空間尚未設定位置";
+        return;
+    }
+
+    const x = Number(room.map_x);
+    const y = Number(room.map_y);
+
+    // 檢查座標是否有效
+
+    if (
+        !Number.isFinite(x) ||
+        !Number.isFinite(y) ||
+        x < 0 || x > 100 ||
+        y < 0 || y > 100
+    ) {
+        status.textContent = "此空間的位置座標無效";
+        return;
+    }
+
+    // 建立教室定位標記
+
+    const marker = document.createElement("div");
+
+    marker.className = "detail-map-marker";
+
+    marker.style.left = x + "%";
+    marker.style.top = y + "%";
+
+    // 建立教室編號
+
+    const label = document.createElement("span");
+
+    label.className = "detail-marker-label";
+
+    label.textContent = room.code;
+
+    // 建立紅色定位圖示
+
+    const pin = document.createElement("div");
+
+    pin.className = "detail-map-pin";
+
+    marker.append(label, pin);
+
+    map.appendChild(marker);
+
+    status.textContent =
+        "目前位置：" + room.code + "｜" + room.name;
+}
+
 async function loadRoomDetail() {
 
     try {
@@ -165,6 +261,7 @@ async function loadRoomDetail() {
         showPhoto(room);
         showEquipment(room.equipment);
         showDescription(room.description);
+        showFloorMap(room);
 
         $("message").hidden = true;
         $("detailContent").hidden = false;

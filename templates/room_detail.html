@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>空間詳細資訊｜暨大管院</title>
-    <link rel="stylesheet" href="/static/css/room_detail.css?v=1">
+    <link rel="stylesheet" href="/static/css/room_detail.css?v=2">
 </head>
 
 <body data-room-id="{{ room_id }}">
@@ -13,6 +13,7 @@
     <div class="brand">NCNU｜暨大管院空間管理系統</div>
     <nav>
         <a href="/rooms-page">空間查詢</a>
+        <a href="/floorplans-page">樓層導覽</a>
     </nav>
 </header>
 
@@ -63,9 +64,14 @@
 
             <section class="panel">
                 <h2>樓層平面圖</h2>
-                <div class="placeholder">
-                    樓層平面圖建置中
-                </div>
+
+                <div id="roomFloorMap"></div>
+
+                <p id="mapStatus"></p>
+
+                <a id="floorGuideLink" href="/floorplans-page">
+                    查看完整樓層導覽 →
+                </a>
             </section>
 
             <section class="panel">
@@ -85,7 +91,7 @@
     國立暨南國際大學｜管院空間管理系統
 </footer>
 
-<script src="/static/js/room_detail.js?v=1"></script>
+<script src="/static/js/room_detail.js?v=2"></script>
 
 </body>
 </html>

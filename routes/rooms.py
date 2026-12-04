@@ -20,8 +20,8 @@ class RoomCreate(BaseModel):
     description: str | None = None
     image_url: str | None = None
     panorama_url: str | None = None
-    map_x: float | None = None
-    map_y: float | None = None
+    map_x: float | None = Field(default=None, ge=0, le=100)
+    map_y: float | None = Field(default=None, ge=0, le=100)
 
     @field_validator("code", "name", "floor")
     @classmethod
@@ -32,6 +32,11 @@ class RoomCreate(BaseModel):
             raise ValueError("欄位不得為空白")
 
         return value
+
+# 空間座標更新格式
+class RoomPosition(BaseModel):
+    map_x: float = Field(ge=0, le=100)
+    map_y: float = Field(ge=0, le=100)
 
 # 1. 查詢所有空間
 @router.get("/")
@@ -239,4 +244,42 @@ def delete_room(
     return {
         "message": "空間刪除成功",
         "room": deleted_room
+    }
+
+# 6. 更新空間位置座標（管理員）
+@router.patch("/{room_id}/position")
+def update_room_position(
+    room_id: int,
+    position: RoomPosition,
+    admin=Depends(require_admin)
+):
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE rooms
+                SET
+                    map_x = %s,
+                    map_y = %s
+                WHERE id = %s
+                RETURNING *
+                """,
+                (
+                    position.map_x,
+                    position.map_y,
+                    room_id
+                )
+            )
+
+            updated_room = cur.fetchone()
+
+    if not updated_room:
+        raise HTTPException(
+            status_code=404,
+            detail="找不到此空間"
+        )
+
+    return {
+        "message": "空間位置更新成功",
+        "room": updated_room
     }

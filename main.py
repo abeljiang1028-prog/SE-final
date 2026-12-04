@@ -94,3 +94,21 @@ def room_detail_page(request: Request, room_id: int):
         name="room_detail.html",
         context={"room_id": room_id}
     )
+
+@app.get("/floorplans-page", response_class=HTMLResponse)
+def floorplans_page(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="floorplans.html"
+    )
+
+# 管理員空間位置設定頁面
+@app.get("/admin/positions-page", response_class=HTMLResponse)
+def admin_positions_page(
+    request: Request,
+    admin=Depends(require_admin)
+):
+    return templates.TemplateResponse(
+        request=request,
+        name="admin_positions.html"
+    )

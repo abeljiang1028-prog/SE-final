@@ -131,9 +131,4 @@ searchForm.addEventListener("reset", function () {
     setTimeout(loadRooms, 0);
 });
 
-document.getElementById("closeDialog")
-    .addEventListener("click", function () {
-        roomDialog.close();
-    });
-
 loadRooms();

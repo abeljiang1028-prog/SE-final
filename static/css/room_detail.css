@@ -198,3 +198,81 @@ footer {
         padding: 20px 15px;
     }
 }
+
+/* 詳細頁面樓層定位 */
+
+.detail-map-container {
+    position: relative;
+    width: 100%;
+}
+
+.detail-map-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+}
+
+/* 教室位置標記 */
+
+.detail-map-marker {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    z-index: 5;
+    pointer-events: none;
+}
+
+.detail-map-pin {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    background: #dc2626;
+    border: 2px solid white;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    box-shadow: 0 2px 6px #00000040;
+}
+
+.detail-map-pin::after {
+    content: "";
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: white;
+    border-radius: 50%;
+    top: 6px;
+    left: 6px;
+}
+
+/* 持續顯示教室編號 */
+
+.detail-marker-label {
+    position: absolute;
+    bottom: 35px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #183449;
+    color: white;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+#mapStatus {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 15px 0;
+}
+
+#floorGuideLink {
+    color: #0369a1;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+#floorGuideLink:hover {
+    text-decoration: underline;
+}
