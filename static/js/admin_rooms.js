@@ -1,0 +1,254 @@
+const $ = id => document.getElementById(id);
+
+let rooms = [];
+
+const dialog = $("roomDialog");
+const form = $("roomForm");
+
+const fields = [
+    "code",
+    "name",
+    "floor",
+    "capacity",
+    "equipment",
+    "description",
+    "image_url",
+    "panorama_url",
+    "map_x",
+    "map_y"
+];
+
+function escapeHTML(value) {
+    const div = document.createElement("div");
+    div.textContent = value ?? "";
+    return div.innerHTML;
+}
+
+async function apiRequest(url, options = {}) {
+    const response = await fetch(url, {
+        credentials: "same-origin",
+        ...options
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        if (typeof data.detail === "string") {
+            throw new Error(data.detail);
+        }
+
+        if (Array.isArray(data.detail)) {
+            throw new Error(
+                data.detail.map(item => item.msg).join("、")
+            );
+        }
+
+        throw new Error("操作失敗：" + response.status);
+    }
+
+    return data;
+}
+
+async function loadRooms() {
+    $("message").textContent = "載入中...";
+
+    try {
+        const data = await apiRequest("/rooms/");
+
+        rooms = data.rooms;
+
+        updateStats();
+        renderTable();
+
+        $("message").textContent = "";
+
+    } catch (error) {
+        $("message").textContent = error.message;
+    }
+}
+
+function updateStats() {
+    $("totalRooms").textContent = rooms.length;
+
+    $("totalCapacity").textContent = rooms.reduce(
+        (total, room) => total + Number(room.capacity || 0),
+        0
+    );
+
+    $("totalFloors").textContent = new Set(
+        rooms.map(room => room.floor)
+    ).size;
+}
+
+function renderTable() {
+    const keyword = $("searchInput").value.trim().toLowerCase();
+
+    const filtered = rooms.filter(room =>
+        String(room.code).toLowerCase().includes(keyword) ||
+        String(room.name).toLowerCase().includes(keyword)
+    );
+
+    const table = $("roomTable");
+
+    table.innerHTML = "";
+
+    if (filtered.length === 0) {
+        table.innerHTML = `
+            <tr>
+                <td colspan="7">沒有符合條件的空間</td>
+            </tr>
+        `;
+        return;
+    }
+
+    for (const room of filtered) {
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${escapeHTML(room.id)}</td>
+            <td>${escapeHTML(room.code)}</td>
+            <td>${escapeHTML(room.name)}</td>
+            <td>${escapeHTML(room.floor)}</td>
+            <td>${escapeHTML(room.capacity)} 人</td>
+            <td>${escapeHTML(room.equipment || "未提供")}</td>
+            <td>
+                <button class="edit-btn">修改</button>
+                <button class="delete-btn">刪除</button>
+            </td>
+        `;
+
+        row.querySelector(".edit-btn").onclick = () => {
+            editRoom(room.id);
+        };
+
+        row.querySelector(".delete-btn").onclick = () => {
+            deleteRoom(room.id, room.name);
+        };
+
+        table.appendChild(row);
+    }
+}
+
+function openAddRoom() {
+    form.reset();
+
+    $("roomId").value = "";
+    $("dialogTitle").textContent = "新增空間";
+    $("formMessage").textContent = "";
+
+    dialog.showModal();
+}
+
+async function editRoom(id) {
+    try {
+        const room = await apiRequest("/rooms/" + id);
+
+        form.reset();
+
+        $("roomId").value = room.id;
+        $("dialogTitle").textContent = "修改空間";
+        $("formMessage").textContent = "";
+
+        for (const field of fields) {
+            $(field).value = room[field] ?? "";
+        }
+
+        dialog.showModal();
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+function optionalText(id) {
+    return $(id).value.trim() || null;
+}
+
+function optionalNumber(id) {
+    const value = $(id).value.trim();
+
+    return value === "" ? null : Number(value);
+}
+
+form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const id = $("roomId").value;
+
+    const payload = {
+        code: $("code").value.trim(),
+        name: $("name").value.trim(),
+        floor: $("floor").value.trim(),
+        capacity: Number($("capacity").value),
+        equipment: optionalText("equipment"),
+        description: optionalText("description"),
+        image_url: optionalText("image_url"),
+        panorama_url: optionalText("panorama_url"),
+        map_x: optionalNumber("map_x"),
+        map_y: optionalNumber("map_y")
+    };
+
+    if (!payload.code || !payload.name || !payload.floor) {
+        $("formMessage").textContent = "必填欄位不得為空白";
+        return;
+    }
+
+    const url = id ? "/rooms/" + id : "/rooms/";
+    const method = id ? "PUT" : "POST";
+
+    $("saveBtn").disabled = true;
+    $("formMessage").textContent = "";
+
+    try {
+        const data = await apiRequest(url, {
+            method: method,
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        });
+
+        dialog.close();
+
+        await loadRooms();
+
+        alert(data.message);
+
+    } catch (error) {
+        $("formMessage").textContent = error.message;
+
+    } finally {
+        $("saveBtn").disabled = false;
+    }
+});
+
+async function deleteRoom(id, name) {
+    const confirmed = confirm(
+        `確定要刪除「${name}」嗎？此操作無法復原。`
+    );
+
+    if (!confirmed) return;
+
+    try {
+        const data = await apiRequest("/rooms/" + id, {
+            method: "DELETE"
+        });
+
+        await loadRooms();
+
+        alert(data.message);
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+$("addRoomBtn").onclick = openAddRoom;
+
+$("cancelBtn").onclick = () => {
+    dialog.close();
+};
+
+$("searchInput").addEventListener("input", renderTable);
+
+loadRooms();

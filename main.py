@@ -8,8 +8,14 @@ from starlette.middleware.sessions import SessionMiddleware
 from db import get_db
 from routes.auth import router as auth_router
 from routes.admin import router as admin_router
+from routes.admin import require_admin
 from routes.rooms import router as rooms_router
 
+from fastapi import Request
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from fastapi import Depends
 load_dotenv()
 
 secret_key = os.getenv("SESSION_SECRET_KEY")
@@ -22,6 +28,9 @@ app = FastAPI(
     description="三人期末專案共用 API",
     version="1.0.0"
 )
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+templates = Jinja2Templates(directory="templates")
 
 # Session 中介軟體
 app.add_middleware(
@@ -59,3 +68,21 @@ def test_db():
         "database": result["database"],
         "db_user": result["db_user"]
     }
+
+
+@app.get("/rooms-page", response_class=HTMLResponse)
+def rooms_page(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="rooms.html"
+    )
+
+@app.get("/admin/rooms-page", response_class=HTMLResponse)
+def admin_rooms_page(
+    request: Request,
+    admin=Depends(require_admin)
+):
+    return templates.TemplateResponse(
+        request=request,
+        name="admin_rooms.html"
+    )
