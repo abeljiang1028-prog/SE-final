@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>空間管理後台</title>
+    <link rel="stylesheet" href="/static/css/admin_rooms.css?v=2">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
+</head>
+<body>
+
+<header>
+    <div class="brand">NCNU｜管院空間管理後台</div>
+    <nav>
+        <a href="/rooms-page">空間查詢</a>
+        <a href="/admin/rooms-page" class="active">空間管理</a>
+        <a href="/admin/positions-page">位置管理</a>
+    </nav>
+</header>
+
+<main>
+    <section class="heading">
+        <div>
+            <p class="subtitle">ADMIN DASHBOARD</p>
+            <h1>空間資料管理</h1>
+            <p>新增、修改及維護管院空間資料。</p>
+        </div>
+        <button id="addRoomBtn">＋ 新增空間</button>
+    </section>
+
+    <section class="stats">
+        <div class="stat-card">
+            <p>空間總數</p>
+            <strong id="totalRooms">0</strong>
+        </div>
+        <div class="stat-card">
+            <p>總容納人數</p>
+            <strong id="totalCapacity">0</strong>
+        </div>
+        <div class="stat-card">
+            <p>涵蓋樓層</p>
+            <strong id="totalFloors">0</strong>
+        </div>
+    </section>
+
+    <section class="table-panel">
+        <div class="table-heading">
+            <h2>空間清單</h2>
+            <input id="searchInput" placeholder="搜尋空間名稱或編號">
+        </div>
+
+        <p id="message" role="status"></p>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>空間編號</th>
+                        <th>空間名稱</th>
+                        <th>樓層</th>
+                        <th>容量</th>
+                        <th>設備</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="roomTable"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<dialog id="roomDialog">
+    <h2 id="dialogTitle">新增空間</h2>
+
+    <form id="roomForm">
+        <input type="hidden" id="roomId">
+
+        <div class="form-grid">
+            <label>
+                空間編號 *
+                <input id="code" required>
+            </label>
+
+            <label>
+                空間名稱 *
+                <input id="name" required>
+            </label>
+
+            <label>
+                樓層 *
+                <input id="floor" placeholder="例如：2F" required>
+            </label>
+
+            <label>
+                容量 *
+                <input id="capacity" type="number" min="1" required>
+            </label>
+
+            <label class="full">
+                設備
+                <input id="equipment" placeholder="投影機、白板、冷氣">
+            </label>
+
+            <label class="full">
+                空間介紹
+                <textarea id="description" rows="3"></textarea>
+            </label>
+
+            <label class="full">
+                照片路徑
+                <input id="image_url" placeholder="/static/images/room.jpg">
+            </label>
+
+            <div class="full panorama-section">
+
+                <label>
+                    360° 全景照片路徑
+                    <input id="panorama_url"
+                        placeholder="/static/panoramas/112.jpg">
+                </label>
+
+                <div class="panorama-actions">
+                    <button type="button" id="previewPanoramaBtn">
+                        預覽全景
+                    </button>
+
+                    <button type="button" id="removePanoramaBtn"
+                            class="secondary">
+                        移除全景
+                    </button>
+                </div>
+
+            <div id="adminPanorama" hidden></div>
+
+    <p id="panoramaStatus">
+        尚未預覽全景照片
+    </p>
+
+</div>
+
+            <label>
+                地圖 X 座標
+                <input id="map_x" type="number" step="any">
+            </label>
+
+            <label>
+                地圖 Y 座標
+                <input id="map_y" type="number" step="any">
+            </label>
+        </div>
+
+        <p id="formMessage" role="alert"></p>
+
+        <div class="actions">
+            <button type="submit" id="saveBtn">儲存資料</button>
+            <button type="button" id="cancelBtn" class="secondary">
+                取消
+            </button>
+        </div>
+    </form>
+</dialog>
+
+<footer>國立暨南國際大學｜管院空間管理系統</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+<script src="/static/js/admin_rooms.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,282 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, "Microsoft JhengHei", sans-serif;
+    background: #f1f5f9;
+    color: #243746;
+}
+
+header {
+    background: #183449;
+    color: white;
+    padding: 22px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.brand {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 20px;
+    padding-bottom: 8px;
+}
+
+nav a.active {
+    border-bottom: 3px solid #7dd3fc;
+}
+
+main {
+    max-width: 1250px;
+    margin: auto;
+    padding: 35px 24px;
+}
+
+.hero {
+    background: linear-gradient(120deg, #183449, #316782);
+    color: white;
+    padding: 45px;
+    border-radius: 18px;
+    margin-bottom: 30px;
+}
+
+.hero h1 {
+    font-size: 38px;
+    margin: 12px 0;
+}
+
+.subtitle {
+    letter-spacing: 4px;
+    font-size: 13px;
+    color: #bae6fd;
+}
+
+.panel {
+    background: white;
+    padding: 28px;
+    border-radius: 16px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 20px #00000008;
+}
+
+h2 {
+    margin-top: 0;
+    font-size: 22px;
+}
+
+.selection-grid,
+.coordinate-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+label {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+select {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: white;
+    font-size: 16px;
+}
+
+select:focus {
+    outline: 2px solid #7dd3fc;
+}
+
+#roomStatus {
+    color: #64748b;
+    margin-bottom: 0;
+}
+
+.hint {
+    color: #64748b;
+    font-size: 15px;
+}
+
+#mapContainer {
+    position: relative;
+    width: 100%;
+    border-radius: 12px;
+    outline: 1px solid #e2e8f0;
+    overflow: hidden;
+}
+
+#floorImage {
+    display: block;
+    width: 100%;
+    height: auto;
+    cursor: crosshair;
+    user-select: none;
+}
+
+/* 教室位置標記 */
+
+#positionMarker {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    pointer-events: none;
+    z-index: 10;
+}
+
+#markerLabel {
+    display: block;
+    background: #183449;
+    color: white;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: bold;
+    white-space: nowrap;
+    margin-bottom: 5px;
+}
+
+.pin {
+    position: relative;
+    width: 26px;
+    height: 26px;
+    margin: 0 auto 5px;
+    background: #dc2626;
+    border: 2px solid white;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    box-shadow: 0 2px 6px #00000040;
+}
+
+.pin::after {
+    content: "";
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: white;
+    border-radius: 50%;
+    top: 7px;
+    left: 7px;
+}
+
+.source {
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 0;
+}
+
+.coordinate-box {
+    background: #f1f5f9;
+    padding: 24px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.coordinate-box span {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.coordinate-box strong {
+    font-size: 30px;
+    color: #183449;
+}
+
+.actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+button {
+    background: #183449;
+    color: white;
+    padding: 14px 25px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #316782;
+}
+
+button.secondary {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#message {
+    font-weight: bold;
+    line-height: 1.6;
+}
+
+#message.success {
+    color: #15803d;
+}
+
+#message.error {
+    color: #dc2626;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+@media (max-width: 600px) {
+
+    main {
+        padding: 20px 15px;
+    }
+
+    .hero {
+        padding: 25px;
+    }
+
+    .hero h1 {
+        font-size: 28px;
+    }
+
+    .panel {
+        padding: 18px;
+    }
+
+    .selection-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .coordinate-box {
+        padding: 15px;
+    }
+
+    .actions {
+        flex-wrap: wrap;
+    }
+}

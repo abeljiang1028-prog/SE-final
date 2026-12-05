@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管院空間查詢系統</title>
+    <link rel="stylesheet" href="/static/css/rooms.css?v=6">
+</head>
+<body>
+
+<header>
+    <div class="brand">NCNU｜暨大管院空間管理系統</div>
+    <nav>
+        <a href="/rooms-page" class="active">空間查詢</a>
+        <a href="/floorplans-page">樓層導覽</a>
+    </nav>
+</header>
+
+<main>
+    <section class="hero">
+        <p class="subtitle">SPACE EXPLORER</p>
+        <h1>探索管院空間</h1>
+        <p>依照樓層、容納人數與設備需求，尋找適合你的空間。</p>
+    </section>
+
+    <section class="search-panel">
+        <h2>空間搜尋</h2>
+
+        <form id="searchForm">
+            <div class="search-grid">
+
+                <div class="field">
+                    <label for="q">空間名稱或編號</label>
+                    <input id="q" type="text" placeholder="例如：管228">
+                </div>
+
+                <div class="field">
+                    <label for="floor">樓層</label>
+                    <select id="floor">
+                        <option value="">所有樓層</option>
+                        <option value="B1">B1</option>
+                        <option value="1F">1F</option>
+                        <option value="2F">2F</option>
+                        <option value="3F">3F</option>
+                        <option value="4F">4F</option>
+                        <option value="5F">5F</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="min_capacity">最低容量</label>
+                    <input id="min_capacity" type="number" min="0" placeholder="不限">
+                </div>
+
+                <div class="field">
+                    <label for="max_capacity">最高容量</label>
+                    <input id="max_capacity" type="number" min="0" placeholder="不限">
+                </div>
+
+                <div class="field">
+                    <label for="equipment">設備需求</label>
+                    <input id="equipment" type="text" placeholder="例如：投影機">
+                </div>
+
+            </div>
+
+            <div class="actions">
+                <button type="submit">搜尋空間</button>
+                <button type="reset" class="secondary">清除條件</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="results">
+        <div class="result-heading">
+            <h2>空間查詢結果</h2>
+            <span id="resultCount"></span>
+        </div>
+
+        <div id="message" role="status"></div>
+        <div id="roomList"></div>
+    </section>
+</main>
+
+<footer>
+    國立暨南國際大學｜管院空間管理系統
+</footer>
+
+<script src="/static/js/rooms.js?v=5"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>樓層導覽｜暨大管院</title>
+    <link rel="stylesheet" href="/static/css/floorplans.css?v=2">
+</head>
+
+<body>
+
+<header>
+    <div class="brand">NCNU｜暨大管院空間管理系統</div>
+
+    <nav>
+        <a href="/rooms-page">空間查詢</a>
+        <a href="/floorplans-page" class="active">樓層導覽</a>
+    </nav>
+</header>
+
+<main>
+
+    <section class="hero">
+        <p class="subtitle">FLOOR GUIDE</p>
+        <h1>管理學院樓層導覽</h1>
+        <p>選擇樓層，探索管理學院的各個空間。</p>
+    </section>
+
+    <section class="panel">
+
+        <h2>選擇樓層</h2>
+
+        <div id="floorButtons">
+            <button data-floor="B1">B1</button>
+            <button data-floor="1F" class="active">1F</button>
+            <button data-floor="2F">2F</button>
+            <button data-floor="3F">3F</button>
+            <button data-floor="4F">4F</button>
+            <button data-floor="5F">5F</button>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <div class="section-heading">
+            <h2 id="mapTitle">1F 樓層平面圖</h2>
+
+            <a id="originalImage" target="_blank"
+               rel="noopener noreferrer">
+                查看原始大圖 ↗
+            </a>
+        </div>
+
+        <div id="mapContainer">
+
+            <img id="floorImage"
+                 src="/static/floorplans/1F.png"
+                 alt="一樓平面圖">
+
+            <div id="mapMarkers"></div>
+
+        </div>
+
+        <p class="source">
+            圖片來源：
+            <a href="https://cm.ncnu.edu.tw/p/406-1066-39100,r1554.php?Lang=zh-tw"
+               target="_blank" rel="noopener noreferrer">
+                國立暨南國際大學管理學院
+            </a>
+        </p>
+
+    </section>
+
+    <section class="panel">
+
+        <div class="section-heading">
+            <h2 id="roomListTitle">1F 空間清單</h2>
+            <span id="roomCount"></span>
+        </div>
+
+        <div id="message" role="status"></div>
+
+        <div id="floorRoomList"></div>
+
+    </section>
+
+</main>
+
+<footer>
+    國立暨南國際大學｜管院空間管理系統
+</footer>
+
+<script src="/static/js/floorplans.js?v=2"></script>
+
+</body>
+</html>
