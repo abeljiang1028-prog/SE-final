@@ -8,11 +8,15 @@ from starlette.middleware.sessions import SessionMiddleware
 from db import get_db
 from routes.auth import router as auth_router
 from routes.admin import router as admin_router
+<<<<<<< HEAD
 from routes.admin import require_admin
 from routes.rooms import router as rooms_router
 from routes.borrows import router as borrows_router
 from routes.auth import get_current_user
 from routes.admin_borrows import router as admin_borrows_router
+=======
+from routes.borrow import router as borrow_router
+>>>>>>> 9695995d4927144acfccd42f870a536f0d95628b
 
 
 from fastapi import Request
@@ -49,8 +53,12 @@ app.add_middleware(
 # 加入帳號系統路由
 app.include_router(auth_router)
 app.include_router(admin_router)
+<<<<<<< HEAD
 app.include_router(rooms_router)
 app.include_router(borrows_router)
+=======
+app.include_router(borrow_router)
+>>>>>>> 9695995d4927144acfccd42f870a536f0d95628b
 
 
 @app.get("/")
