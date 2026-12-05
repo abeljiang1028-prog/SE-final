@@ -54,6 +54,26 @@ def create_borrow_request(
     
     # 基本時間檢查
     if data.start_period > data.end_period:
+        with get_db() as conn:
+            with conn.cursor() as cur:
+                # 【模組整合】檢查該教室在該日期與節次是否已有排課
+                cur.execute(
+                    """
+                    SELECT course_name, start_period, end_period
+                    FROM course_schedules
+                    WHERE room_id = %s
+                    AND course_date = %s
+                    AND start_period <= %s
+                    AND end_period >= %s
+                    """,
+                    (data.room_id, data.borrow_date, data.end_period, data.start_period)
+                )
+                conflict_course = cur.fetchone()
+                if conflict_course:
+                    raise HTTPException(
+                        status_code=400,
+                        detail=f"該時段已有課程「{conflict_course['course_name']}」（第 {conflict_course['start_period']}~{conflict_course['end_period']} 節），無法借用"
+                    )
         raise HTTPException(status_code=400, detail="開始節次不能大於結束節次")
         
     with get_db() as conn:

@@ -146,3 +146,50 @@ CREATE TABLE IF NOT EXISTS borrow_request_items (
         CHECK (quantity > 0),
     UNIQUE (borrow_request_id, item_id)
 );
+-- ==========================================
+-- 6. 課程排課表（模組三：志願排課模組）
+-- ==========================================
+CREATE TABLE IF NOT EXISTS course_schedules (
+    id              SERIAL PRIMARY KEY,
+    course_name     VARCHAR(100) NOT NULL,                      -- 課程名稱
+    teacher_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, -- 授課教師
+    room_id         INTEGER NOT NULL REFERENCES rooms(id) ON DELETE CASCADE, -- 教室
+    course_date     DATE NOT NULL,                              -- 排課日期 (YYYY-MM-DD)
+    start_period    INTEGER NOT NULL REFERENCES periods(period_no), -- 開始節次 (1~13)
+    end_period      INTEGER NOT NULL REFERENCES periods(period_no),   -- 結束節次 (1~13)
+    created_by      INTEGER REFERENCES users(id),               -- 建立者（老師自行登記或管理員指派）
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CHECK (end_period >= start_period)
+);
+
+-- 加速週日曆查詢與衝堂檢查的索引
+CREATE INDEX IF NOT EXISTS idx_course_date_room
+    ON course_schedules (course_date, room_id);
+
+CREATE INDEX IF NOT EXISTS idx_course_teacher
+    ON course_schedules (teacher_id);
+
+-- ==========================================
+-- 6. 課程排課表（模組三：志願排課模組）
+-- ==========================================
+CREATE TABLE IF NOT EXISTS course_schedules (
+    id              SERIAL PRIMARY KEY,
+    course_name     VARCHAR(100) NOT NULL,                      -- 課程名稱
+    teacher_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, -- 授課教師
+    room_id         INTEGER NOT NULL REFERENCES rooms(id) ON DELETE CASCADE, -- 教室
+    course_date     DATE NOT NULL,                              -- 排課日期 (YYYY-MM-DD)
+    start_period    INTEGER NOT NULL REFERENCES periods(period_no), -- 開始節次 (1~13)
+    end_period      INTEGER NOT NULL REFERENCES periods(period_no),   -- 結束節次 (1~13)
+    created_by      INTEGER REFERENCES users(id),               -- 建立者（老師自行登記或管理員指派）
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CHECK (end_period >= start_period)
+);
+
+-- 加速週日曆查詢與衝堂檢查的索引
+CREATE INDEX IF NOT EXISTS idx_course_date_room
+    ON course_schedules (course_date, room_id);
+
+CREATE INDEX IF NOT EXISTS idx_course_teacher
+    ON course_schedules (teacher_id);

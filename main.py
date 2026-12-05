@@ -12,6 +12,7 @@ from routes.admin import router as admin_router, require_admin
 from routes.admin_borrows import router as admin_borrows_router
 from routes.auth import get_current_user, router as auth_router
 from routes.borrows import router as borrows_router
+from routes.courses import router as courses_router
 from routes.rooms import router as rooms_router
 
 load_dotenv()
@@ -27,7 +28,6 @@ app = FastAPI(
     version="1.0.0"
 )
 app.mount("/static", StaticFiles(directory="static"), name="static")
-app.include_router(admin_borrows_router)
 
 templates = Jinja2Templates(directory="templates")
 
@@ -40,16 +40,17 @@ app.add_middleware(
     https_only=False
 )
 
-# 加入帳號系統路由
+# 加入系統路由
 app.include_router(auth_router)
 app.include_router(admin_router)
+app.include_router(admin_borrows_router)
 app.include_router(rooms_router)
 app.include_router(borrows_router)
+app.include_router(courses_router)
 
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request):
-    # 將原本的 return {"message": "SE-final 啟動成功"} 註解掉或刪除
     return templates.TemplateResponse(
         request=request,
         name="index.html"
@@ -162,4 +163,24 @@ def admin_borrows_page(request: Request, admin=Depends(require_admin)):
     return templates.TemplateResponse(
         request=request,
         name="admin_borrows.html"
+    )
+
+
+@app.get("/courses-page", response_class=HTMLResponse)
+def courses_page(request: Request, user=Depends(get_current_user)):
+    """排課總覽（週日曆）與老師排課管理頁面"""
+    return templates.TemplateResponse(
+        request=request,
+        name="courses.html",
+        context={"current_user": user["user"]}
+    )
+
+
+@app.get("/admin/courses-page", response_class=HTMLResponse)
+def admin_courses_page(request: Request, admin=Depends(require_admin)):
+    """管理員排課指派、衝突清單與 Drag & Drop 調課頁面"""
+    return templates.TemplateResponse(
+        request=request,
+        name="admin_courses.html",
+        context={"current_user": admin["user"]}
     )
