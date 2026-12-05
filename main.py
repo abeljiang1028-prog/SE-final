@@ -10,6 +10,10 @@ from routes.auth import router as auth_router
 from routes.admin import router as admin_router
 from routes.admin import require_admin
 from routes.rooms import router as rooms_router
+from routes.borrows import router as borrows_router
+from routes.auth import get_current_user
+from routes.admin_borrows import router as admin_borrows_router
+
 
 from fastapi import Request
 from fastapi.responses import HTMLResponse
@@ -29,6 +33,7 @@ app = FastAPI(
     version="1.0.0"
 )
 app.mount("/static", StaticFiles(directory="static"), name="static")
+app.include_router(admin_borrows_router)
 
 templates = Jinja2Templates(directory="templates")
 
@@ -45,6 +50,7 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(admin_router)
 app.include_router(rooms_router)
+app.include_router(borrows_router)
 
 
 @app.get("/")
@@ -111,4 +117,44 @@ def admin_positions_page(
     return templates.TemplateResponse(
         request=request,
         name="admin_positions.html"
+    )
+
+
+@app.get("/borrows-page", response_class=HTMLResponse)
+def borrows_page(request: Request, user=Depends(get_current_user)):
+    return templates.TemplateResponse(
+        request=request,
+        name="borrows_home.html"
+    )
+
+@app.get("/my-borrows-page", response_class=HTMLResponse)
+def my_borrows_page(request: Request, user=Depends(get_current_user)):
+    return templates.TemplateResponse(
+        request=request,
+        name="my_borrows.html"
+    )
+
+@app.get("/borrows-room-page", response_class=HTMLResponse)
+def borrows_room_page(request: Request, room_id: int, user=Depends(get_current_user)):
+    return templates.TemplateResponse(
+        request=request,
+        name="borrows_room.html",
+        context={"room_id": room_id}
+    )
+
+@app.get("/borrows-date-page", response_class=HTMLResponse)
+def borrows_date_page(request: Request, date: str, user=Depends(get_current_user)):
+    # 將使用者選擇的日期傳給模板
+    return templates.TemplateResponse(
+        request=request,
+        name="borrows_date.html",
+        context={"selected_date": date}
+    )
+
+
+@app.get("/admin/borrows-page", response_class=HTMLResponse)
+def admin_borrows_page(request: Request, admin=Depends(require_admin)):
+    return templates.TemplateResponse(
+        request=request,
+        name="admin_borrows.html"
     )

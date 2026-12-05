@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>管理員 - 借用審核</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/static/css/borrows.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="container main-container" style="max-width: 1200px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>🛠️ 借用審核與管理</h2>
+        <a href="/" class="btn btn-secondary">回主頁</a>
+    </div>
+
+    <!-- 狀態分頁 -->
+    <ul class="nav nav-tabs mb-3" id="adminTab" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#pending" type="button">⏳ 待審核</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#approved" type="button">✅ 已核准 (待領用)</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#checked_out" type="button">📦 已領用 (待歸還)</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#history" type="button">📜 歷史紀錄</button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="adminTabContent">
+        <!-- 待審核 -->
+        <div class="tab-pane fade show active" id="pending">
+            <div class="table-responsive bg-white shadow-sm rounded">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light"><tr>
+                        <th>申請人</th><th>教室</th><th>日期</th><th>節次</th><th>物品</th><th>目的</th><th>操作</th>
+                    </tr></thead>
+                    <tbody id="tbody-pending"></tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- 已核准 -->
+        <div class="tab-pane fade" id="approved">
+            <div class="table-responsive bg-white shadow-sm rounded">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light"><tr>
+                        <th>申請人</th><th>教室</th><th>日期</th><th>節次</th><th>物品</th><th>審核意見</th><th>操作</th>
+                    </tr></thead>
+                    <tbody id="tbody-approved"></tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- 已領用 -->
+        <div class="tab-pane fade" id="checked_out">
+            <div class="table-responsive bg-white shadow-sm rounded">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light"><tr>
+                        <th>申請人</th><th>教室</th><th>日期</th><th>節次</th><th>物品</th><th>操作</th>
+                    </tr></thead>
+                    <tbody id="tbody-checked_out"></tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- 歷史紀錄 -->
+        <div class="tab-pane fade" id="history">
+            <div class="table-responsive bg-white shadow-sm rounded">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light"><tr>
+                        <th>單號</th><th>申請人</th><th>教室</th><th>日期</th><th>節次</th><th>狀態</th><th>意見</th>
+                    </tr></thead>
+                    <tbody id="tbody-history"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 審核彈窗 -->
+<div class="modal fade" id="reviewModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">審核申請單</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>申請人：<span id="rv-user" class="fw-bold"></span></p>
+                <p>教室：<span id="rv-room" class="fw-bold"></span></p>
+                <div class="mb-3">
+                    <label class="form-label">審核意見 (選填)：</label>
+                    <textarea id="rv-comment" class="form-control" rows="2" placeholder="例如：請準時歸還..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" onclick="submitReview('reject')">❌ 退件</button>
+                <button type="button" class="btn btn-success" onclick="submitReview('approve')">✅ 核准</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    let allData = [];
+    let currentReviewId = null;
+
+    // 載入所有資料
+    async function loadData() {
+        const res = await fetch('/admin/borrows');
+        const data = await res.json();
+        allData = data.records;
+        renderTables();
+    }
+
+    function renderTables() {
+        // 清空所有 tbody
+        ['pending', 'approved', 'checked_out', 'history'].forEach(id => {
+            document.getElementById(`tbody-${id}`).innerHTML = '';
+        });
+
+        allData.forEach(r => {
+            const itemsText = r.items.map(i => `${i.name}x${i.quantity}`).join(', ') || '無';
+            const tr = document.createElement('tr');
+            
+            if (r.status === 'pending') {
+                tr.innerHTML = `
+                    <td>${r.user_name}</td>
+                    <td>${r.room_code}</td>
+                    <td>${r.borrow_date}</td>
+                    <td>第 ${r.start_period}-${r.end_period} 節</td>
+                    <td>${itemsText}</td>
+                    <td>${r.purpose || '-'}</td>
+                    <td><button class="btn btn-sm btn-primary" onclick="openReview(${r.id}, '${r.user_name}', '${r.room_code}')">審核</button></td>
+                `;
+                document.getElementById('tbody-pending').appendChild(tr);
+            } 
+            else if (r.status === 'approved') {
+                tr.innerHTML = `
+                    <td>${r.user_name}</td>
+                    <td>${r.room_code}</td>
+                    <td>${r.borrow_date}</td>
+                    <td>第 ${r.start_period}-${r.end_period} 節</td>
+                    <td>${itemsText}</td>
+                    <td>${r.review_comment || '-'}</td>
+                    <td><button class="btn btn-sm btn-success" onclick="doAction(${r.id}, 'checkout')">📦 註記領用</button></td>
+                `;
+                document.getElementById('tbody-approved').appendChild(tr);
+            }
+            else if (r.status === 'checked_out') {
+                tr.innerHTML = `
+                    <td>${r.user_name}</td>
+                    <td>${r.room_code}</td>
+                    <td>${r.borrow_date}</td>
+                    <td>第 ${r.start_period}-${r.end_period} 節</td>
+                    <td>${itemsText}</td>
+                    <td><button class="btn btn-sm btn-warning" onclick="doAction(${r.id}, 'return')">📥 確認歸還</button></td>
+                `;
+                document.getElementById('tbody-checked_out').appendChild(tr);
+            }
+            else {
+                // 歷史紀錄 (rejected, cancelled, returned)
+                let statusText = '';
+                if (r.status === 'returned') statusText = '<span class="badge bg-dark">已歸還</span>';
+                if (r.status === 'rejected') statusText = '<span class="badge bg-danger">已退件</span>';
+                if (r.status === 'cancelled') statusText = '<span class="badge bg-secondary">已取消</span>';
+                
+                tr.innerHTML = `
+                    <td>#${r.id}</td>
+                    <td>${r.user_name}</td>
+                    <td>${r.room_code}</td>
+                    <td>${r.borrow_date}</td>
+                    <td>第 ${r.start_period}-${r.end_period} 節</td>
+                    <td>${statusText}</td>
+                    <td><small>${r.review_comment || '-'}</small></td>
+                `;
+                document.getElementById('tbody-history').appendChild(tr);
+            }
+        });
+    }
+
+    function openReview(id, userName, roomCode) {
+        currentReviewId = id;
+        document.getElementById('rv-user').innerText = userName;
+        document.getElementById('rv-room').innerText = roomCode;
+        document.getElementById('rv-comment').value = '';
+        new bootstrap.Modal(document.getElementById('reviewModal')).show();
+    }
+
+    async function submitReview(action) {
+        const comment = document.getElementById('rv-comment').value;
+        const res = await fetch(`/admin/borrows/${currentReviewId}/review`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: action, comment: comment })
+        });
+
+        if (res.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('reviewModal')).hide();
+            loadData(); // 重新載入
+        } else {
+            const err = await res.json();
+            alert("操作失敗：" + err.detail);
+        }
+    }
+
+    async function doAction(id, action) {
+        if (!confirm(`確定要執行此操作嗎？`)) return;
+        
+        const res = await fetch(`/admin/borrows/${id}/${action}`, {
+            method: 'POST'
+        });
+
+        if (res.ok) {
+            loadData();
+        } else {
+            const err = await res.json();
+            alert("操作失敗：" + err.detail);
+        }
+    }
+
+    // 載入
+    document.addEventListener("DOMContentLoaded", loadData);
+</script>
+</body>
+</html>
