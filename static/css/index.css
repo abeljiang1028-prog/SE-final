@@ -1,0 +1,182 @@
+/* 顏色變數 */
+:root {
+    --primary-blue: #145e9d;
+    --text-dark: #363535;
+    --text-gray: #6c757d;
+    --bg-light: #f8f9fa;
+}
+
+body {
+    color: var(--text-dark);
+    background-color: #ffffff;
+    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+}
+
+/* 導覽列 */
+.custom-navbar {
+    border-bottom: 3px solid #e9ecef;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+}
+
+.title-main {
+    color: var(--text-dark);
+    font-size: 2rem;
+    letter-spacing: 1px;
+}
+
+.title-sub {
+    color: var(--text-dark);
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+}
+
+/* 語言切換 */
+.lang-switch {
+    font-size: 1.2rem;
+}
+.active-lang {
+    color: var(--text-dark) !important;
+}
+.lang-switch a:hover {
+    color: var(--primary-blue) !important;
+}
+
+/* 登入按鈕 */
+.btn-login {
+    background-color: var(--primary-blue);
+    color: white;
+    border-radius: 10px;
+    font-size: 1.2rem;
+    transition: all 0.2s;
+}
+.btn-login:hover {
+    background-color: #0f4676;
+    color: white;
+}
+
+/* 漢堡選單按鈕 */
+.btn-menu {
+    color: var(--text-dark);
+    padding: 0;
+    border: none;
+}
+.btn-menu:hover {
+    color: var(--primary-blue);
+}
+
+/* 側邊選單 */
+.custom-list .list-group-item {
+    color: var(--text-dark);
+    border: none;
+    transition: background-color 0.2s;
+}
+.custom-list .list-group-item:hover {
+    background-color: #f1f8ff;
+    color: var(--primary-blue);
+}
+
+/* 主標題 */
+.main-heading {
+    color: var(--text-dark);
+    font-size: 2.5rem;
+}
+
+/* 樓層按鈕 */
+.floor-btn {
+    background-color: #f0f2f5;
+    color: var(--text-dark);
+    font-size: 1.4rem;
+    font-weight: bold;
+    border-radius: 20px; /* 圓角 */
+    padding: 12px 30px;
+    border: none;
+    transition: all 0.2s;
+}
+
+.floor-btn:hover {
+    background-color: #e2e6ea;
+}
+
+/* 樓層按鈕選中狀態 */
+.floor-btn.active {
+    background-color: var(--primary-blue);
+    color: white;
+    box-shadow: 0 4px 8px rgba(20, 94, 157, 0.3);
+}
+
+/* 預留區塊 */
+.preview-container {
+    border: 1px solid #e9ecef;
+}
+
+.placeholder-box {
+    height: 500px;
+    background-color: #f8f9fa;
+    border: 2px dashed #ced4da;
+}
+
+
+/* =========================================
+   系統公告區塊樣式
+========================================= */
+.announcement-section {
+    background-color: #ffffff;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+}
+
+.announcement-item {
+    transition: background-color 0.2s;
+}
+
+    .announcement-item:hover {
+        background-color: #f8f9fa;
+    }
+
+    .announcement-item h5 {
+        font-size: 1.15rem;
+        color: var(--text-dark);
+    }
+
+    .announcement-item .badge {
+        min-width: 70px;
+        font-size: 0.9rem;
+    }
+
+/* =========================================
+   頁尾 Footer 樣式
+========================================= */
+.custom-footer {
+    background-color: #2b2b2b; /* 深灰接近黑 */
+}
+
+    .custom-footer h3 {
+        letter-spacing: 2px;
+    }
+
+.footer-info {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: #e0e0e0;
+}
+
+    .footer-info a:hover {
+        color: var(--primary-blue) !important;
+    }
+
+/* 強制讓 padding 在小螢幕上正常顯示 */
+@media (max-width: 768px) {
+    .title-main {
+        font-size: 1.5rem;
+    }
+
+    .title-sub {
+        font-size: 1rem;
+    }
+
+    .btn-login {
+        padding: 5px 15px !important;
+        font-size: 1rem;
+    }
+}

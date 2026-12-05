@@ -47,9 +47,13 @@ app.include_router(rooms_router)
 app.include_router(borrows_router)
 
 
-@app.get("/")
-def home():
-    return {"message": "SE-final 啟動成功"}
+@app.get("/", response_class=HTMLResponse)
+def home(request: Request):
+    # 將原本的 return {"message": "SE-final 啟動成功"} 註解掉或刪除
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html"
+    )
 
 
 @app.get("/test-db")
