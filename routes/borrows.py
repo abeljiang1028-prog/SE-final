@@ -69,6 +69,36 @@ def create_borrow_request(
         
     with get_db() as conn:
         with conn.cursor() as cur:
+
+            # 檢查節次是否合法
+            if not (1 <= data.start_period <= data.end_period <= 13):
+                raise HTTPException(
+                    status_code=400,
+                    detail="借用節次不合法"
+                )
+
+            # 取得開始節次的時間
+            cur.execute(
+                "SELECT start_time FROM periods WHERE period_no = %s",
+                (data.start_period,)
+            )
+            period = cur.fetchone()
+
+            if not period:
+                raise HTTPException(
+                    status_code=400,
+                    detail="找不到指定節次"
+                )
+
+            now = datetime.now(timezone(timedelta(hours=8)))
+
+            if data.borrow_date == now.date():
+                if now.time() >= period["start_time"]:
+                    raise HTTPException(
+                        status_code=400,
+                        detail="不能申請已經開始的節次"
+                    )
+
             # 步驟 A: 寫入主表 borrow_requests
             cur.execute(
                 """
