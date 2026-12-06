@@ -99,6 +99,61 @@ def create_borrow_request(
                         detail="不能申請已經開始的節次"
                     )
 
+            # 檢查物品數量與總庫存
+            if data.items:
+                seen_items = set()
+
+                for item in data.items:
+
+                    # 檢查數量是否合法
+                    if item.quantity <= 0:
+                        raise HTTPException(
+                            status_code=400,
+                            detail="借用數量必須大於 0"
+                        )
+
+                    # 防止重複提交相同物品
+                    if item.item_id in seen_items:
+                        raise HTTPException(
+                            status_code=400,
+                            detail="不能重複申請相同物品"
+                        )
+
+                    seen_items.add(item.item_id)
+
+                    # 查詢物品庫存
+                    cur.execute(
+                        """
+                        SELECT name, total_qty, is_active
+                        FROM items
+                        WHERE id = %s
+                        """,
+                        (item.item_id,)
+                    )
+
+                    stock = cur.fetchone()
+
+                    # 檢查物品是否存在
+                    if not stock:
+                        raise HTTPException(
+                            status_code=400,
+                            detail="借用物品不存在"
+                        )
+
+                    # 檢查物品是否停用
+                    if not stock["is_active"]:
+                        raise HTTPException(
+                            status_code=400,
+                            detail=f'{stock["name"]}目前不開放借用'
+                        )
+
+                    # 檢查是否超過總庫存
+                    if item.quantity > stock["total_qty"]:
+                        raise HTTPException(
+                            status_code=400,
+                            detail=f'{stock["name"]}庫存不足，總庫存為 {stock["total_qty"]} 件'
+                        )
+
             # 步驟 A: 寫入主表 borrow_requests
             cur.execute(
                 """

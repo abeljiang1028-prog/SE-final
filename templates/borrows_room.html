@@ -345,14 +345,35 @@
         document.getElementById('startPeriod').value = period;
         document.getElementById('endPeriod').value = period;
 
-        // 渲染物品 Checkbox
+        // 渲染物品 Checkbox 與數量輸入框
         const itemsDiv = document.getElementById('itemsContainer');
+
         itemsDiv.innerHTML = itemsList.map(item => `
-            <div class="form-check">
-                <input class="form-check-input item-checkbox" type="checkbox" value="${item.id}" id="item_${item.id}">
-                <label class="form-check-label" for="item_${item.id}">${item.name}</label>
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="form-check">
+                    <input class="form-check-input item-checkbox"
+                        type="checkbox"
+                        value="${item.id}"
+                        id="item_${item.id}"
+                        onchange="document.getElementById('qty_${item.id}').disabled = !this.checked">
+
+                    <label class="form-check-label" for="item_${item.id}"></label>
+                </div>
+
+                <input type="number"
+                    class="form-control"
+                    id="qty_${item.id}"
+                    value="1"
+                    min="1"
+                    step="1"
+                    style="width: 85px;"
+                    disabled>
             </div>
         `).join('');
+
+        itemsList.forEach(item => {
+            itemsDiv.querySelector(`label[for="item_${item.id}"]`).textContent = item.name;
+        });
 
         document.getElementById('purpose').value = '';
         
@@ -376,11 +397,20 @@
         }
 
 
-        // 收集勾選的物品
-        const checkedItems = Array.from(document.querySelectorAll('.item-checkbox:checked')).map(cb => ({
+        // 收集勾選的物品與借用數量
+        const checkedItems = Array.from(
+            document.querySelectorAll('.item-checkbox:checked')
+        ).map(cb => ({
             item_id: parseInt(cb.value),
-            quantity: 1 // 這裡先預設數量為 1
+            quantity: Number(document.getElementById('qty_' + cb.value).value)
         }));
+
+        // 檢查借用數量是否合法
+        if (checkedItems.some(item =>
+            !Number.isInteger(item.quantity) || item.quantity < 1
+        )) {
+            return alert("借用數量必須為大於 0 的整數");
+        }
 
         const payload = {
             room_id: parseInt(roomId),
