@@ -41,6 +41,7 @@
             <button class="btn btn-outline-primary" onclick="changeWeek(-7)">⬅️ 上一週</button>
             <span id="weekRange" class="mx-2 fw-bold"></span>
             <button class="btn btn-outline-primary" onclick="changeWeek(7)">下一週 ➡️</button>
+            <button class="btn btn-primary ms-2" onclick="goToToday()">回到本週</button>
         </div>
     </div>
 
@@ -139,12 +140,21 @@
 
     // 格式化日期為 YYYY-MM-DD
     function formatDate(date) {
-        return date.toISOString().split('T')[0];
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+
+        return `${year}-${month}-${day}`;
     }
 
     // 切換週次
     function changeWeek(days) {
         currentMonday.setDate(currentMonday.getDate() + days);
+        loadWeekData();
+    }
+
+    function goToToday() {
+        currentMonday = getMonday(new Date());
         loadWeekData();
     }
 
@@ -256,9 +266,18 @@
                     }
                 } else {
                     // 空閒格子
-                    td.className = 'empty-cell';
                     const dateStr = getDateOfDay(startDateStr, d);
-                    td.onclick = () => openModal(dateStr, p + 1);
+                    const todayStr = formatDate(new Date());
+
+                    if (dateStr < todayStr) {
+                        td.style.backgroundColor = '#e9ecef';
+                        td.style.color = '#999';
+                        td.style.cursor = 'not-allowed';
+                        td.innerText = '已過期';
+                    } else {
+                        td.className = 'empty-cell';
+                        td.onclick = () => openModal(dateStr, p + 1);
+                    }
                 }
                 tr.appendChild(td);
             }

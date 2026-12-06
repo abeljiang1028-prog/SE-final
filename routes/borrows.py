@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from datetime import date
+from datetime import date, datetime, timezone
 from typing import List, Optional
 from db import get_db
 from routes.auth import get_current_user
@@ -53,8 +53,19 @@ def create_borrow_request(
     real_user_id = current_user["user"]["id"]
     
     # 基本時間檢查
+    today = datetime.now(timezone(timedelta(hours=8))).date()
+
+    if data.borrow_date < today:
+        raise HTTPException(
+            status_code=400,
+            detail="不能申請過去日期的借用"
+        )
+
     if data.start_period > data.end_period:
-        raise HTTPException(status_code=400, detail="開始節次不能大於結束節次")
+        raise HTTPException(
+            status_code=400,
+            detail="開始節次不能大於結束節次"
+        )
         
     with get_db() as conn:
         with conn.cursor() as cur:
