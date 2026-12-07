@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from datetime import date
+from datetime import date, datetime, timezone
 from typing import List, Optional
 from db import get_db
 from routes.auth import get_current_user
@@ -53,11 +53,107 @@ def create_borrow_request(
     real_user_id = current_user["user"]["id"]
     
     # 基本時間檢查
+    today = datetime.now(timezone(timedelta(hours=8))).date()
+
+    if data.borrow_date < today:
+        raise HTTPException(
+            status_code=400,
+            detail="不能申請過去日期的借用"
+        )
+
     if data.start_period > data.end_period:
-        raise HTTPException(status_code=400, detail="開始節次不能大於結束節次")
+        raise HTTPException(
+            status_code=400,
+            detail="開始節次不能大於結束節次"
+        )
         
     with get_db() as conn:
         with conn.cursor() as cur:
+
+            # 檢查節次是否合法
+            if not (1 <= data.start_period <= data.end_period <= 13):
+                raise HTTPException(
+                    status_code=400,
+                    detail="借用節次不合法"
+                )
+
+            # 取得開始節次的時間
+            cur.execute(
+                "SELECT start_time FROM periods WHERE period_no = %s",
+                (data.start_period,)
+            )
+            period = cur.fetchone()
+
+            if not period:
+                raise HTTPException(
+                    status_code=400,
+                    detail="找不到指定節次"
+                )
+
+            now = datetime.now(timezone(timedelta(hours=8)))
+
+            if data.borrow_date == now.date():
+                if now.time() >= period["start_time"]:
+                    raise HTTPException(
+                        status_code=400,
+                        detail="不能申請已經開始的節次"
+                    )
+
+            # 檢查物品數量與總庫存
+            if data.items:
+                seen_items = set()
+
+                for item in data.items:
+
+                    # 檢查數量是否合法
+                    if item.quantity <= 0:
+                        raise HTTPException(
+                            status_code=400,
+                            detail="借用數量必須大於 0"
+                        )
+
+                    # 防止重複提交相同物品
+                    if item.item_id in seen_items:
+                        raise HTTPException(
+                            status_code=400,
+                            detail="不能重複申請相同物品"
+                        )
+
+                    seen_items.add(item.item_id)
+
+                    # 查詢物品庫存
+                    cur.execute(
+                        """
+                        SELECT name, total_qty, is_active
+                        FROM items
+                        WHERE id = %s
+                        """,
+                        (item.item_id,)
+                    )
+
+                    stock = cur.fetchone()
+
+                    # 檢查物品是否存在
+                    if not stock:
+                        raise HTTPException(
+                            status_code=400,
+                            detail="借用物品不存在"
+                        )
+
+                    # 檢查物品是否停用
+                    if not stock["is_active"]:
+                        raise HTTPException(
+                            status_code=400,
+                            detail=f'{stock["name"]}目前不開放借用'
+                        )
+
+                    # 檢查是否超過總庫存
+                    if item.quantity > stock["total_qty"]:
+                        raise HTTPException(
+                            status_code=400,
+                            detail=f'{stock["name"]}庫存不足，總庫存為 {stock["total_qty"]} 件'
+                        )
+
             # 步驟 A: 寫入主表 borrow_requests
             cur.execute(
                 """
