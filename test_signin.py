@@ -1,0 +1,133 @@
+import asyncio
+from http.cookies import SimpleCookie
+import os
+import re
+import unittest
+from unittest.mock import patch
+from urllib.parse import parse_qs, urlencode, urlsplit
+
+with patch.dict(os.environ, {"SESSION_SECRET_KEY": "signin-test-session-key"}):
+    from main import app
+from routes.auth import password_hash
+from routes.signin import return_path
+
+
+class SigninTests(unittest.TestCase):
+    def setUp(self):
+        self.cookies = SimpleCookie()
+        self.user = {"id": 42, "username": "test", "name": "Test", "role": "teacher"}
+        config = patch.dict(os.environ, {
+            "GOOGLE_CLIENT_ID": "test-client",
+            "GOOGLE_CLIENT_SECRET": "test-secret",
+            "GOOGLE_REDIRECT_URI": "http://localhost/auth/google/callback",
+        })
+        config.start()
+        self.addCleanup(config.stop)
+
+    def request(self, method, url, form=None):
+        url = urlsplit(url)
+        messages = []
+        cookie = self.cookies.output(header="", sep=";").strip().encode()
+
+        async def receive():
+            return {"type": "http.request", "body": urlencode(form or {}).encode()}
+
+        async def send(message):
+            messages.append(message)
+
+        asyncio.run(app({
+            "type": "http", "asgi": {"version": "3.0"}, "method": method,
+            "scheme": "http", "path": url.path, "query_string": url.query.encode(),
+            "headers": [(b"host", b"localhost"), (b"cookie", cookie),
+                        (b"content-type", b"application/x-www-form-urlencoded")],
+            "server": ("localhost", 80),
+        }, receive, send))
+        response = messages[0]
+        headers = dict(response["headers"])
+        if b"set-cookie" in headers:
+            self.cookies.load(headers[b"set-cookie"].decode())
+        return response["status"], headers, messages[-1]["body"].decode()
+
+    def csrf(self):
+        status, _, html = self.request("GET", "/login")
+        self.assertEqual(status, 200)
+        return re.search(r'name="csrf" value="([^"]+)"', html)[1]
+
+    def test_guest_can_open_each_public_space_page(self):
+        for path in ("/rooms-page", "/floorplans-page", "/rooms-page/42"):
+            with self.subTest(path=path):
+                status, _, html = self.request("GET", path)
+                self.assertEqual(status, 200)
+                self.assertIn(f"/login?next={path}", html)
+
+    def test_password_login_preserves_existing_account_and_status(self):
+        csrf = self.csrf()
+        with patch("routes.auth.get_db") as database:
+            conn = database.return_value.__enter__.return_value
+            cursor = conn.cursor.return_value.__enter__.return_value
+            row = {**self.user, "password_hash": password_hash.hash("original-password"), "status": "pending"}
+            cursor.fetchone.return_value = row
+            form = {"username": "test", "password": "original-password", "csrf": csrf, "next": "/booking?room=228"}
+            self.assertEqual(self.request("POST", "/login", form)[0], 403)
+            row["status"] = "approved"
+            status, headers, _ = self.request("POST", "/login", form)
+        self.assertEqual((status, headers[b"location"]), (303, b"/booking?room=228"))
+        self.assertEqual(self.request("GET", "/auth/me")[0], 200)
+        self.assertEqual(self.request("POST", "/logout", {"csrf": self.csrf()})[0], 303)
+        self.assertEqual(self.request("GET", "/auth/me")[0], 401)
+
+    def test_google_callback_sets_avatar_and_hides_binding_form(self):
+        for account in (None, self.user):
+            status, headers, _ = self.request("POST", "/auth/google", {"csrf": self.csrf(), "next": "/schedule"})
+            self.assertEqual(status, 303)
+            state = parse_qs(urlsplit(headers[b"location"].decode()).query)["state"][0]
+            with patch("routes.signin.google_profile", return_value={
+                "sub": "google-42", "name": "Test",
+                "picture": "https://lh3.googleusercontent.com/test",
+            }) as exchange:
+                with patch("routes.signin.google_account", return_value=account):
+                    self.assertEqual(self.request("GET", "/auth/google/callback?code=code&state=wrong")[0], 400)
+                    exchange.assert_not_called()
+                    status, headers, _ = self.request("GET", f"/auth/google/callback?code=code&state={state}")
+            self.assertEqual(status, 303 if account else 403)
+            if account:
+                self.assertEqual(headers[b"location"], b"/schedule")
+                _, _, page = self.request("GET", "/rooms-page")
+                self.assertIn("https://lh3.googleusercontent.com/test", page)
+                _, _, page = self.request("GET", "/login")
+                self.assertNotIn('id="bind-password"', page)
+
+    def test_google_binds_to_current_account_after_password_check(self):
+        with patch("routes.signin.authenticate", return_value=self.user) as verify:
+            self.request("POST", "/login", {"username": "test", "password": "pw", "csrf": self.csrf()})
+            with patch("routes.signin.require_approved_user", return_value=self.user):
+                status, headers, _ = self.request("POST", "/auth/google", {"csrf": self.csrf(), "password": "pw"})
+            verify.assert_called_with("test", "pw")
+        self.assertEqual(status, 303)
+        state = parse_qs(urlsplit(headers[b"location"].decode()).query)["state"][0]
+        with patch("routes.signin.google_profile", return_value={"sub": "google-42"}):
+            with patch("routes.signin.google_account", return_value=self.user) as lookup:
+                self.assertEqual(self.request("GET", f"/auth/google/callback?code=code&state={state}")[0], 303)
+                lookup.assert_called_once_with("google-42", 42)
+
+    def test_first_google_login_creates_approved_user(self):
+        from routes.signin import google_account
+
+        with patch("routes.signin.get_db") as database:
+            conn = database.return_value.__enter__.return_value
+            cursor = conn.cursor.return_value.__enter__.return_value
+            cursor.fetchone.side_effect = [None, {**self.user, "role": "user", "status": "approved"}]
+            account = google_account("new-google-user", None, name="New user")
+            self.assertEqual(account["role"], "user")
+            _, insert_params = cursor.execute.call_args.args
+            self.assertEqual(insert_params[-2:], ("New user", "new-google-user"))
+
+
+class ReturnPathTests(unittest.TestCase):
+    def test_preserves_internal_module_path_and_query(self):
+        self.assertEqual(return_path("/booking?room=228"), "/booking?room=228")
+
+    def test_rejects_external_or_ambiguous_destinations(self):
+        for destination in ("https://example.com", "//example.com", "/%5cexample.com", "/%2fexample.com", "/\t/example.com"):
+            with self.subTest(destination=destination):
+                self.assertEqual(return_path(destination), "/rooms-page")

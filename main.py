@@ -10,6 +10,7 @@ from routes.auth import router as auth_router
 from routes.admin import router as admin_router
 from routes.admin import require_admin
 from routes.rooms import router as rooms_router
+from routes.signin import router as signin_router
 
 from fastapi import Request
 from fastapi.responses import HTMLResponse
@@ -38,11 +39,12 @@ app.add_middleware(
     secret_key=secret_key,
     session_cookie="se_final_session",
     same_site="lax",
-    https_only=False
+    https_only=os.getenv("SESSION_HTTPS_ONLY", "").lower() == "true"
 )
 
 # 加入帳號系統路由
 app.include_router(auth_router)
+app.include_router(signin_router)
 app.include_router(admin_router)
 app.include_router(rooms_router)
 

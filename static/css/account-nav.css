@@ -1,0 +1,16 @@
+nav .account-avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 50%;
+    vertical-align: middle;
+    background: #316782;
+}
+
+.account-avatar img {
+    display: block;
+    border-radius: inherit;
+    object-fit: cover;
+}

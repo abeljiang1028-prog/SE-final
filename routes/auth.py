@@ -82,6 +82,15 @@ def login(
     username: str = Form(...),
     password: str = Form(...)
 ):
+    user = authenticate(username, password)
+    start_session(request, user)
+    return {
+        "message": "登入成功",
+        "user": request.session["user"]
+    }
+
+
+def authenticate(username: str, password: str):
     username = username.strip()
 
     # 查詢使用者
@@ -119,7 +128,10 @@ def login(
             detail="帳號申請已被拒絕"
         )
 
-    # 登入成功，建立 Session
+    return user
+
+
+def start_session(request: Request, user):
     request.session.clear()
 
     request.session["user"] = {
@@ -129,10 +141,6 @@ def login(
         "role": user["role"]
     }
 
-    return {
-        "message": "登入成功",
-        "user": request.session["user"]
-    }
 
 @router.post("/logout")
 def logout(request: Request):
@@ -155,3 +163,17 @@ def get_current_user(request: Request):
     return {
         "user": user
     }
+
+
+def require_approved_user(request: Request):
+    session_user = get_current_user(request)["user"]
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT id, username, name, role, status FROM users WHERE id = %s",
+                (session_user["id"],),
+            )
+            user = cur.fetchone()
+    if not user or user["status"] != "approved":
+        raise HTTPException(status_code=403, detail="帳號無效或尚未核准")
+    return user

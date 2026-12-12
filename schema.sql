@@ -33,3 +33,7 @@ ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMP;
 ALTER TABLE users
 ADD COLUMN IF NOT EXISTS reviewed_by INTEGER
 REFERENCES users(id) ON DELETE SET NULL;
+
+-- Google 登入使用 Google 帳號的固定識別碼
+ALTER TABLE users ADD COLUMN IF NOT EXISTS google_sub VARCHAR(255);
+CREATE UNIQUE INDEX IF NOT EXISTS users_google_sub_unique ON users (google_sub);

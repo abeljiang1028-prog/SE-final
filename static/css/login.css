@@ -1,0 +1,51 @@
+.account {
+    max-width: 530px;
+    padding-block: clamp(30px, 7vw, 84px);
+}
+
+.account h1 {
+    margin: 0 0 24px;
+    color: #183449;
+}
+
+.account form {
+    display: grid;
+    gap: 16px;
+}
+
+.account-options {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #dbe5ee;
+}
+
+.account-options p {
+    font-size: 0.9rem;
+}
+
+.account-options + form {
+    margin-top: 18px;
+}
+
+.account-back {
+    display: block;
+    margin-top: 20px;
+    color: #24526f;
+    text-align: center;
+}
+
+.account-error,
+.account-notice {
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.account-error {
+    background: #fef2f2;
+    color: #991b1b;
+}
+
+.account-notice {
+    background: #ecfdf5;
+    color: #166534;
+}

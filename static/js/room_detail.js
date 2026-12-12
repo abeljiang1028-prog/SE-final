@@ -233,6 +233,24 @@ function showFloorMap(room) {
 }
 
 // 360° 全景瀏覽
+const panoramaCredits = {
+    "/static/panoramas/b1.jpg": [
+        "DerMische",
+        "Bahnhof-Mooskamp_Werkshalle-innen.jpg"
+    ],
+    "/static/panoramas/2f.jpg": [
+        "Waldyrious",
+        "Biblioteca_Pública_de_Évora_-_Hall_de_entrada_(360_panorama).jpg"
+    ],
+    "/static/panoramas/3f.jpg": [
+        "Waldyrious",
+        "Biblioteca_Pública_de_Évora_-_Sala_de_exposições_(360_panorama).jpg"
+    ],
+    "/static/panoramas/4f.jpg": [
+        "Waldyrious",
+        "Biblioteca_Pública_de_Évora_-_Sala_Nova_(360_panorama).jpg"
+    ]
+};
 
 function showPanorama(room) {
 
@@ -258,12 +276,18 @@ function showPanorama(room) {
 
     container.style.display = "block";
 
-    // 測試照片提示
+    const path = new URL(url).pathname;
+    const credit = panoramaCredits[path];
+    message.textContent = credit || path === "/static/panoramas/test.jpg"
+        ? "樓層示意全景，非實際教室。拖曳旋轉，使用滾輪縮放。"
+        : "拖曳滑鼠旋轉視角，使用滾輪縮放";
 
-    if (new URL(url).pathname === "/static/panoramas/test.jpg") {
-        message.textContent = "測試用全景照片，非實際教室";
-    } else {
-        message.textContent = "拖曳滑鼠旋轉視角，使用滾輪縮放";
+    if (credit) {
+        const [author, file] = credit;
+        const source = $("panoramaCredit");
+        $("panoramaSource").href = "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(file);
+        $("panoramaSource").textContent = author + "／Wikimedia Commons";
+        source.hidden = false;
     }
 
     // 建立全景瀏覽器
