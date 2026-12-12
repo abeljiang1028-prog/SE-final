@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>教室借用週視圖</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/static/css/borrows.css" rel="stylesheet">
+    <style>
+        /* 表格樣式微調 */
+        .week-table th, .week-table td {
+            text-align: center;
+            vertical-align: middle;
+            padding: 8px;
+            font-size: 14px;
+        }
+        /* 午休時間背景 (第5節) */
+        .lunch-break {
+            background-color: #fff3cd !important;
+        }
+        /* 點擊空閒格子的滑鼠樣式 */
+        .empty-cell {
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .empty-cell:hover {
+            background-color: #e2e3e5;
+        }
+        /* 預約狀態顏色 */
+        .status-pending { background-color: #fff3cd; color: #856404; } /* 黃 */
+        .status-approved { background-color: #f8d7da; color: #721c24; } /* 紅 */
+    </style>
+</head>
+<body>
+
+<div class="container main-container">
+    <!-- 上方控制列 -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <a href="/borrows-page" class="btn btn-secondary">⬅️ 回上一頁</a>
+        <h3 id="roomTitle">載入中...</h3>
+        <div>
+            <button class="btn btn-outline-primary" onclick="changeWeek(-7)">⬅️ 上一週</button>
+            <span id="weekRange" class="mx-2 fw-bold"></span>
+            <button class="btn btn-outline-primary" onclick="changeWeek(7)">下一週 ➡️</button>
+            <button class="btn btn-primary ms-2" onclick="goToToday()">回到本週</button>
+        </div>
+    </div>
+
+    <!-- 週視圖表格 -->
+    <div class="table-responsive bg-white shadow-sm rounded">
+        <table class="table table-bordered week-table mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th style="width: 100px;">節次</th>
+                    <th id="day0">週一</th>
+                    <th id="day1">週二</th>
+                    <th id="day2">週三</th>
+                    <th id="day3">週四</th>
+                    <th id="day4">週五</th>
+                    <th id="day5">週六</th>
+                    <th id="day6">週日</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <!-- JS 會在這裡動態產生 1~13 節的列 -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 預約彈出視窗 (Modal) -->
+<div class="modal fade" id="bookingModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">填寫預約申請</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>教室：<span id="modalRoomName" class="fw-bold"></span></p>
+                <p>日期：<span id="modalDate" class="fw-bold"></span></p>
+                
+                <div class="mb-3">
+                    <label class="form-label">開始節次：</label>
+                    <select id="startPeriod" class="form-select"></select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">結束節次：</label>
+                    <select id="endPeriod" class="form-select"></select>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label fw-bold">借用物品 (可多選)：</label>
+                    <div id="itemsContainer">
+                        <!-- JS 會動態載入物品 Checkbox -->
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">借用目的 (選填)：</label>
+                    <textarea id="purpose" class="form-control" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" onclick="submitBooking()">送出申請</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // 從 URL 取得 room_id
+    const urlParams = new URLSearchParams(window.location.search);
+    const roomId = urlParams.get('room_id');
+    
+    // 取得這週的星期一
+    let currentMonday = getMonday(new Date());
+    let itemsList = []; // 存放從後端抓來的物品清單
+    let currentRoomName = "";
+
+    // 節次時間對照表
+    const periods = [
+        { id: 1, label: "第1節 (08:10-09:00)" },
+        { id: 2, label: "第2節 (09:10-10:00)" },
+        { id: 3, label: "第3節 (10:10-11:00)" },
+        { id: 4, label: "第4節 (11:10-12:00)" },
+        { id: 5, label: "第5節 (12:10-13:00) 🌟午休" },
+        { id: 6, label: "第6節 (13:30-14:20)" },
+        { id: 7, label: "第7節 (14:30-15:20)" },
+        { id: 8, label: "第8節 (15:30-16:20)" },
+        { id: 9, label: "第9節 (16:30-17:20)" },
+        { id: 10, label: "第10節 (17:30-18:20)" },
+        { id: 11, label: "第11節 (18:30-19:20)" },
+        { id: 12, label: "第12節 (19:30-20:20)" },
+        { id: 13, label: "第13節 (20:30-21:20)" }
+    ];
+
+    // 取得某日期所在那週的星期一
+    function getMonday(d) {
+        d = new Date(d);
+        var day = d.getDay(), diff = d.getDate() - day + (day === 0 ? -6 : 1);
+        return new Date(d.setDate(diff));
+    }
+
+    // 格式化日期為 YYYY-MM-DD
+    function formatDate(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+
+        return `${year}-${month}-${day}`;
+    }
+
+    function isExpired(dateStr, periodId) {
+        const now = new Date();
+        const todayStr = formatDate(now);
+
+        if (dateStr < todayStr) return true;
+        if (dateStr > todayStr) return false;
+
+        const period = periods.find(p => p.id === periodId);
+        const startTime = period.label.match(/\d{2}:\d{2}/)[0];
+
+        const [hours, minutes] = startTime.split(':').map(Number);
+
+        const nowMinutes = now.getHours() * 60 + now.getMinutes();
+        const startMinutes = hours * 60 + minutes;
+
+        return nowMinutes >= startMinutes;
+    }
+
+    // 切換週次
+    function changeWeek(days) {
+        currentMonday.setDate(currentMonday.getDate() + days);
+        loadWeekData();
+    }
+
+    function goToToday() {
+        currentMonday = getMonday(new Date());
+        loadWeekData();
+    }
+
+    // 頁面載入初始化
+    document.addEventListener("DOMContentLoaded", async () => {
+        // 1. 抓取教室名稱
+        const roomRes = await fetch('/borrows/rooms');
+        const roomData = await roomRes.json();
+        const room = roomData.rooms.find(r => r.id == roomId);
+        if (room) {
+            currentRoomName = room.code + ' ' + room.name;
+            document.getElementById('roomTitle').innerText = currentRoomName;
+        }
+
+        // 2. 抓取物品清單 (存入 itemsList)
+        const itemRes = await fetch('/borrows/items');
+        const itemData = await itemRes.json();
+        itemsList = itemData.items;
+
+        // 3. 初始化下拉選單
+        initSelects();
+
+        // 4. 載入本週資料
+        loadWeekData();
+    });
+
+    // 初始化時間下拉選單
+    function initSelects() {
+        const startSelect = document.getElementById('startPeriod');
+        const endSelect = document.getElementById('endPeriod');
+        periods.forEach(p => {
+            startSelect.innerHTML += `<option value="${p.id}">${p.label}</option>`;
+            endSelect.innerHTML += `<option value="${p.id}">${p.label}</option>`;
+        });
+    }
+
+    // 載入並渲染表格
+    async function loadWeekData() {
+        const startDateStr = formatDate(currentMonday);
+        const endDate = new Date(currentMonday);
+        endDate.setDate(endDate.getDate() + 6);
+        document.getElementById('weekRange').innerText = `${startDateStr} ~ ${formatDate(endDate)}`;
+
+        // 打 API 獲取資料
+        const res = await fetch(`/borrows/room/${roomId}/week?start_date=${startDateStr}`);
+        const data = await res.json();
+        
+        renderTable(data.records, startDateStr);
+    }
+
+    // 畫出表格與填入資料
+    function renderTable(records, startDateStr) {
+        const weekdays = [
+            '週一', '週二', '週三', '週四',
+            '週五', '週六', '週日'
+        ];
+
+        const today = formatDate(new Date());
+
+        for (let d = 0; d < 7; d++) {
+            const dateStr = getDateOfDay(startDateStr, d);
+            const header = document.getElementById('day' + d);
+
+            header.innerHTML =
+                weekdays[d] + '<br>' + dateStr.slice(5);
+
+            if (dateStr === today) {
+                header.style.backgroundColor = '#0d6efd';
+                header.innerHTML += '<br>今日';
+            } else {
+                header.style.backgroundColor = '';
+            }
+        }
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+
+        // 建立一個 7 天 x 13 節的矩陣，預設為空
+        let grid = Array.from({ length: 13 }, () => Array(7).fill(null));
+
+        // 將預約資料填入矩陣
+        records.forEach(r => {
+            const date = new Date(r.borrow_date);
+            const dayIndex = (date.getDay() === 0 ? 6 : date.getDay() - 1); // 0=週一, 6=週日
+            
+            // 將起訖節次轉為陣列索引 (0-12)
+            for (let p = r.start_period; p <= r.end_period; p++) {
+                grid[p-1][dayIndex] = {
+                    isStart: p === r.start_period,
+                    rowspan: r.end_period - r.start_period + 1,
+                    status: r.status,
+                    id: r.id
+                };
+            }
+        });
+
+        // 產生 HTML
+        for (let p = 0; p < 13; p++) {
+            const tr = document.createElement('tr');
+            const isLunch = (p === 4); // 第5節 index 為 4
+            if (isLunch) tr.classList.add('lunch-break');
+
+            // 第一欄：節次名稱
+            const th = document.createElement('td');
+            th.innerHTML = `<strong>${periods[p].label}</strong>`;
+            if (isLunch) th.classList.add('lunch-break');
+            tr.appendChild(th);
+
+            // 後面七欄：週一到週日
+            for (let d = 0; d < 7; d++) {
+                const cellData = grid[p][d];
+
+                // 如果這格被上方的 rowspan 覆蓋，就跳過
+                if (cellData === 'covered') continue;
+
+                const td = document.createElement('td');
+                if (isLunch) td.classList.add('lunch-break');
+
+                if (cellData) {
+                    // 有預約
+                    td.rowSpan = cellData.rowspan;
+                    if (cellData.status === 'pending') {
+                        td.innerHTML = '<span class="badge status-pending w-100 py-2">已有人填寫<br>預約待審核</span>';
+                    } else {
+                        td.innerHTML = '<span class="badge status-approved w-100 py-2">已滿</span>';
+                    }
+                    
+                    // 把被覆蓋的格子標記為 'covered'
+                    for (let i = 1; i < cellData.rowspan; i++) {
+                        if (p + i < 13) grid[p + i][d] = 'covered';
+                    }
+                } else {
+                    // 空閒格子
+                    const dateStr = getDateOfDay(startDateStr, d);
+                    const todayStr = formatDate(new Date());
+
+                    if (isExpired(dateStr, p + 1)) {
+                        td.style.backgroundColor = '#e9ecef';
+                        td.style.color = '#999';
+                        td.style.cursor = 'not-allowed';
+                        td.innerText = '已過期';
+                    } else {
+                        td.className = 'empty-cell';
+                        td.onclick = () => openModal(dateStr, p + 1);
+                    }
+                }
+                tr.appendChild(td);
+            }
+            tbody.appendChild(tr);
+        }
+    }
+
+    // 計算某週的第 d 天日期 (d: 0=一, 6=日)
+    function getDateOfDay(mondayStr, d) {
+        const date = new Date(mondayStr);
+        date.setDate(date.getDate() + d);
+        return formatDate(date);
+    }
+
+    // 打開 Modal
+    function openModal(dateStr, period) {
+        document.getElementById('modalRoomName').innerText = currentRoomName;
+        document.getElementById('modalDate').innerText = dateStr;
+        
+        // 預設帶入點擊的節次
+        document.getElementById('startPeriod').value = period;
+        document.getElementById('endPeriod').value = period;
+
+        // 渲染物品 Checkbox 與數量輸入框
+        const itemsDiv = document.getElementById('itemsContainer');
+
+        itemsDiv.innerHTML = itemsList.map(item => `
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="form-check">
+                    <input class="form-check-input item-checkbox"
+                        type="checkbox"
+                        value="${item.id}"
+                        id="item_${item.id}"
+                        onchange="document.getElementById('qty_${item.id}').disabled = !this.checked">
+
+                    <label class="form-check-label" for="item_${item.id}"></label>
+                </div>
+
+                <input type="number"
+                    class="form-control"
+                    id="qty_${item.id}"
+                    value="1"
+                    min="1"
+                    step="1"
+                    style="width: 85px;"
+                    disabled>
+            </div>
+        `).join('');
+
+        itemsList.forEach(item => {
+            itemsDiv.querySelector(`label[for="item_${item.id}"]`).textContent = item.name;
+        });
+
+        document.getElementById('purpose').value = '';
+        
+        // 顯示 Modal
+        new bootstrap.Modal(document.getElementById('bookingModal')).show();
+    }
+
+    // 送出預約
+    async function submitBooking() {
+        const dateStr = document.getElementById('modalDate').innerText;
+        const startP = parseInt(document.getElementById('startPeriod').value);
+        const endP = parseInt(document.getElementById('endPeriod').value);
+        const purpose = document.getElementById('purpose').value;
+
+        if (startP > endP) {
+            return alert("開始節次不能大於結束節次");
+        }
+
+        if (isExpired(dateStr, startP)) {
+            return alert("不能申請已經開始的節次");
+        }
+
+
+        // 收集勾選的物品與借用數量
+        const checkedItems = Array.from(
+            document.querySelectorAll('.item-checkbox:checked')
+        ).map(cb => ({
+            item_id: parseInt(cb.value),
+            quantity: Number(document.getElementById('qty_' + cb.value).value)
+        }));
+
+        // 檢查借用數量是否合法
+        if (checkedItems.some(item =>
+            !Number.isInteger(item.quantity) || item.quantity < 1
+        )) {
+            return alert("借用數量必須為大於 0 的整數");
+        }
+
+        const payload = {
+            room_id: parseInt(roomId),
+            borrow_date: dateStr,
+            start_period: startP,
+            end_period: endP,
+            purpose: purpose,
+            items: checkedItems
+        };
+
+        const res = await fetch('/borrows/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+            alert("預約申請成功！");
+            bootstrap.Modal.getInstance(document.getElementById('bookingModal')).hide();
+            loadWeekData(); // 重新載入表格
+        } else {
+            const err = await res.json();
+            alert("預約失敗：" + err.detail);
+        }
+    }
+</script>
+</body>
+</html>

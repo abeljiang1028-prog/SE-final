@@ -1,22 +1,20 @@
-
 import os
 
 from dotenv import load_dotenv
-from fastapi import FastAPI
-from starlette.middleware.sessions import SessionMiddleware
-
-from db import get_db
-from routes.auth import router as auth_router
-from routes.admin import router as admin_router
-from routes.admin import require_admin
-from routes.rooms import router as rooms_router
-from routes.signin import router as signin_router
-
-from fastapi import Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from fastapi import Depends
+from starlette.middleware.sessions import SessionMiddleware
+
+from db import get_db
+from routes.admin import router as admin_router, require_admin
+from routes.admin_borrows import router as admin_borrows_router
+from routes.auth import require_approved_user, router as auth_router
+from routes.borrows import router as borrows_router
+from routes.rooms import router as rooms_router
+from routes.signin import login_url, router as signin_router
+
 load_dotenv()
 
 secret_key = os.getenv("SESSION_SECRET_KEY")
@@ -30,6 +28,7 @@ app = FastAPI(
     version="1.0.0"
 )
 app.mount("/static", StaticFiles(directory="static"), name="static")
+app.include_router(admin_borrows_router)
 
 templates = Jinja2Templates(directory="templates")
 
@@ -47,11 +46,16 @@ app.include_router(auth_router)
 app.include_router(signin_router)
 app.include_router(admin_router)
 app.include_router(rooms_router)
+app.include_router(borrows_router)
 
 
-@app.get("/")
-def home():
-    return {"message": "SE-final 啟動成功"}
+@app.get("/", response_class=HTMLResponse)
+def home(request: Request):
+    # 將原本的 return {"message": "SE-final 啟動成功"} 註解掉或刪除
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html"
+    )
 
 
 @app.get("/test-db")
@@ -79,6 +83,7 @@ def rooms_page(request: Request):
         name="rooms.html"
     )
 
+
 @app.get("/admin/rooms-page", response_class=HTMLResponse)
 def admin_rooms_page(
     request: Request,
@@ -89,6 +94,7 @@ def admin_rooms_page(
         name="admin_rooms.html"
     )
 
+
 @app.get("/rooms-page/{room_id}", response_class=HTMLResponse)
 def room_detail_page(request: Request, room_id: int):
     return templates.TemplateResponse(
@@ -97,12 +103,14 @@ def room_detail_page(request: Request, room_id: int):
         context={"room_id": room_id}
     )
 
+
 @app.get("/floorplans-page", response_class=HTMLResponse)
 def floorplans_page(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="floorplans.html"
     )
+
 
 # 管理員空間位置設定頁面
 @app.get("/admin/positions-page", response_class=HTMLResponse)
@@ -113,4 +121,59 @@ def admin_positions_page(
     return templates.TemplateResponse(
         request=request,
         name="admin_positions.html"
+    )
+def require_borrow_page_user(request: Request):
+    try:
+        return require_approved_user(request)
+    except HTTPException as exc:
+        if exc.status_code != 401:
+            raise
+        destination = request.url.path
+        if request.url.query:
+            destination += "?" + request.url.query
+        raise HTTPException(
+            status_code=303, headers={"Location": login_url(destination)}
+        ) from exc
+
+
+@app.get("/borrows-page", response_class=HTMLResponse)
+def borrows_page(request: Request, user=Depends(require_borrow_page_user)):
+    return templates.TemplateResponse(
+        request=request,
+        name="borrows_home.html"
+    )
+
+
+@app.get("/my-borrows-page", response_class=HTMLResponse)
+def my_borrows_page(request: Request, user=Depends(require_borrow_page_user)):
+    return templates.TemplateResponse(
+        request=request,
+        name="my_borrows.html"
+    )
+
+
+@app.get("/borrows-room-page", response_class=HTMLResponse)
+def borrows_room_page(request: Request, room_id: int, user=Depends(require_borrow_page_user)):
+    return templates.TemplateResponse(
+        request=request,
+        name="borrows_room.html",
+        context={"room_id": room_id}
+    )
+
+
+@app.get("/borrows-date-page", response_class=HTMLResponse)
+def borrows_date_page(request: Request, date: str, user=Depends(require_borrow_page_user)):
+    # 將使用者選擇的日期傳給模板
+    return templates.TemplateResponse(
+        request=request,
+        name="borrows_date.html",
+        context={"selected_date": date}
+    )
+
+
+@app.get("/admin/borrows-page", response_class=HTMLResponse)
+def admin_borrows_page(request: Request, admin=Depends(require_admin)):
+    return templates.TemplateResponse(
+        request=request,
+        name="admin_borrows.html"
     )
