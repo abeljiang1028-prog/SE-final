@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="{{ language }}">
 <head>
     <meta charset="UTF-8">
-    <title>教室借用週視圖</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ t('教室借用週視圖') }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="/static/css/borrows.css" rel="stylesheet">
+    <link href="/static/css/borrows.css?v=3" rel="stylesheet">
     <style>
         /* 表格樣式微調 */
         .week-table th, .week-table td {
@@ -29,19 +30,21 @@
         .status-pending { background-color: #fff3cd; color: #856404; } /* 黃 */
         .status-approved { background-color: #f8d7da; color: #721c24; } /* 紅 */
     </style>
+    {% include "_ui_head.html" %}
 </head>
-<body>
+<body class="booking-page">
+{% include "_booking_header.html" %}
 
 <div class="container main-container">
     <!-- 上方控制列 -->
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <a href="/borrows-page" class="btn btn-secondary">⬅️ 回上一頁</a>
-        <h3 id="roomTitle">載入中...</h3>
-        <div>
-            <button class="btn btn-outline-primary" onclick="changeWeek(-7)">⬅️ 上一週</button>
-            <span id="weekRange" class="mx-2 fw-bold"></span>
-            <button class="btn btn-outline-primary" onclick="changeWeek(7)">下一週 ➡️</button>
-            <button class="btn btn-primary ms-2" onclick="goToToday()">回到本週</button>
+    <div class="booking-heading mb-3">
+        <a href="/borrows-page" class="btn btn-secondary">{{ t('⬅️ 回上一頁') }}</a>
+        <h3 id="roomTitle">{{ t('載入中...') }}</h3>
+        <div class="week-navigation">
+            <button class="btn btn-outline-light" onclick="changeWeek(-7)">{{ t('⬅️ 上一週') }}</button>
+            <span id="weekRange" class="fw-bold"></span>
+            <button class="btn btn-outline-light" onclick="changeWeek(7)">{{ t('下一週 ➡️') }}</button>
+            <button class="btn btn-light" onclick="goToToday()">{{ t('回到本週') }}</button>
         </div>
     </div>
 
@@ -50,14 +53,14 @@
         <table class="table table-bordered week-table mb-0">
             <thead class="table-dark">
                 <tr>
-                    <th style="width: 100px;">節次</th>
-                    <th id="day0">週一</th>
-                    <th id="day1">週二</th>
-                    <th id="day2">週三</th>
-                    <th id="day3">週四</th>
-                    <th id="day4">週五</th>
-                    <th id="day5">週六</th>
-                    <th id="day6">週日</th>
+                    <th style="width: 100px;">{{ t('節次') }}</th>
+                    <th id="day0">{{ t('週一') }}</th>
+                    <th id="day1">{{ t('週二') }}</th>
+                    <th id="day2">{{ t('週三') }}</th>
+                    <th id="day3">{{ t('週四') }}</th>
+                    <th id="day4">{{ t('週五') }}</th>
+                    <th id="day5">{{ t('週六') }}</th>
+                    <th id="day6">{{ t('週日') }}</th>
                 </tr>
             </thead>
             <tbody id="tableBody">
@@ -72,37 +75,37 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">填寫預約申請</h5>
+                <h5 class="modal-title">{{ t('填寫預約申請') }}</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <p>教室：<span id="modalRoomName" class="fw-bold"></span></p>
-                <p>日期：<span id="modalDate" class="fw-bold"></span></p>
+                <p>{{ t('教室：') }}<span id="modalRoomName" class="fw-bold"></span></p>
+                <p>{{ t('日期：') }}<span id="modalDate" class="fw-bold"></span></p>
                 
                 <div class="mb-3">
-                    <label class="form-label">開始節次：</label>
+                    <label class="form-label">{{ t('開始節次：') }}</label>
                     <select id="startPeriod" class="form-select"></select>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label">結束節次：</label>
+                    <label class="form-label">{{ t('結束節次：') }}</label>
                     <select id="endPeriod" class="form-select"></select>
                 </div>
                 
                 <div class="mb-3">
-                    <label class="form-label fw-bold">借用物品 (可多選)：</label>
+                    <label class="form-label fw-bold">{{ t('借用物品 (可多選)：') }}</label>
                     <div id="itemsContainer">
                         <!-- JS 會動態載入物品 Checkbox -->
                     </div>
                 </div>
                 
                 <div class="mb-3">
-                    <label class="form-label">借用目的 (選填)：</label>
+                    <label class="form-label">{{ t('借用目的 (選填)：') }}</label>
                     <textarea id="purpose" class="form-control" rows="2"></textarea>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
-                <button type="button" class="btn btn-primary" onclick="submitBooking()">送出申請</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ t('取消') }}</button>
+                <button type="button" class="btn btn-primary" onclick="submitBooking()">{{ t('送出申請') }}</button>
             </div>
         </div>
     </div>
@@ -121,19 +124,19 @@
 
     // 節次時間對照表
     const periods = [
-        { id: 1, label: "第1節 (08:10-09:00)" },
-        { id: 2, label: "第2節 (09:10-10:00)" },
-        { id: 3, label: "第3節 (10:10-11:00)" },
-        { id: 4, label: "第4節 (11:10-12:00)" },
-        { id: 5, label: "第5節 (12:10-13:00) 🌟午休" },
-        { id: 6, label: "第6節 (13:30-14:20)" },
-        { id: 7, label: "第7節 (14:30-15:20)" },
-        { id: 8, label: "第8節 (15:30-16:20)" },
-        { id: 9, label: "第9節 (16:30-17:20)" },
-        { id: 10, label: "第10節 (17:30-18:20)" },
-        { id: 11, label: "第11節 (18:30-19:20)" },
-        { id: 12, label: "第12節 (19:30-20:20)" },
-        { id: 13, label: "第13節 (20:30-21:20)" }
+        { id: 1, label: ui("第 1 節") + " (08:10-09:00)" },
+        { id: 2, label: ui("第 2 節") + " (09:10-10:00)" },
+        { id: 3, label: ui("第 3 節") + " (10:10-11:00)" },
+        { id: 4, label: ui("第 4 節") + " (11:10-12:00)" },
+        { id: 5, label: ui("第 5 節") + " (12:10-13:00)" + " · " + ui("午休") },
+        { id: 6, label: ui("第 6 節") + " (13:30-14:20)" },
+        { id: 7, label: ui("第 7 節") + " (14:30-15:20)" },
+        { id: 8, label: ui("第 8 節") + " (15:30-16:20)" },
+        { id: 9, label: ui("第 9 節") + " (16:30-17:20)" },
+        { id: 10, label: ui("第 10 節") + " (17:30-18:20)" },
+        { id: 11, label: ui("第 11 節") + " (18:30-19:20)" },
+        { id: 12, label: ui("第 12 節") + " (19:30-20:20)" },
+        { id: 13, label: ui("第 13 節") + " (20:30-21:20)" }
     ];
 
     // 取得某日期所在那週的星期一
@@ -231,8 +234,8 @@
     // 畫出表格與填入資料
     function renderTable(records, startDateStr) {
         const weekdays = [
-            '週一', '週二', '週三', '週四',
-            '週五', '週六', '週日'
+            ui("週一"), ui("週二"), ui("週三"), ui("週四"),
+            ui("週五"), ui("週六"), ui("週日")
         ];
 
         const today = formatDate(new Date());
@@ -246,7 +249,7 @@
 
             if (dateStr === today) {
                 header.style.backgroundColor = '#0d6efd';
-                header.innerHTML += '<br>今日';
+                header.innerHTML += `<br>${ui("今日")}`;
             } else {
                 header.style.backgroundColor = '';
             }
@@ -299,9 +302,9 @@
                     // 有預約
                     td.rowSpan = cellData.rowspan;
                     if (cellData.status === 'pending') {
-                        td.innerHTML = '<span class="badge status-pending w-100 py-2">已有人填寫<br>預約待審核</span>';
+                        td.innerHTML = `<span class="badge status-pending w-100 py-2">${ui("已有人填寫")}<br>${ui("預約待審核")}</span>`;
                     } else {
-                        td.innerHTML = '<span class="badge status-approved w-100 py-2">已滿</span>';
+                        td.innerHTML = `<span class="badge status-approved w-100 py-2">${ui("已滿")}</span>`;
                     }
                     
                     // 把被覆蓋的格子標記為 'covered'
@@ -317,7 +320,7 @@
                         td.style.backgroundColor = '#e9ecef';
                         td.style.color = '#999';
                         td.style.cursor = 'not-allowed';
-                        td.innerText = '已過期';
+                        td.innerText = ui("已過期");
                     } else {
                         td.className = 'empty-cell';
                         td.onclick = () => openModal(dateStr, p + 1);
@@ -389,11 +392,11 @@
         const purpose = document.getElementById('purpose').value;
 
         if (startP > endP) {
-            return alert("開始節次不能大於結束節次");
+            return alert(ui("開始節次不能大於結束節次"));
         }
 
         if (isExpired(dateStr, startP)) {
-            return alert("不能申請已經開始的節次");
+            return alert(ui("不能申請已經開始的節次"));
         }
 
 
@@ -409,7 +412,7 @@
         if (checkedItems.some(item =>
             !Number.isInteger(item.quantity) || item.quantity < 1
         )) {
-            return alert("借用數量必須為大於 0 的整數");
+            return alert(ui("借用數量必須為大於 0 的整數"));
         }
 
         const payload = {
@@ -428,12 +431,12 @@
         });
 
         if (res.ok) {
-            alert("預約申請成功！");
+            alert(ui("預約申請成功！"));
             bootstrap.Modal.getInstance(document.getElementById('bookingModal')).hide();
             loadWeekData(); // 重新載入表格
         } else {
             const err = await res.json();
-            alert("預約失敗：" + err.detail);
+            alert(ui("預約失敗：") + " " + ui(err.detail));
         }
     }
 </script>

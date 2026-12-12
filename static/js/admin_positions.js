@@ -112,18 +112,18 @@ async function loadRooms() {
     roomSelect.replaceChildren();
     roomSelect.disabled = true;
 
-    roomStatus.textContent = "正在載入空間資料...";
+    roomStatus.textContent = ui("正在載入空間資料...");
 
     showMessage("");
 
     mapTitle.textContent =
-        floor + " 樓層平面圖";
+        ui("{floor} 樓層平面圖", {floor});
 
     floorImage.src =
         "/static/floorplans/" + floor + ".png";
 
     floorImage.alt =
-        floor + " 樓層平面圖";
+        ui("{floor} 樓層平面圖", {floor});
 
     try {
 
@@ -138,7 +138,7 @@ async function loadRooms() {
         }
 
         if (!response.ok) {
-            throw new Error("無法取得空間資料");
+            throw new Error(ui("無法取得空間資料"));
         }
 
         rooms = data.rooms;
@@ -147,12 +147,12 @@ async function loadRooms() {
 
             const option = document.createElement("option");
 
-            option.textContent = "此樓層沒有空間資料";
+            option.textContent = ui("此樓層沒有空間資料");
 
             roomSelect.appendChild(option);
 
             roomStatus.textContent =
-                "此樓層目前沒有可設定的空間。";
+                ui("此樓層目前沒有可設定的空間。");
 
             return;
         }
@@ -166,8 +166,8 @@ async function loadRooms() {
             const status =
                 room.map_x !== null &&
                 room.map_y !== null
-                    ? "（已定位）"
-                    : "（未定位）";
+                    ? ui("（已定位）")
+                    : ui("（未定位）");
 
             option.textContent =
                 room.code + "｜" + room.name + status;
@@ -185,7 +185,7 @@ async function loadRooms() {
             return;
         }
 
-        roomStatus.textContent = "載入失敗";
+        roomStatus.textContent = ui("載入失敗");
 
         showMessage(error.message, "error");
     }
@@ -215,8 +215,8 @@ function selectRoom() {
 
     roomStatus.textContent =
         mapX !== null && mapY !== null
-            ? "此空間已設定位置，可重新調整。"
-            : "此空間尚未設定位置。";
+            ? ui("此空間已設定位置，可重新調整。")
+            : ui("此空間尚未設定位置。");
 
     showMessage("");
 
@@ -253,7 +253,7 @@ floorImage.addEventListener("click", function (event) {
 
     updateMarker();
 
-    showMessage("已選擇位置，請確認後儲存。");
+    showMessage(ui("已選擇位置，請確認後儲存。"));
 });
 
 
@@ -276,7 +276,7 @@ saveBtn.addEventListener("click", async function () {
 
     updateButtons();
 
-    showMessage("正在儲存座標...");
+    showMessage(ui("正在儲存座標..."));
 
     try {
 
@@ -307,7 +307,7 @@ saveBtn.addEventListener("click", async function () {
             throw new Error(
                 typeof data.detail === "string"
                     ? data.detail
-                    : "座標儲存失敗"
+                    : ui("座標儲存失敗")
             );
         }
 
@@ -322,13 +322,13 @@ saveBtn.addEventListener("click", async function () {
 
         option.textContent =
             selectedRoom.code + "｜" +
-            selectedRoom.name + "（已定位）";
+            selectedRoom.name + ui("（已定位）");
 
         roomStatus.textContent =
-            "此空間已設定位置，可重新調整。";
+            ui("此空間已設定位置，可重新調整。");
 
         showMessage(
-            selectedRoom.code + " 的位置儲存成功！",
+            ui("{room} 的位置儲存成功！", {room: selectedRoom.code}),
             "success"
         );
 
@@ -361,7 +361,7 @@ resetBtn.addEventListener("click", function () {
 
     updateMarker();
 
-    showMessage("已恢復原本的位置。");
+    showMessage(ui("已恢復原本的位置。"));
 });
 
 

@@ -1,35 +1,35 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="{{ language }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>空間詳細資訊｜暨大管院</title>
+    <title>{{ t('空間詳細資訊｜暨大管院') }}</title>
     <link rel="stylesheet" href="/static/css/room_detail.css?v=2">
-    <link rel="stylesheet" href="/static/css/account-nav.css">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
 
     <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+    {% include "_ui_head.html" %}
 </head>
 
 <body data-room-id="{{ room_id }}">
 
 <header>
-    <div class="brand">NCNU｜暨大管院空間管理系統</div>
+    <div class="brand">{{ t('NCNU｜暨大管院空間管理系統') }}</div>
     <nav>
-        <a href="/rooms-page">空間查詢</a>
-        <a href="/floorplans-page">樓層導覽</a>
-        {% include "_account_link.html" %}
+        <a href="/rooms-page">{{ t('空間查詢') }}</a>
+        <a href="/floorplans-page">{{ t('樓層導覽') }}</a>
     </nav>
+    {% include "_navigation.html" %}
 </header>
 
 <main>
 
     <a class="back-btn" href="/rooms-page">
-        ← 返回空間查詢
+        {{ t('← 返回空間查詢') }}
     </a>
 
-    <div id="message" role="status">正在載入空間資訊...</div>
+    <div id="message" role="status">{{ t('正在載入空間資訊...') }}</div>
 
     <div id="detailContent" hidden>
 
@@ -46,53 +46,53 @@
         <div class="detail-grid">
 
             <section class="panel photo-panel">
-                <h2>空間實景</h2>
+                <h2>{{ t('空間實景') }}</h2>
                 <div id="roomPhoto"></div>
             </section>
 
             <section class="panel">
-                <h2>設備資訊</h2>
+                <h2>{{ t('設備資訊') }}</h2>
                 <div id="roomEquipment"></div>
             </section>
 
         </div>
 
         <section class="panel">
-            <h2>空間詳細資訊</h2>
+            <h2>{{ t('空間詳細資訊') }}</h2>
             <div id="roomDescription"></div>
             <a id="sourceLink" target="_blank"
                rel="noopener noreferrer" hidden>
-                查看官方資料來源 →
+                {{ t('查看官方資料來源 →') }}
             </a>
         </section>
 
         <div class="detail-grid">
 
             <section class="panel">
-                <h2>樓層平面圖</h2>
+                <h2>{{ t('樓層平面圖') }}</h2>
 
                 <div id="roomFloorMap"></div>
 
                 <p id="mapStatus"></p>
 
                 <a id="floorGuideLink" href="/floorplans-page">
-                    查看完整樓層導覽 →
+                    {{ t('查看完整樓層導覽 →') }}
                 </a>
             </section>
 
             <section class="panel">
-                <h2>360° 全景瀏覽</h2>
+                <h2>{{ t('360° 全景瀏覽') }}</h2>
                 <div class="panorama-wrapper">
                     <div id="panorama"></div>
 
                     <p id="panoramaMessage">
-                        尚未提供全景照片
+                        {{ t('尚未提供全景照片') }}
                     </p>
                 </div>
                 <p id="panoramaCredit" class="source" hidden>
-                    照片來源：<a id="panoramaSource" target="_blank" rel="noopener noreferrer"></a>
+                    {{ t('照片來源：') }}<a id="panoramaSource" target="_blank" rel="noopener noreferrer"></a>
                     · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>
-                    · 已縮圖
+                    {{ t('· 已縮圖') }}
                 </p>
             </section>
 
@@ -103,10 +103,10 @@
 </main>
 
 <footer>
-    國立暨南國際大學｜管院空間管理系統
+    {{ t('國立暨南國際大學｜管院空間管理系統') }}
 </footer>
 
-<script src="/static/js/room_detail.js?v=11"></script>
+<script src="/static/js/room_detail.js?v=13"></script>
 
 </body>
 </html>

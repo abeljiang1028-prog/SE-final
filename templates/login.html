@@ -1,43 +1,45 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="{{ language }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ "帳號設定" if user else "登入" }}｜暨大管院</title>
+    <title>{{ t("帳號設定" if user else "登入") }} · NCNU</title>
     <link rel="stylesheet" href="/static/css/rooms.css?v=6">
     <link rel="stylesheet" href="/static/css/login.css">
+    {% include "_ui_head.html" %}
 </head>
 <body>
 <header>
-    <div class="brand">NCNU｜暨大管院空間管理系統</div>
+    <div class="brand">{{ t('NCNU｜暨大管院空間管理系統') }}</div>
     <nav aria-label="空間導覽">
-        <a href="/rooms-page">空間查詢</a>
-        <a href="/floorplans-page">樓層導覽</a>
+        <a href="/rooms-page">{{ t('空間查詢') }}</a>
+        <a href="/floorplans-page">{{ t('樓層導覽') }}</a>
     </nav>
+    {% include "_navigation.html" %}
 </header>
 <main class="account">
     <section class="search-panel" aria-labelledby="account-title">
-        <h1 id="account-title">{{ "帳號設定" if user else "登入" }}</h1>
-        {% if error %}<p class="account-error" role="alert">{{ error }}</p>{% endif %}
-        {% if notice %}<p class="account-notice" role="status">{{ notice }}</p>{% endif %}
+        <h1 id="account-title">{{ t("帳號設定" if user else "登入") }}</h1>
+        {% if error %}<p class="account-error" role="alert">{{ t(error) }}</p>{% endif %}
+        {% if notice %}<p class="account-notice" role="status">{{ t(notice) }}</p>{% endif %}
         {% if user %}
-        <p>目前以 {{ user.name }}（{{ user.username }}）登入。</p>
+        <p>{{ t("目前以 {name}（{username}）登入。").format(name=user.name, username=user.username) }}</p>
         {% if user.role == "admin" %}
-        <p><a href="/admin/rooms-page">教室管理</a> · <a href="/admin/positions-page">平面圖位置管理</a></p>
+        <p><a href="/admin/rooms-page">{{ t('教室管理') }}</a> · <a href="/admin/positions-page">{{ t('平面圖位置管理') }}</a></p>
         {% endif %}
         {% else %}
         <form action="/login" method="post">
             <input type="hidden" name="csrf" value="{{ csrf }}">
             <input type="hidden" name="next" value="{{ destination }}">
             <div class="field">
-                <label for="username">帳號</label>
+                <label for="username">{{ t('帳號') }}</label>
                 <input id="username" name="username" autocomplete="username" required>
             </div>
             <div class="field">
-                <label for="password">密碼</label>
+                <label for="password">{{ t('密碼') }}</label>
                 <input id="password" name="password" type="password" autocomplete="current-password" required>
             </div>
-            <button type="submit">登入</button>
+            <button type="submit">{{ t('登入') }}</button>
         </form>
         {% endif %}
 
@@ -49,14 +51,14 @@
                 <input type="hidden" name="next" value="{{ destination }}">
                 {% if user %}
                 <div class="field">
-                    <label for="bind-password">輸入目前帳號的密碼以綁定 Google</label>
+                    <label for="bind-password">{{ t('輸入目前帳號的密碼以綁定 Google') }}</label>
                     <input id="bind-password" name="password" type="password" autocomplete="current-password" required>
                 </div>
                 {% endif %}
-                <button type="submit" class="secondary">{{ "綁定 Google 帳號" if user else "使用 Google 登入" }}</button>
+                <button type="submit" class="secondary">{{ t("綁定 Google 帳號" if user else "使用 Google 登入") }}</button>
             </form>
             {% else %}
-            <p>Google 登入尚未啟用。</p>
+            <p>{{ t('Google 登入尚未啟用。') }}</p>
             {% endif %}
         </div>
         {% endif %}
@@ -64,11 +66,11 @@
         <form action="/logout" method="post">
             <input type="hidden" name="csrf" value="{{ csrf }}">
             <input type="hidden" name="next" value="/rooms-page">
-            <button type="submit" class="secondary">登出</button>
+            <button type="submit" class="secondary">{{ t('登出') }}</button>
         </form>
-        <a class="account-back" href="{{ destination }}">返回上一個功能</a>
+        <a class="account-back" href="{{ destination }}">{{ t('返回上一個功能') }}</a>
         {% else %}
-        <a class="account-back" href="/rooms-page">以訪客身分瀏覽空間</a>
+        <a class="account-back" href="/rooms-page">{{ t('以訪客身分瀏覽空間') }}</a>
         {% endif %}
     </section>
 </main>

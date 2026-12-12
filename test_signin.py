@@ -60,6 +60,28 @@ class SigninTests(unittest.TestCase):
                 self.assertEqual(status, 200)
                 self.assertIn(f"/login?next={path}", html)
 
+    def test_language_switch_applies_to_home_spaces_and_booking(self):
+        destination = "/borrows-room-page?room_id=42"
+        status, headers, _ = self.request(
+            "GET", "/language/en?" + urlencode({"next": destination})
+        )
+        self.assertEqual((status, headers[b"location"]), (303, destination.encode()))
+        _, _, page = self.request("GET", "/")
+        self.assertIn('lang="en"', page)
+        self.assertIn("Course scheduling", page)
+        self.assertIn("In development", page)
+        self.assertIn('href="/borrows-page"', page)
+        _, _, page = self.request("GET", "/rooms-page")
+        self.assertIn("Search spaces", page)
+        with patch("main.require_approved_user", return_value=self.user):
+            status, _, page = self.request("GET", "/borrows-page")
+        self.assertEqual(status, 200)
+        self.assertIn("By room", page)
+        self.request("GET", "/language/zh-Hant")
+        _, _, page = self.request("GET", "/rooms-page")
+        self.assertIn('lang="zh-Hant"', page)
+        self.assertIn("空間搜尋", page)
+
     def test_password_login_preserves_existing_account_and_status(self):
         csrf = self.csrf()
         with patch("routes.auth.get_db") as database:
@@ -93,6 +115,8 @@ class SigninTests(unittest.TestCase):
             if account:
                 self.assertEqual(headers[b"location"], b"/schedule")
                 _, _, page = self.request("GET", "/rooms-page")
+                self.assertIn("https://lh3.googleusercontent.com/test", page)
+                _, _, page = self.request("GET", "/")
                 self.assertIn("https://lh3.googleusercontent.com/test", page)
                 _, _, page = self.request("GET", "/login")
                 self.assertNotIn('id="bind-password"', page)

@@ -1,14 +1,122 @@
-/* static/css/borrows.css */
-body {
-    background-color: #f8f9fa;
+.booking-page {
+    background: #f1f5f9;
+    color: #243746;
+    font-family: Arial, "Microsoft JhengHei", sans-serif;
 }
 
-.main-container {
-    max-width: 1000px;
-    margin-top: 50px;
+.booking-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    padding: 18px 6%;
+    color: white;
+    background: #183449;
 }
 
-/* 之後你可以在這裡加更多預約系統專屬的樣式 */
-.booking-table {
-    /* 例如之後週視圖表格的樣式 */
+.booking-brand, .booking-links a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.booking-brand {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.booking-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+}
+
+.booking-links a:hover {
+    color: #bae6fd;
+}
+
+.booking-header .site-actions {
+    margin-inline-start: auto;
+}
+
+.booking-page .main-container {
+    max-width: 1200px;
+    margin: 32px auto;
+    padding-inline: clamp(12px, 3vw, 28px);
+}
+
+.booking-page .booking-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding: clamp(22px, 4vw, 40px);
+    border-radius: 16px;
+    background: linear-gradient(120deg, #183449, #316782);
+    color: white;
+}
+
+.booking-heading :is(h1, h2, h3) {
+    margin: 0;
+    font-weight: 700;
+}
+
+.booking-heading a.btn {
+    background: white;
+    color: #183449;
+    border-color: transparent;
+}
+
+.week-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+
+.week-navigation button, #weekRange {
+    white-space: nowrap;
+}
+
+.booking-page :is(.card, .table-responsive, .modal-content) {
+    border: 1px solid #dbe5ee;
+    border-radius: 14px;
+    background: white;
+    box-shadow: 0 4px 20px #00000008;
+}
+
+.booking-page .table-responsive .table {
+    margin-bottom: 0;
+}
+
+.booking-page :is(.form-control, .form-select, .btn) {
+    border-radius: 8px;
+}
+
+.booking-page :is(.btn-primary, .btn-success) {
+    --bs-btn-bg: #24526f;
+    --bs-btn-border-color: #24526f;
+    --bs-btn-hover-bg: #183449;
+    --bs-btn-hover-border-color: #183449;
+    --bs-btn-active-bg: #183449;
+    --bs-btn-active-border-color: #183449;
+}
+
+.booking-page .nav-tabs .nav-link {
+    color: #24526f;
+}
+
+.booking-page .nav-tabs .nav-link.active {
+    color: #183449;
+    font-weight: 700;
+}
+
+.booking-page .table :is(thead, thead.table-dark) th {
+    --bs-table-bg: #183449;
+    --bs-table-color: white;
+}
+
+.booking-page .modal-header {
+    background: #183449;
+    color: white;
 }

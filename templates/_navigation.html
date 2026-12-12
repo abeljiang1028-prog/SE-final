@@ -1,0 +1,19 @@
+{% set current = request.url.path ~ ("?" ~ request.url.query if request.url.query else "") %}
+<div class="site-actions">
+    <nav class="site-language" aria-label="{{ t('語言') }}">
+        <a href="/language/zh-Hant?next={{ current | urlencode }}" lang="zh-Hant"{% if language == "zh-Hant" %} aria-current="true"{% endif %}>中文</a>
+        <span aria-hidden="true">|</span>
+        <a href="/language/en?next={{ current | urlencode }}" lang="en"{% if language == "en" %} aria-current="true"{% endif %}>EN</a>
+    </nav>
+    {% include "_account_link.html" %}
+    <details class="site-menu">
+        <summary aria-label="{{ t('功能選單') }}"><span aria-hidden="true"></span></summary>
+        <nav class="site-menu-panel" aria-label="{{ t('模組導覽') }}">
+            <a href="/">{{ t("主頁") }}</a>
+            <a href="/rooms-page">{{ t("空間查詢") }}</a>
+            <a href="/borrows-page">{{ t("空間/物品預約借用") }}</a>
+            <span aria-disabled="true">{{ t("志願排課模組") }} <small>{{ t("開發中") }}</small></span>
+            <a href="https://www.im.ncnu.edu.tw/" target="_blank" rel="noopener noreferrer">{{ t("🌐 資管系官方網站") }}</a>
+        </nav>
+    </details>
+</div>

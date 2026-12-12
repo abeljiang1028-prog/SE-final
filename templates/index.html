@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="{{ language }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>管院空間查詢與排課系統</title>
+    <title>{{ t('管院空間查詢與排課系統') }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="/static/css/index.css" rel="stylesheet">
+    {% include "_ui_head.html" %}
 </head>
 <body>
 
@@ -15,106 +16,76 @@
         <a class="navbar-brand d-flex align-items-center" href="/">
             <img src="/static/images/logo.png" alt="NCNU IM Logo" height="70" class="me-3">
             <div>
-                <h2 class="mb-0 fw-bold title-main">管院空間查詢與排課系統</h2>
-                <h5 class="mb-0 title-sub">國立暨南國際大學資訊管理學系</h5>
+                <h2 class="mb-0 fw-bold title-main">{{ t('管院空間查詢與排課系統') }}</h2>
+                <h5 class="mb-0 title-sub">{{ t('國立暨南國際大學資訊管理學系') }}</h5>
             </div>
         </a>
 
-        <div class="d-flex align-items-center gap-4">
-            <div class="lang-switch fw-bold">
-                <a href="#" class="text-dark text-decoration-none active-lang">中文</a>
-                <span class="mx-1 text-muted">|</span>
-                <a href="#" class="text-muted text-decoration-none">EN</a>
-            </div>
-            <a href="/login?next=/" class="btn btn-login fw-bold px-4 py-2">{{ "帳號" if request.session.get("user") else "登入" }}</a>
-            <button class="btn btn-menu" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasMenu">
-                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="currentColor" class="bi bi-list" viewBox="0 0 16 16">
-                  <path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5z"/>
-                </svg>
-            </button>
-        </div>
+        {% include "_navigation.html" %}
     </div>
 </nav>
 
-<!-- 側邊選單 (維持不變) -->
-<div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasMenu">
-    <div class="offcanvas-header border-bottom">
-        <h5 class="offcanvas-title fw-bold">功能選單</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
-    </div>
-    <div class="offcanvas-body p-0">
-        <div class="list-group list-group-flush custom-list">
-            <a href="/rooms-page" class="list-group-item list-group-item-action py-4 px-4 fw-bold fs-5"> 空間查詢</a>
-            <a href="/borrows-page" class="list-group-item list-group-item-action py-4 px-4 fw-bold fs-5"> 空間/物品預約借用</a>
-            <a href="#" class="list-group-item list-group-item-action py-4 px-4 fw-bold fs-5"> 志願排課模組</a>
-            <div class="dropdown-divider my-2"></div>
-            <a href="https://www.im.ncnu.edu.tw/" target="_blank" class="list-group-item list-group-item-action py-4 px-4 fw-bold text-primary">🌐 資管系官方網站</a>
-        </div>
-    </div>
-</div>
-
-<!-- 主視覺與內容區 -->
 <main class="container-fluid px-4 px-md-5 mt-5">
-    <h1 class="fw-bold mb-3 main-heading">管院平面圖位置與 360° 實景空間預覽</h1>
-    <h4 id="floorTitle" class="fw-bold mb-4 text-secondary">目前顯示：管理學院 2F</h4>
+    <h1 class="fw-bold mb-3 main-heading">{{ t('管院平面圖位置與 360° 實景空間預覽') }}</h1>
+    <h4 id="floorTitle" class="fw-bold mb-4 text-secondary">{{ t('目前顯示：管理學院 2F') }}</h4>
 
     <!-- 樓層按鈕群 -->
     <div class="d-flex flex-wrap gap-3 mb-4">
-        <button class="btn floor-btn" onclick="changeFloor(this, 'B1')">管理學院 B1</button>
-        <button class="btn floor-btn" onclick="changeFloor(this, '1F')">管理學院 1F</button>
-        <button class="btn floor-btn active" onclick="changeFloor(this, '2F')">管理學院 2F</button>
-        <button class="btn floor-btn" onclick="changeFloor(this, '3F')">管理學院 3F</button>
-        <button class="btn floor-btn" onclick="changeFloor(this, '4F')">管理學院 4F</button>
-        <button class="btn floor-btn" onclick="changeFloor(this, '5F')">管理學院 5F</button>
+        <button class="btn floor-btn" onclick="changeFloor(this, 'B1')">{{ t('管理學院 B1') }}</button>
+        <button class="btn floor-btn" onclick="changeFloor(this, '1F')">{{ t('管理學院 1F') }}</button>
+        <button class="btn floor-btn active" onclick="changeFloor(this, '2F')">{{ t('管理學院 2F') }}</button>
+        <button class="btn floor-btn" onclick="changeFloor(this, '3F')">{{ t('管理學院 3F') }}</button>
+        <button class="btn floor-btn" onclick="changeFloor(this, '4F')">{{ t('管理學院 4F') }}</button>
+        <button class="btn floor-btn" onclick="changeFloor(this, '5F')">{{ t('管理學院 5F') }}</button>
     </div>
 
     <div class="d-flex justify-content-center align-items-center bg-light rounded mb-5" style="min-height: 500px; overflow: hidden; border: 1px solid #dee2e6;">
         <!-- 預設載入 2F 的圖片 (floorplansf2.png) -->
-        <img id="floorImage" src="/static/images/floorplansf2.png" alt="管院平面圖" class="img-fluid w-100" style="object-fit: contain; max-height: 800px;">
+        <img id="floorImage" src="/static/images/floorplansf2.png" alt="{{ t('管院平面圖') }}" class="img-fluid w-100" style="object-fit: contain; max-height: 800px;">
     </div>
 
     <!-- 系統公告與借用規範  -->
     <div class="announcement-section mb-5">
         <div class="d-flex align-items-center mb-4 border-bottom pb-3">
-            <h3 class="fw-bold mb-0 me-4 text-primary">📢 系統公告與借用規範</h3>
+            <h3 class="fw-bold mb-0 me-4 text-primary">{{ t('📢 系統公告與借用規範') }}</h3>
             <div class="d-flex gap-3">
-                <a href="#" class="text-dark fw-bold text-decoration-none border-bottom border-primary border-3 pb-1">全部</a>
-                <a href="#" class="text-muted text-decoration-none">借用規則</a>
-                <a href="#" class="text-muted text-decoration-none">排課時程</a>
+                <a href="#" class="text-dark fw-bold text-decoration-none border-bottom border-primary border-3 pb-1">{{ t('全部') }}</a>
+                <a href="#" class="text-muted text-decoration-none">{{ t('借用規則') }}</a>
+                <a href="#" class="text-muted text-decoration-none">{{ t('排課時程') }}</a>
             </div>
         </div>
 
         <div class="announcement-list">
             <!-- 公告 1：點擊彈出節次表視窗 -->
             <a href="#" class="announcement-item py-3 border-bottom d-flex align-items-start text-decoration-none text-dark" data-bs-toggle="modal" data-bs-target="#periodsModal">
-                <span class="badge bg-warning text-dark me-3 mt-1 px-3 py-2 rounded-pill">節次表</span>
+                <span class="badge bg-warning text-dark me-3 mt-1 px-3 py-2 rounded-pill">{{ t('節次表') }}</span>
                 <div class="flex-grow-1">
-                    <h5 class="fw-bold mb-1">【重要】管理學院第 1 至第 13 節上課與借用時間對照表 (含午休開放說明)</h5>
-                    <p class="text-muted mb-0 small">每日 08:10 起至 21:20 共 13 節；<span class="text-danger fw-bold">第 5 節 (12:10–13:00) 為午休時間，系統仍開放教室借用。</span><br>點擊後檢視完整節次表。</p>
+                    <h5 class="fw-bold mb-1">{{ t('【重要】管理學院第 1 至第 13 節上課與借用時間對照表 (含午休開放說明)') }}</h5>
+                    <p class="text-muted mb-0 small">{{ t('每日 08:10 起至 21:20 共 13 節；') }}<span class="text-danger fw-bold">{{ t('第 5 節 (12:10–13:00) 為午休時間，系統仍開放教室借用。') }}</span><br>{{ t('點擊後檢視完整節次表。') }}</p>
                 </div>
                 <div class="ms-3 text-nowrap">
-                    <span class="text-primary small fw-bold">查看明細 ➔</span>
+                    <span class="text-primary small fw-bold">{{ t('查看明細 ➔') }}</span>
                 </div>
             </a>
 
             <!-- 公告 2：點擊跳轉至借用首頁 -->
             <a href="/borrows-page" class="announcement-item py-3 border-bottom d-flex align-items-start text-decoration-none text-dark">
-                <span class="badge bg-info text-dark me-3 mt-1 px-3 py-2 rounded-pill">審核機制</span>
+                <span class="badge bg-info text-dark me-3 mt-1 px-3 py-2 rounded-pill">{{ t('審核機制') }}</span>
                 <div class="flex-grow-1">
-                    <h5 class="fw-bold mb-1">同教室同時段「雙申請單並存送審」與自動退件規則說明</h5>
-                    <p class="text-muted mb-0 small">同一教室與時段允許最多 2 張申請單同時送審；當管理員核准其中一張申請單時，系統將自動退件其餘重疊時段之申請單。點擊前往借用系統。</p>
+                    <h5 class="fw-bold mb-1">{{ t('同教室同時段「雙申請單並存送審」與自動退件規則說明') }}</h5>
+                    <p class="text-muted mb-0 small">{{ t('同一教室與時段允許最多 2 張申請單同時送審；當管理員核准其中一張申請單時，系統將自動退件其餘重疊時段之申請單。點擊前往借用系統。') }}</p>
                 </div>
                 <div class="ms-3 text-nowrap text-end">
-                    <span class="badge bg-light text-secondary border">置頂說明</span>
+                    <span class="badge bg-light text-secondary border">{{ t('置頂說明') }}</span>
                 </div>
             </a>
 
             <!-- 公告 3：點擊跳轉至借用首頁 -->
             <a href="/borrows-page" class="announcement-item py-3 border-bottom d-flex align-items-start text-decoration-none text-dark">
-                <span class="badge bg-success text-white me-3 mt-1 px-3 py-2 rounded-pill">物品領還</span>
+                <span class="badge bg-success text-white me-3 mt-1 px-3 py-2 rounded-pill">{{ t('物品領還') }}</span>
                 <div class="flex-grow-1">
-                    <h5 class="fw-bold mb-1">教室鑰匙、投影筆、筆記型電腦領用與歸還標準流程</h5>
-                    <p class="text-muted mb-0 small">預約核准後，請於借用時段前至管理學院系辦領取鑰匙與設備，由管理員於系統註記「已借出」；使用完畢後須歸還並經管理員確認歸還。</p>
+                    <h5 class="fw-bold mb-1">{{ t('教室鑰匙、投影筆、筆記型電腦領用與歸還標準流程') }}</h5>
+                    <p class="text-muted mb-0 small">{{ t('預約核准後，請於借用時段前至管理學院系辦領取鑰匙與設備，由管理員於系統註記「已借出」；使用完畢後須歸還並經管理員確認歸還。') }}</p>
                 </div>
                 <div class="ms-3 text-nowrap">
                     <span class="text-secondary small">2026-12-01</span>
@@ -123,9 +94,9 @@
 
             <!-- 公告 4：點擊跳轉至排課系統 (目前無連結，先設 #) -->
             <a href="#" class="announcement-item py-3 border-bottom d-flex align-items-start text-decoration-none text-dark">
-                <span class="badge bg-primary text-white me-3 mt-1 px-3 py-2 rounded-pill">排課系統</span>
+                <span class="badge bg-primary text-white me-3 mt-1 px-3 py-2 rounded-pill">{{ t('排課系統') }}</span>
                 <div class="flex-grow-1">
-                    <h5 class="fw-bold mb-1">115 學年度第 2 學期教師志願排課系統開放登記通知</h5>
+                    <h5 class="fw-bold mb-1">{{ t('115 學年度第 2 學期教師志願排課系統開放登記通知') }}</h5>
                     <p class="text-muted mb-0 small">請各位授課教師登入至「志願排課模組」登記每週固定排課節次與志願教室，系統已與空間借用模組同步，避免衝堂。</p>
                 </div>
                 <div class="ms-3 text-nowrap">
@@ -136,7 +107,7 @@
 
         <div class="mt-4 d-flex justify-content-between align-items-center">
             <!-- 底部的 1-13 節次表連結，也改成彈出視窗 -->
-            <a href="#" class="text-primary text-decoration-none fw-bold small" data-bs-toggle="modal" data-bs-target="#periodsModal">🔍 檢視完整 1-13 節次時間表</a>
+            <a href="#" class="text-primary text-decoration-none fw-bold small" data-bs-toggle="modal" data-bs-target="#periodsModal">{{ t('🔍 檢視完整 1-13 節次時間表') }}</a>
         </div>
     </div>
 </main>
@@ -146,40 +117,40 @@
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title fw-bold">國立暨南國際大學 管院教室借用時間對照表</h5>
+                <h5 class="modal-title fw-bold">{{ t('國立暨南國際大學 管院教室借用時間對照表') }}</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4">
                 <div class="alert alert-warning mb-4">
-                    <strong>💡 溫馨提醒：</strong> 第 5 節 (12:10–13:00) 為午休時間，但系統仍開放借用，若於該時段借用請保持安靜。
+                    <strong>{{ t('💡 溫馨提醒：') }}</strong> {{ t('第 5 節 (12:10–13:00) 為午休時間，但系統仍開放借用，若於該時段借用請保持安靜。') }}
                 </div>
                 <table class="table table-bordered text-center align-middle">
                     <thead class="table-light">
                         <tr>
-                            <th width="20%">節次</th>
-                            <th width="40%">時間</th>
-                            <th width="40%">備註</th>
+                            <th width="20%">{{ t('節次') }}</th>
+                            <th width="40%">{{ t('時間') }}</th>
+                            <th width="40%">{{ t('備註') }}</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr><td>第 1 節</td><td>08:10 - 09:00</td><td></td></tr>
-                        <tr><td>第 2 節</td><td>09:10 - 10:00</td><td></td></tr>
-                        <tr><td>第 3 節</td><td>10:10 - 11:00</td><td></td></tr>
-                        <tr><td>第 4 節</td><td>11:10 - 12:00</td><td></td></tr>
-                        <tr class="table-warning"><td class="fw-bold">第 5 節</td><td class="fw-bold">12:10 - 13:00</td><td class="fw-bold text-danger">午休時間 (可借用)</td></tr>
-                        <tr><td>第 6 節</td><td>13:30 - 14:20</td><td></td></tr>
-                        <tr><td>第 7 節</td><td>14:30 - 15:20</td><td></td></tr>
-                        <tr><td>第 8 節</td><td>15:30 - 16:20</td><td></td></tr>
-                        <tr><td>第 9 節</td><td>16:30 - 17:20</td><td></td></tr>
-                        <tr><td>第 10 節</td><td>17:30 - 18:20</td><td></td></tr>
-                        <tr><td>第 11 節</td><td>18:30 - 19:20</td><td></td></tr>
-                        <tr><td>第 12 節</td><td>19:30 - 20:20</td><td></td></tr>
-                        <tr><td>第 13 節</td><td>20:30 - 21:20</td><td></td></tr>
+                        <tr><td>{{ t('第 1 節') }}</td><td>08:10 - 09:00</td><td></td></tr>
+                        <tr><td>{{ t('第 2 節') }}</td><td>09:10 - 10:00</td><td></td></tr>
+                        <tr><td>{{ t('第 3 節') }}</td><td>10:10 - 11:00</td><td></td></tr>
+                        <tr><td>{{ t('第 4 節') }}</td><td>11:10 - 12:00</td><td></td></tr>
+                        <tr class="table-warning"><td class="fw-bold">{{ t('第 5 節') }}</td><td class="fw-bold">12:10 - 13:00</td><td class="fw-bold text-danger">{{ t('午休時間 (可借用)') }}</td></tr>
+                        <tr><td>{{ t('第 6 節') }}</td><td>13:30 - 14:20</td><td></td></tr>
+                        <tr><td>{{ t('第 7 節') }}</td><td>14:30 - 15:20</td><td></td></tr>
+                        <tr><td>{{ t('第 8 節') }}</td><td>15:30 - 16:20</td><td></td></tr>
+                        <tr><td>{{ t('第 9 節') }}</td><td>16:30 - 17:20</td><td></td></tr>
+                        <tr><td>{{ t('第 10 節') }}</td><td>17:30 - 18:20</td><td></td></tr>
+                        <tr><td>{{ t('第 11 節') }}</td><td>18:30 - 19:20</td><td></td></tr>
+                        <tr><td>{{ t('第 12 節') }}</td><td>19:30 - 20:20</td><td></td></tr>
+                        <tr><td>{{ t('第 13 節') }}</td><td>20:30 - 21:20</td><td></td></tr>
                     </tbody>
                 </table>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">關閉視窗</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ t('關閉視窗') }}</button>
             </div>
         </div>
     </div>
@@ -196,15 +167,15 @@
             </div>
             <!-- 右側資訊 -->
             <div class="col-md-8">
-                <h3 class="fw-bold mb-1">國立暨南國際大學資訊管理學系</h3>
+                <h3 class="fw-bold mb-1">{{ t('國立暨南國際大學資訊管理學系') }}</h3>
                 <h5 class="fw-light mb-4">National Chi Nan University Department of Information Management</h5>
 
                 <ul class="list-unstyled footer-info mb-0">
-                    <li class="mb-2">🏠 地址：545301 南投縣埔里鎮大學路470號管理學院439室資訊管理學系</li>
-                    <li class="mb-2">📞 電話：049-2910960 #4541(教師相關事務)、#4543(學生相關事務)、#4545(系辦實習生)</li>
-                    <li class="mb-2">📠 傳真：049-2915205</li>
+                    <li class="mb-2">{{ t('🏠 地址：545301 南投縣埔里鎮大學路470號管理學院439室資訊管理學系') }}</li>
+                    <li class="mb-2">{{ t('📞 電話：049-2910960 #4541(教師相關事務)、#4543(學生相關事務)、#4545(系辦實習生)') }}</li>
+                    <li class="mb-2">{{ t('📠 傳真：049-2915205') }}</li>
                     <li class="mb-2">✉️ Email：<a href="mailto:im@mail.ncnu.edu.tw" class="text-white text-decoration-none">im@mail.ncnu.edu.tw</a></li>
-                    <li class="mb-0">👤 網站管理員：000</li>
+                    <li class="mb-0">{{ t('👤 網站管理員：000') }}</li>
                 </ul>
             </div>
         </div>
@@ -212,9 +183,9 @@
         <hr class="border-secondary opacity-25">
 
         <div class="d-flex justify-content-between align-items-center mt-3">
-            <p class="mb-0 text-white-50">Copyright © 2026 國立暨南國際大學資訊管理學系</p>
+            <p class="mb-0 text-white-50">{{ t('Copyright © 2026 國立暨南國際大學資訊管理學系') }}</p>
             <!-- 回到頂端按鈕 -->
-            <a href="#" class="btn btn-primary rounded-0" title="回到頂端">
+            <a href="#" class="btn btn-primary rounded-0" title="{{ t('回到頂端') }}">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-up" viewBox="0 0 16 16">
                   <path fill-rule="evenodd" d="M8 15a.5.5 0 0 0 .5-.5V2.707l3.146 3.147a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 1 0 .708.708L7.5 2.707V14.5a.5.5 0 0 0 .5.5z"/>
                 </svg>
@@ -231,7 +202,7 @@
         button.classList.add('active');
 
         // 2. 更新文字標題
-        document.getElementById('floorTitle').innerText = `目前顯示：管理學院 ${floorName}`;
+        document.getElementById('floorTitle').innerText = ui("目前顯示：管理學院 {floor}", {floor: floorName});
 
         // 3. 轉換檔名後綴：'B1' -> 'b1'，'1F' -> 'f1'、'2F' -> 'f2'...
         const lower = floorName.toLowerCase();

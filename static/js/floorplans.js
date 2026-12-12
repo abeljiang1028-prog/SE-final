@@ -40,15 +40,15 @@ function changeFloor(floor) {
         "/static/floorplans/" + floor + ".png";
 
     floorImage.src = imageURL;
-    floorImage.alt = floor + " 樓層平面圖";
+    floorImage.alt = ui("{floor} 樓層平面圖", {floor});
 
     originalImage.href = imageURL;
 
     mapTitle.textContent =
-        floor + " 樓層平面圖";
+        ui("{floor} 樓層平面圖", {floor});
 
     roomListTitle.textContent =
-        floor + " 空間清單";
+        ui("{floor} 空間清單", {floor});
 
     mapMarkers.replaceChildren();
 
@@ -99,7 +99,7 @@ function renderMapMarkers(rooms) {
 
         marker.setAttribute(
             "aria-label",
-            "查看" + room.code + "詳細資訊"
+            ui("查看{room}詳細資訊", {room: room.code})
         );
 
         const label = document.createElement("span");
@@ -125,7 +125,7 @@ async function loadFloorRooms(floor) {
 
     floorRoomList.replaceChildren();
     roomCount.textContent = "";
-    message.textContent = "正在載入空間資料...";
+    message.textContent = ui("正在載入空間資料...");
 
     try {
 
@@ -140,11 +140,11 @@ async function loadFloorRooms(floor) {
         }
 
         if (!response.ok) {
-            throw new Error("無法取得樓層空間資料");
+            throw new Error(ui("無法取得樓層空間資料"));
         }
 
         roomCount.textContent =
-            `共 ${data.count} 筆空間`;
+            ui("共 {count} 筆空間", {count: data.count});
 
         message.textContent = "";
         
@@ -154,7 +154,7 @@ async function loadFloorRooms(floor) {
         if (data.count === 0) {
 
             message.textContent =
-                "此樓層目前尚未收錄空間資料，仍可瀏覽樓層平面圖。";
+                ui("此樓層目前尚未收錄空間資料，仍可瀏覽樓層平面圖。");
 
             return;
         }
@@ -171,20 +171,20 @@ async function loadFloorRooms(floor) {
                 </span>
 
                 <h3>
-                    ${escapeHTML(room.name)}
+                    ${escapeHTML(ui(room.name))}
                 </h3>
 
                 <p>
-                    容量：${escapeHTML(room.capacity)} 人
+                    ${ui("容量：")}${ui("{count} 人", {count: escapeHTML(room.capacity)})}
                 </p>
 
                 <p>
-                    設備：${escapeHTML(room.equipment || "未提供")}
+                    ${ui("設備：")} ${escapeHTML(roomEquipmentLabel(room.equipment))}
                 </p>
 
                 <a class="room-link"
                    href="/rooms-page/${encodeURIComponent(room.id)}">
-                    查看詳細資訊
+                    ${ui("查看詳細資訊")}
                 </a>
             `;
 

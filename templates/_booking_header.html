@@ -1,0 +1,11 @@
+<header class="booking-header">
+    <a class="booking-brand" href="/">{{ t("NCNU｜暨大管院空間管理系統") }}</a>
+    <nav class="booking-links" aria-label="{{ t('空間/物品預約借用') }}">
+        <a href="/borrows-page">{{ t("空間/物品預約借用") }}</a>
+        <a href="/my-borrows-page">{{ t("我的借用紀錄") }}</a>
+        {% if request.session.get("user", {}).get("role") == "admin" %}
+        <a href="/admin/borrows-page">{{ t("管理員 - 借用審核") }}</a>
+        {% endif %}
+    </nav>
+    {% include "_navigation.html" %}
+</header>

@@ -43,14 +43,14 @@ async function apiRequest(url, options = {}) {
             );
         }
 
-        throw new Error("操作失敗：" + response.status);
+        throw new Error(ui("操作失敗：") + response.status);
     }
 
     return data;
 }
 
 async function loadRooms() {
-    $("message").textContent = "載入中...";
+    $("message").textContent = ui("載入中...");
 
     try {
         const data = await apiRequest("/rooms/");
@@ -95,7 +95,7 @@ function renderTable() {
     if (filtered.length === 0) {
         table.innerHTML = `
             <tr>
-                <td colspan="7">沒有符合條件的空間</td>
+                <td colspan="7">${ui("沒有符合條件的空間")}</td>
             </tr>
         `;
         return;
@@ -109,11 +109,11 @@ function renderTable() {
             <td>${escapeHTML(room.code)}</td>
             <td>${escapeHTML(room.name)}</td>
             <td>${escapeHTML(room.floor)}</td>
-            <td>${escapeHTML(room.capacity)} 人</td>
-            <td>${escapeHTML(room.equipment || "未提供")}</td>
+            <td>${ui("{count} 人", {count: escapeHTML(room.capacity)})}</td>
+            <td>${escapeHTML(room.equipment || ui("未提供"))}</td>
             <td>
-                <button class="edit-btn">修改</button>
-                <button class="delete-btn">刪除</button>
+                <button class="edit-btn">${ui("修改")}</button>
+                <button class="delete-btn">${ui("刪除")}</button>
             </td>
         `;
 
@@ -133,7 +133,7 @@ function openAddRoom() {
     form.reset();
 
     $("roomId").value = "";
-    $("dialogTitle").textContent = "新增空間";
+    $("dialogTitle").textContent = ui("新增空間");
     $("formMessage").textContent = "";
 
     dialog.showModal();
@@ -146,7 +146,7 @@ async function editRoom(id) {
         form.reset();
 
         $("roomId").value = room.id;
-        $("dialogTitle").textContent = "修改空間";
+        $("dialogTitle").textContent = ui("修改空間");
         $("formMessage").textContent = "";
 
         for (const field of fields) {
@@ -189,7 +189,7 @@ form.addEventListener("submit", async function (event) {
     };
 
     if (!payload.code || !payload.name || !payload.floor) {
-        $("formMessage").textContent = "必填欄位不得為空白";
+        $("formMessage").textContent = ui("必填欄位不得為空白");
         return;
     }
 
@@ -224,7 +224,7 @@ form.addEventListener("submit", async function (event) {
 
 async function deleteRoom(id, name) {
     const confirmed = confirm(
-        `確定要刪除「${name}」嗎？此操作無法復原。`
+        ui("確定要刪除「{name}」嗎？此操作無法復原。", {name})
     );
 
     if (!confirmed) return;
@@ -274,7 +274,7 @@ function previewPanorama() {
 
     if (!url) {
         $("panoramaStatus").textContent =
-            "請先輸入全景照片路徑";
+            ui("請先輸入全景照片路徑");
         return;
     }
 
@@ -282,13 +282,13 @@ function previewPanorama() {
         const imageURL = new URL(url, window.location.origin);
 
         if (!["http:", "https:"].includes(imageURL.protocol)) {
-            throw new Error("不支援的圖片路徑");
+            throw new Error(ui("不支援的圖片路徑"));
         }
 
         $("adminPanorama").hidden = false;
 
         $("panoramaStatus").textContent =
-            "正在載入全景照片...";
+            ui("正在載入全景照片...");
 
         adminPanoramaViewer = pannellum.viewer("adminPanorama", {
             type: "equirectangular",
@@ -303,19 +303,19 @@ function previewPanorama() {
 
         adminPanoramaViewer.on("load", function () {
             $("panoramaStatus").textContent =
-                "全景照片載入成功";
+                ui("全景照片載入成功");
         });
 
         adminPanoramaViewer.on("error", function () {
             $("panoramaStatus").textContent =
-                "載入失敗，請確認圖片路徑是否正確";
+                ui("載入失敗，請確認圖片路徑是否正確");
         });
 
     } catch (error) {
         clearPanoramaPreview();
 
         $("panoramaStatus").textContent =
-            "無法載入全景照片：" + error.message;
+            ui("無法載入全景照片：") + error.message;
     }
 }
 
@@ -327,21 +327,21 @@ $("removePanoramaBtn").onclick = function () {
     clearPanoramaPreview();
 
     $("panoramaStatus").textContent =
-        "已清除全景照片路徑，請按儲存資料確認變更";
+        ui("已清除全景照片路徑，請按儲存資料確認變更");
 };
 
 $("panorama_url").addEventListener("input", function () {
     clearPanoramaPreview();
 
     $("panoramaStatus").textContent =
-        "路徑已變更，請按預覽全景";
+        ui("路徑已變更，請按預覽全景");
 });
 
 dialog.addEventListener("close", function () {
     clearPanoramaPreview();
 
     $("panoramaStatus").textContent =
-        "尚未預覽全景照片";
+        ui("尚未預覽全景照片");
 });
 
 loadRooms();

@@ -1,7 +1,7 @@
 {% set current = request.url.path ~ ("?" ~ request.url.query if request.url.query else "") %}
 {% set avatar = request.session.get("google_avatar") %}
 {% if request.session.get("google_signed_in") %}
-<a class="account-avatar" href="/login?next={{ current | urlencode }}" aria-label="帳號設定">
+<a class="account-avatar" href="/login?next={{ current | urlencode }}" aria-label="{{ t('帳號設定') }}">
     {% if avatar %}
     <img src="{{ avatar }}" alt="" width="32" height="32" referrerpolicy="no-referrer">
     {% else %}
@@ -9,5 +9,5 @@
     {% endif %}
 </a>
 {% else %}
-<a href="/login?next={{ current | urlencode }}">{% if request.session.get("user") %}帳號{% else %}登入{% endif %}</a>
+<a class="account-text" href="/login?next={{ current | urlencode }}">{{ t("帳號" if request.session.get("user") else "登入") }}</a>
 {% endif %}

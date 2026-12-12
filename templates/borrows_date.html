@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="{{ language }}">
 <head>
     <meta charset="UTF-8">
-    <title>依日期查詢可用教室</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ t('依日期查詢可用教室') }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="/static/css/borrows.css" rel="stylesheet">
+    <link href="/static/css/borrows.css?v=2" rel="stylesheet">
     <style>
         /* 表格微調 */
         .date-table th, .date-table td {
@@ -14,16 +15,18 @@
         .badge-approved { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
         .badge-empty { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
     </style>
+    {% include "_ui_head.html" %}
 </head>
-<body>
+<body class="booking-page">
+{% include "_booking_header.html" %}
 
 <div class="container main-container">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <a href="/borrows-page" class="btn btn-secondary">⬅️ 回上一頁</a>
-        <h3>📅 <span id="displayDate"></span> 可用教室查詢</h3>
+    <div class="booking-heading mb-3">
+        <a href="/borrows-page" class="btn btn-secondary">{{ t('⬅️ 回上一頁') }}</a>
+        <h3>📅 <span id="displayDate"></span> {{ t('可用教室查詢') }}</h3>
         <div>
             <input type="checkbox" id="excludeFull" class="form-check-input me-1" onchange="renderTable()">
-            <label class="form-check-label" for="excludeFull">排除已滿教室</label>
+            <label class="form-check-label" for="excludeFull">{{ t('排除已滿教室') }}</label>
         </div>
     </div>
 
@@ -32,13 +35,13 @@
         <table class="table table-hover date-table mb-0">
             <thead class="table-dark">
                 <tr>
-                    <th>教室</th>
-                    <th>當日狀況</th>
-                    <th>操作</th>
+                    <th>{{ t('教室') }}</th>
+                    <th>{{ t('當日狀況') }}</th>
+                    <th>{{ t('操作') }}</th>
                 </tr>
             </thead>
             <tbody id="tableBody">
-                <tr><td colspan="3" class="text-center">載入中...</td></tr>
+                <tr><td colspan="3" class="text-center">{{ t('載入中...') }}</td></tr>
             </tbody>
         </table>
     </div>
@@ -49,35 +52,35 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">填寫預約申請</h5>
+                <h5 class="modal-title">{{ t('填寫預約申請') }}</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <p>教室：<span id="modalRoomName" class="fw-bold"></span></p>
-                <p>日期：<span id="modalDate" class="fw-bold"></span></p>
+                <p>{{ t('教室：') }}<span id="modalRoomName" class="fw-bold"></span></p>
+                <p>{{ t('日期：') }}<span id="modalDate" class="fw-bold"></span></p>
                 
                 <div class="mb-3">
-                    <label class="form-label">開始節次：</label>
+                    <label class="form-label">{{ t('開始節次：') }}</label>
                     <select id="startPeriod" class="form-select"></select>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label">結束節次：</label>
+                    <label class="form-label">{{ t('結束節次：') }}</label>
                     <select id="endPeriod" class="form-select"></select>
                 </div>
                 
                 <div class="mb-3">
-                    <label class="form-label fw-bold">借用物品 (可多選)：</label>
+                    <label class="form-label fw-bold">{{ t('借用物品 (可多選)：') }}</label>
                     <div id="itemsContainer"></div>
                 </div>
                 
                 <div class="mb-3">
-                    <label class="form-label">借用目的 (選填)：</label>
+                    <label class="form-label">{{ t('借用目的 (選填)：') }}</label>
                     <textarea id="purpose" class="form-control" rows="2"></textarea>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
-                <button type="button" class="btn btn-primary" onclick="submitBooking()">送出申請</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ t('取消') }}</button>
+                <button type="button" class="btn btn-primary" onclick="submitBooking()">{{ t('送出申請') }}</button>
             </div>
         </div>
     </div>
@@ -93,13 +96,13 @@
     let currentRoomName = "";
 
     const periods = [
-        { id: 1, label: "第1節" }, { id: 2, label: "第2節" },
-        { id: 3, label: "第3節" }, { id: 4, label: "第4節" },
-        { id: 5, label: "第5節 (午休)" }, { id: 6, label: "第6節" },
-        { id: 7, label: "第7節" }, { id: 8, label: "第8節" },
-        { id: 9, label: "第9節" }, { id: 10, label: "第10節" },
-        { id: 11, label: "第11節" }, { id: 12, label: "第12節" },
-        { id: 13, label: "第13節" }
+        { id: 1, label: ui("第 1 節") }, { id: 2, label: ui("第 2 節") },
+        { id: 3, label: ui("第 3 節") }, { id: 4, label: ui("第 4 節") },
+        { id: 5, label: ui("第 5 節") + " · " + ui("午休") }, { id: 6, label: ui("第 6 節") },
+        { id: 7, label: ui("第 7 節") }, { id: 8, label: ui("第 8 節") },
+        { id: 9, label: ui("第 9 節") }, { id: 10, label: ui("第 10 節") },
+        { id: 11, label: ui("第 11 節") }, { id: 12, label: ui("第 12 節") },
+        { id: 13, label: ui("第 13 節") }
     ];
 
     document.addEventListener("DOMContentLoaded", async () => {
@@ -159,14 +162,14 @@
             // 產生狀況說明
             let statusHtml = '';
             if (roomRecords.length === 0) {
-                statusHtml = '<span class="badge badge-empty w-100 py-2">整日空閒</span>';
+                statusHtml = `<span class="badge badge-empty w-100 py-2">${ui("整日空閒")}</span>`;
             } else {
                 statusHtml = `<div class="d-flex flex-wrap gap-1">`;
                 // 顯示被借用的區段
                 roomRecords.forEach(r => {
                     const badgeClass = r.status === 'pending' ? 'badge-pending' : 'badge-approved';
-                    const text = r.status === 'pending' ? '待審核' : '已滿';
-                    statusHtml += `<span class="badge ${badgeClass}">第${r.start_period}-${r.end_period}節 (${text})</span>`;
+                    const text = r.status === 'pending' ? ui("待審核") : ui("已滿");
+                    statusHtml += `<span class="badge ${badgeClass}">${ui("第 {start}–{end} 節", {start: r.start_period, end: r.end_period})} (${text})</span>`;
                 });
                 statusHtml += `</div>`;
             }
@@ -174,18 +177,19 @@
             // 操作按鈕
             let actionBtn = '';
             if (isFull) {
-                actionBtn = '<button class="btn btn-sm btn-secondary" disabled>已全滿</button>';
+                actionBtn = `<button class="btn btn-sm btn-secondary" disabled>${ui("已全滿")}</button>`;
             } else {
-                actionBtn = `<button class="btn btn-sm btn-primary" onclick="openModal(${room.id}, '${room.code} ${room.name}')">預約</button>`;
+                actionBtn = `<button class="btn btn-sm btn-primary js-book" type="button">${ui("預約")}</button>`;
             }
 
-            tbody.innerHTML += `
-                <tr>
-                    <td><strong>${room.code}</strong><br><small>${room.name}</small></td>
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                    <td><strong>${uiEscape(room.code)}</strong><br><small>${uiEscape(room.name)}</small></td>
                     <td>${statusHtml}</td>
                     <td>${actionBtn}</td>
-                </tr>
             `;
+            row.querySelector(".js-book")?.addEventListener("click", () => openModal(room.id, room.code + " " + room.name));
+            tbody.appendChild(row);
         });
     }
 
@@ -203,7 +207,7 @@
         itemsDiv.innerHTML = itemsList.map(item => `
             <div class="form-check">
                 <input class="form-check-input item-checkbox" type="checkbox" value="${item.id}" id="item_${item.id}">
-                <label class="form-check-label" for="item_${item.id}">${item.name}</label>
+                <label class="form-check-label" for="item_${item.id}">${uiEscape(item.name)}</label>
             </div>
         `).join('');
 
@@ -218,7 +222,7 @@
         const endP = parseInt(document.getElementById('endPeriod').value);
         const purpose = document.getElementById('purpose').value;
 
-        if (startP > endP) return alert("開始節次不能大於結束節次");
+        if (startP > endP) return alert(ui("開始節次不能大於結束節次"));
 
         const checkedItems = Array.from(document.querySelectorAll('.item-checkbox:checked')).map(cb => ({
             item_id: parseInt(cb.value),
@@ -241,12 +245,12 @@
         });
 
         if (res.ok) {
-            alert("預約申請成功！");
+            alert(ui("預約申請成功！"));
             bootstrap.Modal.getInstance(document.getElementById('bookingModal')).hide();
             await loadOccupiedData(); // 重新載入資料
         } else {
             const err = await res.json();
-            alert("預約失敗：" + err.detail);
+            alert(ui("預約失敗：") + " " + ui(err.detail));
         }
     }
 </script>

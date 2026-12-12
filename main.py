@@ -2,9 +2,8 @@ import os
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
 from db import get_db
@@ -13,7 +12,8 @@ from routes.admin_borrows import router as admin_borrows_router
 from routes.auth import require_approved_user, router as auth_router
 from routes.borrows import router as borrows_router
 from routes.rooms import router as rooms_router
-from routes.signin import login_url, router as signin_router
+from routes.signin import login_url, return_path, router as signin_router
+from ui import templates
 
 load_dotenv()
 
@@ -29,8 +29,6 @@ app = FastAPI(
 )
 app.mount("/static", StaticFiles(directory="static"), name="static")
 app.include_router(admin_borrows_router)
-
-templates = Jinja2Templates(directory="templates")
 
 # Session 中介軟體
 app.add_middleware(
@@ -56,6 +54,19 @@ def home(request: Request):
         request=request,
         name="index.html"
     )
+
+
+@app.get("/language/{language}", include_in_schema=False)
+def set_language(language: str, next: str = "/"):
+    if language not in {"en", "zh-Hant"}:
+        raise HTTPException(status_code=404)
+    response = RedirectResponse(return_path(next), status_code=303)
+    response.set_cookie(
+        "ui_language", language, max_age=365 * 24 * 60 * 60,
+        httponly=True, samesite="lax",
+        secure=os.getenv("SESSION_HTTPS_ONLY", "").lower() == "true",
+    )
+    return response
 
 
 @app.get("/test-db")

@@ -1,40 +1,42 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="{{ language }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>空間位置管理</title>
+    <title>{{ t('空間位置管理') }}</title>
     <link rel="stylesheet" href="/static/css/admin_positions.css?v=1">
+    {% include "_ui_head.html" %}
 </head>
 
 <body>
 
 <header>
-    <div class="brand">NCNU｜暨大管院空間管理系統</div>
+    <div class="brand">{{ t('NCNU｜暨大管院空間管理系統') }}</div>
 
     <nav>
-        <a href="/admin/rooms-page">空間管理</a>
-        <a href="/admin/positions-page" class="active">位置管理</a>
-        <a href="/floorplans-page">樓層導覽</a>
+        <a href="/admin/rooms-page">{{ t('空間管理') }}</a>
+        <a href="/admin/positions-page" class="active">{{ t('位置管理') }}</a>
+        <a href="/floorplans-page">{{ t('樓層導覽') }}</a>
     </nav>
+    {% include "_navigation.html" %}
 </header>
 
 <main>
 
     <section class="hero">
         <p class="subtitle">SPACE POSITION MANAGEMENT</p>
-        <h1>空間位置管理</h1>
-        <p>選擇教室並點擊樓層平面圖，設定空間所在位置。</p>
+        <h1>{{ t('空間位置管理') }}</h1>
+        <p>{{ t('選擇教室並點擊樓層平面圖，設定空間所在位置。') }}</p>
     </section>
 
     <section class="panel">
 
-        <h2>選擇空間</h2>
+        <h2>{{ t('選擇空間') }}</h2>
 
         <div class="selection-grid">
 
             <div class="field">
-                <label for="floorSelect">選擇樓層</label>
+                <label for="floorSelect">{{ t('選擇樓層') }}</label>
 
                 <select id="floorSelect">
                     <option value="B1">B1</option>
@@ -47,7 +49,7 @@
             </div>
 
             <div class="field">
-                <label for="roomSelect">選擇空間</label>
+                <label for="roomSelect">{{ t('選擇空間') }}</label>
                 <select id="roomSelect"></select>
             </div>
 
@@ -59,17 +61,17 @@
 
     <section class="panel">
 
-        <h2 id="mapTitle">1F 樓層平面圖</h2>
+        <h2 id="mapTitle">{{ t('1F 樓層平面圖') }}</h2>
 
         <p class="hint">
-            請直接點擊平面圖中教室的所在位置。
+            {{ t('請直接點擊平面圖中教室的所在位置。') }}
         </p>
 
         <div id="mapContainer">
 
             <img id="floorImage"
                  src="/static/floorplans/1F.png"
-                 alt="樓層平面圖"
+                 alt="{{ t('樓層平面圖') }}"
                  draggable="false">
 
             <div id="positionMarker" hidden>
@@ -80,24 +82,24 @@
         </div>
 
         <p class="source">
-            圖片來源：國立暨南國際大學管理學院
+            {{ t('圖片來源：國立暨南國際大學管理學院') }}
         </p>
 
     </section>
 
     <section class="panel">
 
-        <h2>位置座標</h2>
+        <h2>{{ t('位置座標') }}</h2>
 
         <div class="coordinate-grid">
 
             <div class="coordinate-box">
-                <span>水平座標 X</span>
+                <span>{{ t('水平座標 X') }}</span>
                 <strong id="coordinateX">—</strong>
             </div>
 
             <div class="coordinate-box">
-                <span>垂直座標 Y</span>
+                <span>{{ t('垂直座標 Y') }}</span>
                 <strong id="coordinateY">—</strong>
             </div>
 
@@ -105,11 +107,11 @@
 
         <div class="actions">
             <button id="saveBtn" disabled>
-                儲存教室位置
+                {{ t('儲存教室位置') }}
             </button>
 
             <button id="resetBtn" class="secondary" disabled>
-                取消修改
+                {{ t('取消修改') }}
             </button>
         </div>
 
@@ -120,10 +122,10 @@
 </main>
 
 <footer>
-    國立暨南國際大學｜管院空間管理系統
+    {{ t('國立暨南國際大學｜管院空間管理系統') }}
 </footer>
 
-<script src="/static/js/admin_positions.js?v=1"></script>
+<script src="/static/js/admin_positions.js?v=3"></script>
 
 </body>
 </html>

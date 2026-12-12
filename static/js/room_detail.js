@@ -33,7 +33,7 @@ function showPhoto(room) {
         const placeholder = document.createElement("div");
 
         placeholder.className = "placeholder";
-        placeholder.textContent = "尚未提供空間照片";
+        placeholder.textContent = ui("尚未提供空間照片");
 
         container.replaceChildren(placeholder);
     }
@@ -46,7 +46,7 @@ function showPhoto(room) {
     const img = document.createElement("img");
 
     img.className = "room-photo";
-    img.alt = room.name || "空間照片";
+    img.alt = ui(room.name || "空間照片");
     img.onerror = showPlaceholder;
     img.src = url;
 
@@ -60,20 +60,16 @@ function showEquipment(equipment) {
     container.replaceChildren();
 
     if (!equipment) {
-        container.textContent = "尚未提供設備資訊";
+        container.textContent = ui("尚未提供設備資訊");
         return;
     }
 
-    const items = equipment.split(/[、，,；;\n]+/);
-
-    for (const item of items) {
-
-        if (!item.trim()) continue;
+    for (const item of roomEquipmentItems(equipment)) {
 
         const tag = document.createElement("span");
 
         tag.className = "equipment-tag";
-        tag.textContent = item.trim();
+        tag.textContent = ui(item);
 
         container.appendChild(tag);
     }
@@ -88,7 +84,7 @@ function showDescription(description) {
     sourceLink.hidden = true;
 
     if (!description) {
-        container.textContent = "尚未提供詳細資訊";
+        container.textContent = ui("尚未提供詳細資訊");
         return;
     }
 
@@ -119,11 +115,11 @@ function showDescription(description) {
 
             const label = document.createElement("span");
             label.className = "info-label";
-            label.textContent = match[1].trim();
+            label.textContent = ui(match[1].trim());
 
             const value = document.createElement("div");
             value.className = "info-value";
-            value.textContent = match[2].trim();
+            value.textContent = roomDetailValue(match[2].trim());
 
             row.append(label, value);
 
@@ -150,7 +146,7 @@ function showFloorMap(room) {
     // 確認樓層是否有效
 
     if (!floors.includes(room.floor)) {
-        status.textContent = "尚未提供此樓層平面圖";
+        status.textContent = ui("尚未提供此樓層平面圖");
         return;
     }
 
@@ -168,11 +164,11 @@ function showFloorMap(room) {
 
     img.src = "/static/floorplans/" + room.floor + ".png";
 
-    img.alt = room.floor + " 樓層平面圖";
+    img.alt = ui("{floor} 樓層平面圖", {floor: room.floor});
 
     img.onerror = function () {
         container.replaceChildren();
-        status.textContent = "無法載入樓層平面圖";
+        status.textContent = ui("無法載入樓層平面圖");
     };
 
     map.appendChild(img);
@@ -182,7 +178,7 @@ function showFloorMap(room) {
     // 檢查教室是否已設定座標
 
     if (room.map_x == null || room.map_y == null) {
-        status.textContent = "此空間尚未設定位置";
+        status.textContent = ui("此空間尚未設定位置");
         return;
     }
 
@@ -197,7 +193,7 @@ function showFloorMap(room) {
         x < 0 || x > 100 ||
         y < 0 || y > 100
     ) {
-        status.textContent = "此空間的位置座標無效";
+        status.textContent = ui("此空間的位置座標無效");
         return;
     }
 
@@ -229,7 +225,7 @@ function showFloorMap(room) {
     map.appendChild(marker);
 
     status.textContent =
-        "目前位置：" + room.code + "｜" + room.name;
+        ui("目前位置：") + " " + room.code + "｜" + ui(room.name);
 }
 
 // 360° 全景瀏覽
@@ -263,14 +259,14 @@ function showPanorama(room) {
 
     if (!url) {
         container.style.display = "none";
-        message.textContent = "尚未提供全景照片";
+        message.textContent = ui("尚未提供全景照片");
         return;
     }
 
     // 檢查 Pannellum 是否成功載入
 
     if (typeof pannellum === "undefined") {
-        message.textContent = "無法載入全景瀏覽器";
+        message.textContent = ui("無法載入全景瀏覽器");
         return;
     }
 
@@ -279,8 +275,8 @@ function showPanorama(room) {
     const path = new URL(url).pathname;
     const credit = panoramaCredits[path];
     message.textContent = credit || path === "/static/panoramas/test.jpg"
-        ? "樓層示意全景，非實際教室。拖曳旋轉，使用滾輪縮放。"
-        : "拖曳滑鼠旋轉視角，使用滾輪縮放";
+        ? ui("樓層示意全景，非實際教室。拖曳旋轉，使用滾輪縮放。")
+        : ui("拖曳滑鼠旋轉視角，使用滾輪縮放");
 
     if (credit) {
         const [author, file] = credit;
@@ -327,11 +323,11 @@ function showPanorama(room) {
             });
 
             viewer.on("error", function () {
-                message.textContent = "無法載入全景照片";
+                message.textContent = ui("無法載入全景照片");
             });
 
         } catch (error) {
-            message.textContent = "全景瀏覽器初始化失敗";
+            message.textContent = ui("全景瀏覽器初始化失敗");
         }
 
     });
@@ -348,20 +344,20 @@ async function loadRoomDetail() {
         const room = await response.json();
 
         if (!response.ok) {
-            throw new Error("無法取得空間詳細資料");
+            throw new Error(ui("無法取得空間詳細資料"));
         }
 
         $("roomTitle").textContent =
-            `${room.code}｜${room.name}`;
+            `${room.code}｜${ui(room.name)}`;
 
         $("roomFloor").textContent =
-            `樓層：${room.floor}`;
+            `${ui("樓層：")}${room.floor}`;
 
         $("roomCapacity").textContent =
-            `容量：${room.capacity} 人`;
+            `${ui("容量：")}${ui("{count} 人", {count: room.capacity})}`;
 
         document.title =
-            `${room.code}｜${room.name}｜暨大管院`;
+            `${room.code}｜${ui(room.name)}｜NCNU`;
 
         showPhoto(room);
         showEquipment(room.equipment);

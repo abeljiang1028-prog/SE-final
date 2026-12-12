@@ -1,36 +1,36 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="{{ language }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>樓層導覽｜暨大管院</title>
+    <title>{{ t('樓層導覽｜暨大管院') }}</title>
     <link rel="stylesheet" href="/static/css/floorplans.css?v=2">
-    <link rel="stylesheet" href="/static/css/account-nav.css">
+    {% include "_ui_head.html" %}
 </head>
 
 <body>
 
 <header>
-    <div class="brand">NCNU｜暨大管院空間管理系統</div>
+    <div class="brand">{{ t('NCNU｜暨大管院空間管理系統') }}</div>
 
     <nav>
-        <a href="/rooms-page">空間查詢</a>
-        <a href="/floorplans-page" class="active">樓層導覽</a>
-        {% include "_account_link.html" %}
+        <a href="/rooms-page">{{ t('空間查詢') }}</a>
+        <a href="/floorplans-page" class="active">{{ t('樓層導覽') }}</a>
     </nav>
+    {% include "_navigation.html" %}
 </header>
 
 <main>
 
     <section class="hero">
         <p class="subtitle">FLOOR GUIDE</p>
-        <h1>管理學院樓層導覽</h1>
-        <p>選擇樓層，探索管理學院的各個空間。</p>
+        <h1>{{ t('管理學院樓層導覽') }}</h1>
+        <p>{{ t('選擇樓層，探索管理學院的各個空間。') }}</p>
     </section>
 
     <section class="panel">
 
-        <h2>選擇樓層</h2>
+        <h2>{{ t('選擇樓層') }}</h2>
 
         <div id="floorButtons">
             <button data-floor="B1">B1</button>
@@ -46,11 +46,11 @@
     <section class="panel">
 
         <div class="section-heading">
-            <h2 id="mapTitle">1F 樓層平面圖</h2>
+            <h2 id="mapTitle">{{ t('1F 樓層平面圖') }}</h2>
 
             <a id="originalImage" target="_blank"
                rel="noopener noreferrer">
-                查看原始大圖 ↗
+                {{ t('查看原始大圖 ↗') }}
             </a>
         </div>
 
@@ -58,17 +58,17 @@
 
             <img id="floorImage"
                  src="/static/floorplans/1F.png"
-                 alt="一樓平面圖">
+                 alt="{{ t('一樓平面圖') }}">
 
             <div id="mapMarkers"></div>
 
         </div>
 
         <p class="source">
-            圖片來源：
+            {{ t('圖片來源：') }}
             <a href="https://cm.ncnu.edu.tw/p/406-1066-39100,r1554.php?Lang=zh-tw"
                target="_blank" rel="noopener noreferrer">
-                國立暨南國際大學管理學院
+                {{ t('國立暨南國際大學管理學院') }}
             </a>
         </p>
 
@@ -77,7 +77,7 @@
     <section class="panel">
 
         <div class="section-heading">
-            <h2 id="roomListTitle">1F 空間清單</h2>
+            <h2 id="roomListTitle">{{ t('1F 空間清單') }}</h2>
             <span id="roomCount"></span>
         </div>
 
@@ -90,10 +90,10 @@
 </main>
 
 <footer>
-    國立暨南國際大學｜管院空間管理系統
+    {{ t('國立暨南國際大學｜管院空間管理系統') }}
 </footer>
 
-<script src="/static/js/floorplans.js?v=2"></script>
+<script src="/static/js/floorplans.js?v=4"></script>
 
 </body>
 </html>

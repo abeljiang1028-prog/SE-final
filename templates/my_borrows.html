@@ -1,17 +1,20 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="{{ language }}">
 <head>
     <meta charset="UTF-8">
-    <title>我的借用紀錄</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ t('我的借用紀錄') }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="/static/css/borrows.css" rel="stylesheet">
+    <link href="/static/css/borrows.css?v=2" rel="stylesheet">
+    {% include "_ui_head.html" %}
 </head>
-<body>
+<body class="booking-page">
+{% include "_booking_header.html" %}
 
 <div class="container main-container">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>📋 我的借用紀錄</h2>
-        <a href="/borrows-page" class="btn btn-secondary">⬅️ 回到借用首頁</a>
+    <div class="booking-heading mb-4">
+        <h2>{{ t('📋 我的借用紀錄') }}</h2>
+        <a href="/borrows-page" class="btn btn-secondary">{{ t('⬅️ 回到借用首頁') }}</a>
     </div>
 
     <div class="card shadow-sm">
@@ -19,17 +22,17 @@
             <table class="table table-hover align-middle">
                 <thead class="table-light">
                     <tr>
-                        <th>單號</th>
-                        <th>教室</th>
-                        <th>日期</th>
-                        <th>節次</th>
-                        <th>借用物品</th>
-                        <th>狀態</th>
-                        <th>操作</th>
+                        <th>{{ t('單號') }}</th>
+                        <th>{{ t('教室') }}</th>
+                        <th>{{ t('日期') }}</th>
+                        <th>{{ t('節次') }}</th>
+                        <th>{{ t('借用物品') }}</th>
+                        <th>{{ t('狀態') }}</th>
+                        <th>{{ t('操作') }}</th>
                     </tr>
                 </thead>
                 <tbody id="recordBody">
-                    <tr><td colspan="7" class="text-center">載入中...</td></tr>
+                    <tr><td colspan="7" class="text-center">{{ t('載入中...') }}</td></tr>
                 </tbody>
             </table>
         </div>
@@ -39,27 +42,27 @@
 <script>
     // 狀態對應的中文與顏色
     const statusMap = {
-        'pending': { text: '待審核', class: 'bg-warning text-dark' },
-        'approved': { text: '已核准', class: 'bg-success' },
-        'rejected': { text: '已退件', class: 'bg-danger' },
-        'cancelled': { text: '已取消', class: 'bg-secondary' },
-        'checked_out': { text: '已借出', class: 'bg-info text-dark' },
-        'returned': { text: '已歸還', class: 'bg-dark' }
+        'pending': { text: ui("待審核"), class: 'bg-warning text-dark' },
+        'approved': { text: ui("已核准"), class: 'bg-success' },
+        'rejected': { text: ui("已退件"), class: 'bg-danger' },
+        'cancelled': { text: ui("已取消"), class: 'bg-secondary' },
+        'checked_out': { text: ui("已借出"), class: 'bg-info text-dark' },
+        'returned': { text: ui("已歸還"), class: 'bg-dark' }
     };
 
     async function loadMyRecords() {
         try {
             const response = await fetch('/borrows/my');
             if (response.status === 401) {
-                alert("請先登入！");
-                window.location.href = "/docs";
+                alert(ui("請先登入！"));
+                window.location.href = "/login?next=" + encodeURIComponent(location.pathname + location.search);
                 return;
             }
             const data = await response.json();
             const tbody = document.getElementById('recordBody');
             
             if (data.records.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" class="text-center">目前沒有借用紀錄</td></tr>';
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center">${ui("目前沒有借用紀錄")}</td></tr>`;
                 return;
             }
 
@@ -69,38 +72,38 @@
                 
                 // 將物品陣列轉成字串，例如："教室鑰匙 x2, 投影筆 x1"
                 let itemsText = record.items.map(item => `${item.name} x${item.quantity}`).join(', ');
-                if (!itemsText) itemsText = '無';
+                if (!itemsText) itemsText = ui("無");
 
                 // 如果狀態是待審核，才顯示取消按鈕
                 const cancelBtn = record.status === 'pending' 
-                    ? `<button class="btn btn-sm btn-outline-danger" onclick="cancelRecord(${record.id})">取消</button>` 
+                    ? `<button class="btn btn-sm btn-outline-danger" onclick="cancelRecord(${record.id})">${ui("取消")}</button>`
                     : '-';
 
                 // 如果有管理員意見，顯示在日期下方
                 const commentHtml = record.review_comment 
-                    ? `<br><small class="text-danger">意見：${record.review_comment}</small>` 
+                    ? `<br><small class="text-danger">${ui("意見")}: ${uiEscape(record.review_comment)}</small>`
                     : '';
 
                 tbody.innerHTML += `
                     <tr>
                         <td>#${record.id}</td>
-                        <td>${record.room_code}<br><small>${record.room_name}</small></td>
+                        <td>${uiEscape(record.room_code)}<br><small>${uiEscape(record.room_name)}</small></td>
                         <td>${record.borrow_date}${commentHtml}</td>
-                        <td>第 ${record.start_period} - ${record.end_period} 節</td>
-                        <td>${itemsText}</td>
+                        <td>${ui("第 {start}–{end} 節", {start: record.start_period, end: record.end_period})}</td>
+                        <td>${uiEscape(itemsText)}</td>
                         <td><span class="badge ${statusInfo.class}">${statusInfo.text}</span></td>
                         <td>${cancelBtn}</td>
                     </tr>
                 `;
             });
         } catch (error) {
-            console.error("載入紀錄失敗", error);
+            console.error(ui("載入紀錄失敗"), error);
         }
     }
 
     // 取消預約的函式
     async function cancelRecord(borrowId) {
-        if (!confirm("確定要取消這筆預約嗎？")) return;
+        if (!confirm(ui("確定要取消這筆預約嗎？"))) return;
 
         try {
             const response = await fetch(`/borrows/cancel/${borrowId}`, {
@@ -109,13 +112,13 @@
             const result = await response.json();
             
             if (response.ok) {
-                alert("已成功取消");
+                alert(ui("已成功取消"));
                 loadMyRecords(); // 重新載入列表
             } else {
-                alert("取消失敗：" + result.detail);
+                alert(ui("取消失敗：") + " " + ui(result.detail));
             }
         } catch (error) {
-            alert("系統錯誤");
+            alert(ui("系統錯誤"));
         }
     }
 

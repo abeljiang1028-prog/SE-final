@@ -37,7 +37,7 @@ function roomImage(room) {
     }
 
     return `<div class="image-placeholder">
-                尚未提供空間照片
+                ${ui("尚未提供空間照片")}
             </div>`;
 }
 
@@ -62,7 +62,7 @@ async function loadRooms() {
 
     roomList.innerHTML = "";
     resultCount.textContent = "";
-    message.textContent = "正在載入空間資料...";
+    message.textContent = ui("正在載入空間資料...");
 
     try {
         const response = await fetch("/rooms/?" + params.toString());
@@ -72,15 +72,15 @@ async function loadRooms() {
             throw new Error(
                 typeof data.detail === "string"
                     ? data.detail
-                    : "查詢條件有誤"
+                    : ui("查詢條件有誤")
             );
         }
 
-        resultCount.textContent = `共 ${data.count} 筆空間`;
+        resultCount.textContent = ui("共 {count} 筆空間", {count: data.count});
         message.textContent = "";
 
         if (data.count === 0) {
-            message.textContent = "找不到符合條件的空間。";
+            message.textContent = ui("找不到符合條件的空間。");
             return;
         }
 
@@ -96,14 +96,14 @@ async function loadRooms() {
                         ${escapeHTML(room.code)}
                     </span>
 
-                    <h3>${escapeHTML(room.name)}</h3>
+                    <h3>${escapeHTML(ui(room.name))}</h3>
 
-                    <p>樓層：${escapeHTML(room.floor)}</p>
-                    <p>容量：${escapeHTML(room.capacity)} 人</p>
-                    <p>設備：${escapeHTML(room.equipment || "未提供")}</p>
+                    <p>${ui("樓層：")}${escapeHTML(room.floor)}</p>
+                    <p>${ui("容量：")}${ui("{count} 人", {count: escapeHTML(room.capacity)})}</p>
+                    <p>${ui("設備：")} ${escapeHTML(roomEquipmentLabel(room.equipment))}</p>
 
                     <button class="detail-btn">
-                        查看詳細資訊
+                        ${ui("查看詳細資訊")}
                     </button>
                 </div>
             `;

@@ -10,14 +10,13 @@ from urllib.request import HTTPRedirectHandler, Request as URLRequest, build_ope
 
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
-from fastapi.templating import Jinja2Templates
 from psycopg.errors import UniqueViolation
 
 from db import get_db
 from routes.auth import authenticate, password_hash, require_approved_user, start_session
+from ui import templates
 
 router = APIRouter(include_in_schema=False)
-templates = Jinja2Templates(directory="templates")
 DEFAULT_NEXT = "/rooms-page"
 
 
