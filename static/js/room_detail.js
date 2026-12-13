@@ -142,13 +142,18 @@ function showFloorMap(room) {
     container.replaceChildren();
 
     const floors = ["B1", "1F", "2F", "3F", "4F", "5F"];
+    const guideLink = $("floorGuideLink");
 
     // 確認樓層是否有效
 
     if (!floors.includes(room.floor)) {
         status.textContent = ui("尚未提供此樓層平面圖");
+        guideLink.textContent = ui("查看完整樓層導覽 →");
         return;
     }
+
+    const destination = new URLSearchParams({floor: room.floor, room_id: room.id});
+    guideLink.href = "/floorplans-page?" + destination.toString() + "#mapTitle";
 
     // 建立平面圖容器
 

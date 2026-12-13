@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ t('管院空間查詢系統') }}</title>
-    <link rel="stylesheet" href="/static/css/rooms.css?v=6">
+    <link rel="stylesheet" href="/static/css/rooms.css?v=7">
     {% include "_ui_head.html" %}
 </head>
 <body>
@@ -60,8 +60,14 @@
                 </div>
 
                 <div class="field">
-                    <label for="equipment">{{ t('設備需求') }}</label>
-                    <input id="equipment" type="text" placeholder="{{ t('例如：投影機') }}">
+                    <span id="equipmentLabel" class="equipment-label">{{ t('設備需求') }}</span>
+                    <details id="equipmentPicker" class="equipment-picker">
+                        <summary id="equipmentSummary" aria-describedby="equipmentLabel">{{ t('選擇設備') }}</summary>
+                        <div class="equipment-options" role="group" aria-labelledby="equipmentLabel">
+                            <p id="equipmentStatus" role="status">{{ t('正在載入設備選項…') }}</p>
+                            <div id="equipmentChoices"></div>
+                        </div>
+                    </details>
                 </div>
 
             </div>
@@ -88,6 +94,6 @@
     {{ t('國立暨南國際大學｜管院空間管理系統') }}
 </footer>
 
-<script src="/static/js/rooms.js?v=7"></script>
+<script src="/static/js/rooms.js?v=8"></script>
 </body>
 </html>

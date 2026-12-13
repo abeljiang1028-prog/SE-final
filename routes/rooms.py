@@ -1,3 +1,5 @@
+import re
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field, field_validator
 from psycopg.errors import UniqueViolation
@@ -10,6 +12,11 @@ router = APIRouter(
     prefix="/rooms",
     tags=["Rooms"]
 )
+
+
+def equipment_items(value: str | None) -> set[str]:
+    return {item.strip() for item in re.split(r"[、，,；;\n]+", value or "") if item.strip()}
+
 # 空間新增資料格式
 class RoomCreate(BaseModel):
     code: str = Field(min_length=1)
@@ -45,7 +52,8 @@ def get_rooms(
     floor: str = Query(default=None, description="樓層"),
     min_capacity: int = Query(default=None, ge=0),
     max_capacity: int = Query(default=None, ge=0),
-    equipment: str = Query(default=None, description="設備")
+    equipment: str = Query(default=None, description="設備"),
+    equipment_item: list[str] | None = Query(default=None, description="必須具備的設備項目"),
 ):
     if min_capacity is not None and max_capacity is not None:
         if min_capacity > max_capacity:
@@ -89,10 +97,23 @@ def get_rooms(
             cur.execute(sql, params)
             rooms = cur.fetchall()
 
+    required = {item.strip() for item in equipment_item or [] if item.strip()}
+    if required:
+        rooms = [room for room in rooms if required <= equipment_items(room["equipment"])]
+
     return {
         "count": len(rooms),
         "rooms": rooms
     }
+
+
+@router.get("/equipment-options")
+def get_equipment_options():
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT DISTINCT equipment FROM rooms WHERE equipment IS NOT NULL")
+            options = {item for row in cur.fetchall() for item in equipment_items(row["equipment"])}
+    return {"items": sorted(options)}
 
 
 # 2. 查詢單一空間

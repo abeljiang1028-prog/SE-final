@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ t('樓層導覽｜暨大管院') }}</title>
-    <link rel="stylesheet" href="/static/css/floorplans.css?v=2">
+    <link rel="stylesheet" href="/static/css/floorplans.css?v=3">
     {% include "_ui_head.html" %}
 </head>
 
@@ -53,6 +53,7 @@
                 {{ t('查看原始大圖 ↗') }}
             </a>
         </div>
+        <p id="roomLocationStatus" role="status" hidden></p>
 
         <div id="mapContainer">
 
@@ -93,7 +94,7 @@
     {{ t('國立暨南國際大學｜管院空間管理系統') }}
 </footer>
 
-<script src="/static/js/floorplans.js?v=4"></script>
+<script src="/static/js/floorplans.js?v=5"></script>
 
 </body>
 </html>

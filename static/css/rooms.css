@@ -90,6 +90,52 @@ label {
     font-weight: bold;
 }
 
+.equipment-label {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.equipment-picker {
+    position: relative;
+}
+
+.equipment-picker summary {
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+}
+
+.equipment-options {
+    position: absolute;
+    inset: calc(100% + 5px) 0 auto;
+    z-index: 10;
+    max-height: min(240px, 45vh);
+    overflow: auto;
+    padding: 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: white;
+    box-shadow: 0 8px 24px #18344926;
+}
+
+.equipment-options label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px;
+    font-weight: normal;
+    cursor: pointer;
+}
+
+.equipment-options input[type="checkbox"] {
+    width: auto;
+    accent-color: #24526f;
+}
+
 input, select {
     width: 100%;
     padding: 12px;

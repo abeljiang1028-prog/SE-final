@@ -320,14 +320,26 @@ footer {
 /* 滑鼠移入標記 */
 
 .map-marker:hover,
-.map-marker:focus-visible {
+.map-marker:focus-visible,
+.map-marker-highlighted {
     z-index: 20;
 }
 
 .map-marker:hover .marker-label,
-.map-marker:focus-visible .marker-label {
+.map-marker:focus-visible .marker-label,
+.map-marker-highlighted .marker-label {
     opacity: 1;
     visibility: visible;
+}
+
+.map-marker-highlighted .map-pin {
+    background: #1d4ed8;
+    box-shadow: 0 0 0 3px white, 0 0 0 6px #1d4ed8;
+}
+
+.floor-room-highlighted {
+    border-color: #1d4ed8;
+    background: #eff6ff;
 }
 
 .map-marker:hover .map-pin {

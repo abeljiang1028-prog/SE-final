@@ -9,8 +9,12 @@ const floorRoomList = document.getElementById("floorRoomList");
 const roomCount = document.getElementById("roomCount");
 const message = document.getElementById("message");
 const mapMarkers = document.getElementById("mapMarkers");
+const roomLocationStatus = document.getElementById("roomLocationStatus");
+const locationQuery = new URLSearchParams(window.location.search);
+const requestedFloor = locationQuery.get("floor");
+const validFloor = Array.from(floorButtons).some((button) => button.dataset.floor === requestedFloor);
+const requestedRoom = validFloor ? locationQuery.get("room_id") : null;
 
-let currentFloor = "1F";
 let requestNumber = 0;
 
 function escapeHTML(value) {
@@ -24,9 +28,7 @@ function escapeHTML(value) {
         .replace(/'/g, "&#39;");
 }
 
-function changeFloor(floor) {
-
-    currentFloor = floor;
+function changeFloor(floor, highlightedRoom = null) {
 
     for (const button of floorButtons) {
 
@@ -51,15 +53,17 @@ function changeFloor(floor) {
         ui("{floor} 空間清單", {floor});
 
     mapMarkers.replaceChildren();
+    roomLocationStatus.hidden = true;
 
-    loadFloorRooms(floor);
+    loadFloorRooms(floor, highlightedRoom);
 }
 
 // 顯示樓層教室位置標記
 
-function renderMapMarkers(rooms) {
+function renderMapMarkers(rooms, highlightedRoom) {
 
     mapMarkers.replaceChildren();
+    let foundMarker = false;
 
     for (const room of rooms) {
 
@@ -89,6 +93,10 @@ function renderMapMarkers(rooms) {
         const marker = document.createElement("a");
 
         marker.className = "map-marker";
+        if (String(room.id) === highlightedRoom) {
+            marker.classList.add("map-marker-highlighted");
+            foundMarker = true;
+        }
 
         marker.style.left = x + "%";
         marker.style.top = y + "%";
@@ -117,9 +125,10 @@ function renderMapMarkers(rooms) {
 
         mapMarkers.appendChild(marker);
     }
+    return foundMarker;
 }
 
-async function loadFloorRooms(floor) {
+async function loadFloorRooms(floor, highlightedRoom) {
 
     const currentRequest = ++requestNumber;
 
@@ -149,7 +158,14 @@ async function loadFloorRooms(floor) {
         message.textContent = "";
         
         // 顯示教室位置標記
-        renderMapMarkers(data.rooms);
+        const foundMarker = renderMapMarkers(data.rooms, highlightedRoom);
+        if (highlightedRoom) {
+            const target = data.rooms.find((room) => String(room.id) === highlightedRoom);
+            roomLocationStatus.hidden = false;
+            roomLocationStatus.textContent = target
+                ? ui(foundMarker ? "已標示 {room} 的位置" : "{room} 尚未設定平面圖位置", {room: target.code})
+                : ui("在此樓層找不到指定空間");
+        }
 
         if (data.count === 0) {
 
@@ -164,6 +180,9 @@ async function loadFloorRooms(floor) {
             const card = document.createElement("article");
 
             card.className = "floor-room-card";
+            if (String(room.id) === highlightedRoom) {
+                card.classList.add("floor-room-highlighted");
+            }
 
             card.innerHTML = `
                 <span class="room-code">
@@ -209,4 +228,4 @@ for (const button of floorButtons) {
     });
 }
 
-changeFloor(currentFloor);
+changeFloor(validFloor ? requestedFloor : "1F", requestedRoom);

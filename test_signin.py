@@ -82,6 +82,26 @@ class SigninTests(unittest.TestCase):
         self.assertIn('lang="zh-Hant"', page)
         self.assertIn("空間搜尋", page)
 
+    def test_room_booking_link_preserves_room_through_sign_in(self):
+        destination = "/borrows-room-page?room_id=42"
+        code, _, detail = self.request("GET", "/rooms-page/42")
+        self.assertEqual(code, 200)
+        self.assertIn(f'href="{destination}"', detail)
+        code, headers, _ = self.request("GET", destination)
+        self.assertEqual(code, 303)
+        login_url = headers[b"location"].decode()
+        code, _, login = self.request("GET", login_url)
+        self.assertEqual(code, 200)
+        target = re.search(r'name="next" value="([^"]+)"', login)[1]
+        csrf = re.search(r'name="csrf" value="([^"]+)"', login)[1]
+        with patch("routes.signin.authenticate", return_value=self.user):
+            code, headers, _ = self.request("POST", "/login", {
+                "csrf": csrf, "next": target, "username": "test", "password": "pw",
+            })
+        self.assertEqual((code, headers[b"location"]), (303, destination.encode()))
+        with patch("main.require_approved_user", return_value=self.user):
+            self.assertEqual(self.request("GET", destination)[0], 200)
+
     def test_password_login_preserves_existing_account_and_status(self):
         csrf = self.csrf()
         with patch("routes.auth.get_db") as database:
