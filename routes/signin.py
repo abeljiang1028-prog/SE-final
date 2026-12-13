@@ -213,6 +213,8 @@ def google_account(subject, user_id, *, name="Google 使用者"):
 @router.get("/auth/google/callback")
 def google_callback(request: Request, state: str = "", code: str = ""):
     flow = request.session.get("google_flow")
+    if not flow and request.session.get("google_signed_in") and request.session.get("user"):
+        return RedirectResponse("/login", status_code=303)
     if (
         not flow
         or flow["expires"] < time.time()

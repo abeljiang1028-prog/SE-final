@@ -87,12 +87,12 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/static/js/booking-items.js?v=4"></script>
 <script>
     const urlParams = new URLSearchParams(window.location.search);
     const selectedDate = urlParams.get('date');
     let allRooms = [];       // 所有教室
     let occupiedData = [];   // 該日被借用的資料
-    let itemsList = [];      // 物品清單
     let currentRoomName = "";
 
     const periods = [
@@ -116,13 +116,8 @@
             endSelect.innerHTML += `<option value="${p.id}">${p.label}</option>`;
         });
 
-        // 撈取教室與物品基本資料
-        const [roomsRes, itemsRes] = await Promise.all([
-            fetch('/borrows/rooms'),
-            fetch('/borrows/items')
-        ]);
+        const roomsRes = await fetch('/borrows/rooms');
         allRooms = (await roomsRes.json()).rooms;
-        itemsList = (await itemsRes.json()).items;
 
         // 撈取該日佔用狀況
         await loadOccupiedData();
@@ -202,14 +197,7 @@
         document.getElementById('modalRoomName').innerText = currentRoomName;
         document.getElementById('modalDate').innerText = selectedDate;
 
-        // 渲染物品 Checkbox
-        const itemsDiv = document.getElementById('itemsContainer');
-        itemsDiv.innerHTML = itemsList.map(item => `
-            <div class="form-check">
-                <input class="form-check-input item-checkbox" type="checkbox" value="${item.id}" id="item_${item.id}">
-                <label class="form-check-label" for="item_${item.id}">${uiEscape(item.name)}</label>
-            </div>
-        `).join('');
+        showBookingItems(document.getElementById("itemsContainer"));
 
         document.getElementById('purpose').value = '';
         new bootstrap.Modal(document.getElementById('bookingModal')).show();

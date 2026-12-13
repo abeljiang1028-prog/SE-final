@@ -14,7 +14,10 @@
 <div class="container main-container" style="max-width: 1200px;">
     <div class="booking-heading mb-4">
         <h2>{{ t('🛠️ 借用審核與管理') }}</h2>
-        <a href="/" class="btn btn-secondary">{{ t('回主頁') }}</a>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="/admin/inventory" class="btn btn-light">{{ t('設備管理') }}</a>
+            <a href="/" class="btn btn-secondary">{{ t('回主頁') }}</a>
+        </div>
     </div>
 
     <!-- 狀態分頁 -->
@@ -128,7 +131,7 @@
         });
 
         allData.forEach(r => {
-            const itemsText = r.items.map(i => `${i.name}x${i.quantity}`).join(', ') || ui("無");
+            const itemsText = r.items.map(i => `${bookingItemName(i)} × ${i.quantity}`).join(', ') || ui("無");
             const tr = document.createElement('tr');
             
             if (r.status === 'pending') {

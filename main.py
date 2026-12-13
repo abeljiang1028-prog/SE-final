@@ -11,6 +11,7 @@ from routes.admin import router as admin_router, require_admin
 from routes.admin_borrows import router as admin_borrows_router
 from routes.auth import require_approved_user, router as auth_router
 from routes.borrows import router as borrows_router
+from routes.inventory import router as inventory_router
 from routes.rooms import router as rooms_router
 from routes.signin import login_url, return_path, router as signin_router
 from ui import templates
@@ -45,6 +46,7 @@ app.include_router(signin_router)
 app.include_router(admin_router)
 app.include_router(rooms_router)
 app.include_router(borrows_router)
+app.include_router(inventory_router)
 
 
 @app.get("/", response_class=HTMLResponse)

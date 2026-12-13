@@ -102,6 +102,43 @@ class SigninTests(unittest.TestCase):
         with patch("main.require_approved_user", return_value=self.user):
             self.assertEqual(self.request("GET", destination)[0], 200)
 
+    def test_inventory_routes_require_an_administrator(self):
+        form = {"code": "KEY", "name": "Key", "category": "key", "quantity": 1, "csrf": "bad"}
+        self.assertEqual(self.request("GET", "/admin/inventory")[0], 401)
+        self.assertEqual(self.request("POST", "/admin/inventory", form)[0], 401)
+        with patch("routes.admin.require_approved_user", return_value=self.user):
+            self.assertEqual(self.request("GET", "/admin/inventory")[0], 403)
+            self.assertEqual(self.request("POST", "/admin/inventory", form)[0], 403)
+        with patch("routes.admin.require_approved_user", return_value={**self.user, "role": "admin"}):
+            self.assertEqual(self.request("POST", "/admin/inventory", form)[0], 403)
+
+    def test_home_shows_inventory_link_only_to_admins(self):
+        link = 'href="/admin/inventory"'
+        self.assertNotIn(link, self.request("GET", "/")[2])
+        for role in ("teacher", "admin"):
+            with self.subTest(role=role):
+                form = {"username": "test", "password": "pw", "csrf": self.csrf()}
+                with patch("routes.signin.authenticate", return_value={**self.user, "role": role}):
+                    self.assertEqual(self.request("POST", "/login", form)[0], 303)
+                self.assertEqual(link in self.request("GET", "/")[2], role == "admin")
+
+    def test_inventory_add_item_preserves_custom_english_name(self):
+        with patch("routes.admin.require_approved_user", return_value={**self.user, "role": "admin"}):
+            with patch("routes.inventory.get_db") as database:
+                cursor = database.return_value.__enter__.return_value.cursor.return_value.__enter__.return_value
+                cursor.fetchall.return_value = []
+                status, _, page = self.request("GET", "/admin/inventory")
+                self.assertEqual(status, 200)
+                csrf = re.search(r'name="csrf" value="([^"]+)"', page)[1]
+                status, _, _ = self.request("POST", "/admin/inventory", {
+                    "csrf": csrf, "code": "MARKER", "name": "白板筆", "name_en": " Dry-erase marker ",
+                    "category": "stationery", "quantity": 3,
+                })
+                self.assertEqual(status, 303)
+                sql, args = cursor.execute.call_args.args
+                self.assertIn("name_en", sql)
+                self.assertIn("Dry-erase marker", args)
+
     def test_password_login_preserves_existing_account_and_status(self):
         csrf = self.csrf()
         with patch("routes.auth.get_db") as database:
@@ -130,7 +167,12 @@ class SigninTests(unittest.TestCase):
                 with patch("routes.signin.google_account", return_value=account):
                     self.assertEqual(self.request("GET", "/auth/google/callback?code=code&state=wrong")[0], 400)
                     exchange.assert_not_called()
-                    status, headers, _ = self.request("GET", f"/auth/google/callback?code=code&state={state}")
+                    callback = f"/auth/google/callback?code=code&state={state}"
+                    status, headers, _ = self.request("GET", callback)
+                    if account:
+                        replay_status, replay_headers, _ = self.request("GET", callback)
+                        self.assertEqual((replay_status, replay_headers.get(b"location")), (303, b"/login"))
+                        exchange.assert_called_once()
             self.assertEqual(status, 303 if account else 403)
             if account:
                 self.assertEqual(headers[b"location"], b"/schedule")

@@ -27,7 +27,21 @@ class BorrowCreate(BaseModel):
 def get_items(current_user = Depends(get_current_user)):
     with get_db() as conn:
         with conn.cursor() as cur:
-            cur.execute("SELECT id, item_code, name, category FROM items WHERE is_active = TRUE ORDER BY id")
+            cur.execute("""
+                SELECT i.id, i.item_code, i.name, i.category,
+                       to_jsonb(i)->>'name_en' AS name_en,
+                       GREATEST(i.total_qty - COALESCE(checked_out.quantity, 0), 0) AS available_qty
+                FROM items AS i
+                LEFT JOIN (
+                    SELECT bri.item_id, SUM(bri.quantity) AS quantity
+                    FROM borrow_request_items AS bri
+                    JOIN borrow_requests AS br ON br.id = bri.borrow_request_id
+                    WHERE br.status = 'checked_out'
+                    GROUP BY bri.item_id
+                ) AS checked_out ON checked_out.item_id = i.id
+                WHERE i.is_active
+                ORDER BY i.id
+            """)
             items = cur.fetchall()
     return {"items": items}
 
@@ -101,6 +115,7 @@ def create_borrow_request(
 
             # 檢查物品數量與總庫存
             if data.items:
+                cur.execute("LOCK TABLE borrow_requests IN ROW EXCLUSIVE MODE")
                 seen_items = set()
 
                 for item in data.items:
@@ -199,7 +214,7 @@ def get_my_borrows(current_user = Depends(get_current_user)):
                     r.code as room_code, r.name as room_name,
                     COALESCE(
                         json_agg(
-                            json_build_object('name', i.name, 'quantity', bri.quantity)
+                            json_build_object('name', i.name, 'name_en', to_jsonb(i)->>'name_en', 'quantity', bri.quantity)
                         ) FILTER (WHERE i.id IS NOT NULL), 
                         '[]'
                     ) as items

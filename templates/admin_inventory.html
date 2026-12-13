@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="{{ language }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ t("設備管理") }} · NCNU</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/static/css/borrows.css?v=3" rel="stylesheet">
+    {% include "_ui_head.html" %}
+</head>
+<body class="booking-page">
+{% include "_booking_header.html" %}
+
+<main class="container main-container">
+    <div class="booking-heading mb-4">
+        <h1>{{ t("設備管理") }}</h1>
+        <a class="btn btn-light" href="/admin/borrows-page">{{ t("返回借用管理") }}</a>
+    </div>
+
+    {% if notice %}<p class="alert alert-success" role="status">{{ t(notice) }}</p>{% endif %}
+    {% if error %}<p class="alert alert-danger" role="alert">{{ t(error) }}</p>{% endif %}
+
+    <section class="card mb-4" aria-labelledby="inventory-add">
+        <div class="card-body p-4">
+            <h2 id="inventory-add" class="h5 fw-bold mb-3">{{ t("新增可借設備") }}</h2>
+            <form action="/admin/inventory" method="post" class="row g-3 align-items-end">
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                <div class="col-12 col-sm-6 col-lg-2">
+                    <label class="form-label" for="itemCode">{{ t("設備編號") }}</label>
+                    <input class="form-control" id="itemCode" name="code" maxlength="20" required>
+                </div>
+                <div class="col-12 col-sm-6 col-lg">
+                    <label class="form-label" for="itemName">{{ t("設備名稱") }}</label>
+                    <input class="form-control" id="itemName" name="name" maxlength="100" required>
+                </div>
+                <div class="col-12 col-sm-6 col-lg">
+                    <label class="form-label" for="itemNameEn">{{ t("英文名稱（選填）") }}</label>
+                    <input class="form-control" id="itemNameEn" name="name_en" maxlength="100" lang="en">
+                </div>
+                <div class="col-12 col-sm-6 col-lg-2">
+                    <label class="form-label" for="itemCategory">{{ t("類別") }}</label>
+                    <input class="form-control" id="itemCategory" name="category" maxlength="20" required>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-2">
+                    <label class="form-label" for="itemQuantity">{{ t("總數量") }}</label>
+                    <input class="form-control" id="itemQuantity" name="quantity" type="number"
+                           min="0" max="{{ max_quantity }}" value="1" required>
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-primary" type="submit">{{ t("新增設備") }}</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section aria-labelledby="inventory-list">
+        <h2 id="inventory-list" class="h5 fw-bold">{{ t("設備庫存") }}</h2>
+        {% if items %}
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">{{ t("設備編號") }}</th>
+                        <th scope="col">{{ t("設備名稱") }}</th>
+                        <th scope="col">{{ t("類別") }}</th>
+                        <th scope="col">{{ t("總數量") }}</th>
+                        <th scope="col">{{ t("操作") }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    {% set display_name = item.name_en if language == "en" and item.name_en else t(item.name) %}
+                    <tr>
+                        <th scope="row">{{ item.item_code }}</th>
+                        <td>{{ display_name }}</td>
+                        <td>{{ t(item.category) }}</td>
+                        <td>
+                            {% if item.is_active %}
+                            <form action="/admin/inventory/{{ item.id }}" method="post" class="d-flex gap-2">
+                                <input type="hidden" name="csrf" value="{{ csrf }}">
+                                <input type="hidden" name="expected_quantity" value="{{ item.total_qty }}">
+                                <label class="visually-hidden" for="inventory-{{ item.id }}">{{ display_name }} · {{ t("總數量") }}</label>
+                                <input class="form-control w-auto" id="inventory-{{ item.id }}" name="quantity"
+                                       type="number" min="0" max="{{ max_quantity }}" value="{{ item.total_qty }}" required>
+                                <button class="btn btn-primary text-nowrap" type="submit" name="action" value="quantity">{{ t("儲存數量") }}</button>
+                            </form>
+                            {% else %}
+                            {{ item.total_qty }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.is_active %}
+                            <form action="/admin/inventory/{{ item.id }}" method="post"
+                                  data-confirm="{{ t('確定要從可借清單移除此設備嗎？') }}"
+                                  onsubmit="return confirm(this.dataset.confirm)">
+                                <input type="hidden" name="csrf" value="{{ csrf }}">
+                                <input type="hidden" name="expected_quantity" value="{{ item.total_qty }}">
+                                <button class="btn btn-outline-danger text-nowrap" type="submit" name="action" value="remove">{{ t("移除") }}</button>
+                            </form>
+                            {% else %}
+                            <span class="badge text-bg-secondary">{{ t("已移除") }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="card p-4">{{ t("目前沒有可管理的設備") }}</p>
+        {% endif %}
+    </section>
+</main>
+</body>
+</html>

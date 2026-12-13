@@ -112,6 +112,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/static/js/booking-items.js?v=4"></script>
 <script>
     // 從 URL 取得 room_id
     const urlParams = new URLSearchParams(window.location.search);
@@ -119,7 +120,6 @@
     
     // 取得這週的星期一
     let currentMonday = getMonday(new Date());
-    let itemsList = []; // 存放從後端抓來的物品清單
     let currentRoomName = "";
 
     // 節次時間對照表
@@ -195,15 +195,8 @@
             document.getElementById('roomTitle').innerText = currentRoomName;
         }
 
-        // 2. 抓取物品清單 (存入 itemsList)
-        const itemRes = await fetch('/borrows/items');
-        const itemData = await itemRes.json();
-        itemsList = itemData.items;
-
-        // 3. 初始化下拉選單
         initSelects();
 
-        // 4. 載入本週資料
         loadWeekData();
     });
 
@@ -348,35 +341,7 @@
         document.getElementById('startPeriod').value = period;
         document.getElementById('endPeriod').value = period;
 
-        // 渲染物品 Checkbox 與數量輸入框
-        const itemsDiv = document.getElementById('itemsContainer');
-
-        itemsDiv.innerHTML = itemsList.map(item => `
-            <div class="d-flex align-items-center justify-content-between mb-2">
-                <div class="form-check">
-                    <input class="form-check-input item-checkbox"
-                        type="checkbox"
-                        value="${item.id}"
-                        id="item_${item.id}"
-                        onchange="document.getElementById('qty_${item.id}').disabled = !this.checked">
-
-                    <label class="form-check-label" for="item_${item.id}"></label>
-                </div>
-
-                <input type="number"
-                    class="form-control"
-                    id="qty_${item.id}"
-                    value="1"
-                    min="1"
-                    step="1"
-                    style="width: 85px;"
-                    disabled>
-            </div>
-        `).join('');
-
-        itemsList.forEach(item => {
-            itemsDiv.querySelector(`label[for="item_${item.id}"]`).textContent = item.name;
-        });
+        showBookingItems(document.getElementById("itemsContainer"), true);
 
         document.getElementById('purpose').value = '';
         
@@ -413,6 +378,11 @@
             !Number.isInteger(item.quantity) || item.quantity < 1
         )) {
             return alert(ui("借用數量必須為大於 0 的整數"));
+        }
+        if (checkedItems.some(item =>
+            item.quantity > Number(document.getElementById('qty_' + item.item_id).max)
+        )) {
+            return alert(ui("借用數量不能超過目前可借數量"));
         }
 
         const payload = {

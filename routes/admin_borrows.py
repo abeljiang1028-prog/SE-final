@@ -24,7 +24,7 @@ def get_all_borrows(admin = Depends(require_admin)):
                     u.name as user_name, u.username as user_username,
                     COALESCE(
                         json_agg(
-                            json_build_object('name', i.name, 'quantity', bri.quantity)
+                            json_build_object('name', i.name, 'name_en', to_jsonb(i)->>'name_en', 'quantity', bri.quantity)
                         ) FILTER (WHERE i.id IS NOT NULL), 
                         '[]'
                     ) as items
@@ -84,7 +84,7 @@ def review_borrow(borrow_id: int, data: ReviewData, admin = Depends(require_admi
                 # 取得本次申請的物品與數量
                 cur.execute(
                     """
-                    SELECT i.id AS item_id, i.name, i.total_qty,
+                    SELECT i.id AS item_id, i.name, i.total_qty, i.is_active,
                            SUM(bri.quantity) AS quantity
                     FROM borrow_request_items bri
                     JOIN items i ON i.id = bri.item_id
@@ -98,6 +98,8 @@ def review_borrow(borrow_id: int, data: ReviewData, admin = Depends(require_admi
 
                 # 逐一檢查物品庫存
                 for item in requested_items:
+                    if not item["is_active"]:
+                        raise HTTPException(status_code=409, detail="申請包含已移除的設備，無法核准")
                     for period_no in range(
                         record["start_period"],
                         record["end_period"] + 1

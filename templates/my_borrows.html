@@ -71,7 +71,7 @@
                 const statusInfo = statusMap[record.status] || { text: record.status, class: 'bg-secondary' };
                 
                 // 將物品陣列轉成字串，例如："教室鑰匙 x2, 投影筆 x1"
-                let itemsText = record.items.map(item => `${item.name} x${item.quantity}`).join(', ');
+                let itemsText = record.items.map(item => `${bookingItemName(item)} × ${item.quantity}`).join(', ');
                 if (!itemsText) itemsText = ui("無");
 
                 // 如果狀態是待審核，才顯示取消按鈕

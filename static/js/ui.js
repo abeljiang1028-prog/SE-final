@@ -13,6 +13,10 @@ function uiEscape(value) {
     return element.innerHTML;
 }
 
+function bookingItemName(item) {
+    return uiEnglish && item.name_en ? item.name_en : ui(item.name);
+}
+
 function roomEquipmentItems(value) {
     return (value || "").split(/[、，,；;\n]+/).map((item) => item.trim()).filter(Boolean);
 }
