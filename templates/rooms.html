@@ -9,14 +9,7 @@
 </head>
 <body>
 
-<header>
-    <div class="brand">{{ t('NCNU｜暨大管院空間管理系統') }}</div>
-    <nav>
-        <a href="/rooms-page" class="active">{{ t('空間查詢') }}</a>
-        <a href="/floorplans-page">{{ t('樓層導覽') }}</a>
-    </nav>
-    {% include "_navigation.html" %}
-</header>
+{% include "_space_header.html" %}
 
 <main>
     <section class="hero">

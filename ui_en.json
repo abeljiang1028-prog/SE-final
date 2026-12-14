@@ -100,6 +100,8 @@
   "已標示 {room} 的位置": "{room} is highlighted on the floor plan",
   "{room} 尚未設定平面圖位置": "No map position is available for {room}",
   "在此樓層找不到指定空間": "The selected room was not found on this floor",
+  "有外框的教室可點選查看與預約。": "Select an outlined room to view its details and book it.",
+  "左右滑動查看完整平面圖。": "Scroll horizontally to see the full floor plan.",
   "360° 全景瀏覽": "360° panorama",
   "尚未提供全景照片": "Panorama unavailable",
   "照片來源：": "Photo credit:",

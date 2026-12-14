@@ -1,3 +1,35 @@
+.space-navigation {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+}
+
+.space-navigation a {
+    margin-left: 0;
+}
+
+.space-header-sticky {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.space-header-sticky ~ main #mapTitle {
+    scroll-margin-top: 110px;
+}
+
+@media (max-width: 900px) {
+    .space-header-sticky {
+        gap: 12px;
+        padding-block: 12px;
+    }
+
+    .space-header-sticky ~ main #mapTitle {
+        scroll-margin-top: 170px;
+    }
+}
+
 .site-actions {
     display: flex;
     align-items: center;

@@ -1,0 +1,30 @@
+.floor-map-viewport {
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.floor-map-crop {
+    /* Preserve the original coordinate system inside the cropped viewport. */
+    --crop-width: .665;
+    --crop-height: .81;
+    --crop-left: .03;
+    --crop-top: .14;
+    position: relative;
+    min-width: 600px;
+    aspect-ratio: calc((16 * var(--crop-width)) / (9 * var(--crop-height)));
+    overflow: hidden;
+}
+
+.floor-map-surface {
+    position: absolute;
+    left: calc(-100% * var(--crop-left) / var(--crop-width));
+    top: calc(-100% * var(--crop-top) / var(--crop-height));
+    width: calc(100% / var(--crop-width));
+}
+
+.floor-map-image {
+    display: block;
+    width: 100%;
+    height: auto;
+}

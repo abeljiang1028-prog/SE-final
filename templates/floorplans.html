@@ -4,21 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ t('樓層導覽｜暨大管院') }}</title>
-    <link rel="stylesheet" href="/static/css/floorplans.css?v=3">
+    <link rel="stylesheet" href="/static/css/floorplan-map.css?v=1">
+    <link rel="stylesheet" href="/static/css/floorplans.css?v=5">
     {% include "_ui_head.html" %}
 </head>
 
 <body>
 
-<header>
-    <div class="brand">{{ t('NCNU｜暨大管院空間管理系統') }}</div>
-
-    <nav>
-        <a href="/rooms-page">{{ t('空間查詢') }}</a>
-        <a href="/floorplans-page" class="active">{{ t('樓層導覽') }}</a>
-    </nav>
-    {% include "_navigation.html" %}
-</header>
+{% include "_space_header.html" %}
 
 <main>
 
@@ -54,14 +47,18 @@
             </a>
         </div>
         <p id="roomLocationStatus" role="status" hidden></p>
+        <p class="map-legend">{{ t("有外框的教室可點選查看與預約。") }}</p>
+        <p class="map-scroll-hint">{{ t("左右滑動查看完整平面圖。") }}</p>
 
-        <div id="mapContainer">
-
-            <img id="floorImage"
-                 src="/static/floorplans/1F.png"
-                 alt="{{ t('一樓平面圖') }}">
-
-            <div id="mapMarkers"></div>
+        <div id="mapViewport" class="floor-map-viewport">
+            <div id="mapContainer" class="floor-map-crop">
+                <div id="mapSurface" class="floor-map-surface">
+                    <img id="floorImage" class="floor-map-image" width="7680" height="4320"
+                         src="/static/floorplans/1F.png"
+                         alt="{{ t('一樓平面圖') }}">
+                    <div id="mapMarkers"></div>
+                </div>
+            </div>
 
         </div>
 
@@ -94,7 +91,7 @@
     {{ t('國立暨南國際大學｜管院空間管理系統') }}
 </footer>
 
-<script src="/static/js/floorplans.js?v=5"></script>
+<script src="/static/js/floorplans.js?v=6"></script>
 
 </body>
 </html>

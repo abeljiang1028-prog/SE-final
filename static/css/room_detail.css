@@ -230,16 +230,23 @@ footer {
 
 /* 詳細頁面樓層定位 */
 
-.detail-map-container {
-    position: relative;
-    width: 100%;
+.detail-floor-map[data-floor="B1"] {
+    max-width: 400px;
+    margin-inline: auto;
 }
 
-.detail-map-image {
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: 10px;
+.detail-floor-map .floor-map-crop {
+    min-width: 0;
+}
+
+.detail-map-tight[data-floor="B1"] {
+    --crop-left: .30;
+    --crop-width: .395;
+}
+
+.detail-map-tight[data-floor="1F"] {
+    --crop-left: .16;
+    --crop-width: .535;
 }
 
 /* 教室位置標記 */

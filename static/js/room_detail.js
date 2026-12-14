@@ -157,15 +157,28 @@ function showFloorMap(room) {
 
     // 建立平面圖容器
 
+    const viewport = document.createElement("div");
+    viewport.className = "floor-map-viewport detail-floor-map";
+    viewport.dataset.floor = room.floor;
+    const crop = document.createElement("div");
+    crop.className = "floor-map-crop";
+    crop.dataset.floor = room.floor;
+    const leftEdge = {B1: 30, "1F": 16}[room.floor];
+    if (leftEdge && (room.map_x == null || Number(room.map_x) >= leftEdge)) {
+        crop.classList.add("detail-map-tight");
+    }
     const map = document.createElement("div");
-
-    map.className = "detail-map-container";
+    map.className = "floor-map-surface";
+    crop.appendChild(map);
+    viewport.appendChild(crop);
 
     // 載入對應樓層圖片
 
     const img = document.createElement("img");
 
-    img.className = "detail-map-image";
+    img.className = "floor-map-image";
+    img.width = 7680;
+    img.height = 4320;
 
     img.src = "/static/floorplans/" + room.floor + ".png";
 
@@ -178,7 +191,7 @@ function showFloorMap(room) {
 
     map.appendChild(img);
 
-    container.appendChild(map);
+    container.appendChild(viewport);
 
     // 檢查教室是否已設定座標
 

@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ t('空間詳細資訊｜暨大管院') }}</title>
-    <link rel="stylesheet" href="/static/css/room_detail.css?v=3">
+    <link rel="stylesheet" href="/static/css/floorplan-map.css?v=1">
+    <link rel="stylesheet" href="/static/css/room_detail.css?v=5">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
 
@@ -14,14 +15,7 @@
 
 <body data-room-id="{{ room_id }}">
 
-<header>
-    <div class="brand">{{ t('NCNU｜暨大管院空間管理系統') }}</div>
-    <nav>
-        <a href="/rooms-page">{{ t('空間查詢') }}</a>
-        <a href="/floorplans-page">{{ t('樓層導覽') }}</a>
-    </nav>
-    {% include "_navigation.html" %}
-</header>
+{% include "_space_header.html" %}
 
 <main>
 
@@ -72,9 +66,8 @@
         </section>
 
         <div class="detail-grid">
-
             <section class="panel">
-                <h2>{{ t('樓層平面圖') }}</h2>
+                <h2 id="detailMapTitle">{{ t('樓層平面圖') }}</h2>
 
                 <div id="roomFloorMap"></div>
 
@@ -100,7 +93,6 @@
                     {{ t('· 已縮圖') }}
                 </p>
             </section>
-
         </div>
 
     </div>
@@ -111,7 +103,7 @@
     {{ t('國立暨南國際大學｜管院空間管理系統') }}
 </footer>
 
-<script src="/static/js/room_detail.js?v=14"></script>
+<script src="/static/js/room_detail.js?v=16"></script>
 
 </body>
 </html>

@@ -10,15 +10,7 @@
 </head>
 <body>
 
-<header>
-    <div class="brand">{{ t('NCNU｜管院空間管理後台') }}</div>
-    <nav>
-        <a href="/rooms-page">{{ t('空間查詢') }}</a>
-        <a href="/admin/rooms-page" class="active">{{ t('空間管理') }}</a>
-        <a href="/admin/positions-page">{{ t('位置管理') }}</a>
-    </nav>
-    {% include "_navigation.html" %}
-</header>
+{% include "_space_header.html" %}
 
 <main>
     <section class="heading">

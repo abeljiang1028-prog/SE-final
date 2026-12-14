@@ -120,18 +120,19 @@ h2 {
     font-size: 14px;
 }
 
-#mapContainer {
-    position: relative;
-    width: 100%;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    overflow: hidden;
+.map-legend, .map-scroll-hint {
+    color: #475569;
+    font-size: 14px;
 }
 
-#floorImage {
-    display: block;
-    width: 100%;
-    height: auto;
+.map-scroll-hint {
+    display: none;
+}
+
+@media (max-width: 700px) {
+    .map-scroll-hint {
+        display: block;
+    }
 }
 
 #mapMarkers {
@@ -267,42 +268,30 @@ footer {
 
 .map-marker {
     position: absolute;
-    transform: translate(-50%, -100%);
+    box-sizing: border-box;
+    border: 2px solid #0f766e;
+    border-radius: 3px;
     pointer-events: auto;
     cursor: pointer;
     z-index: 5;
     text-decoration: none;
 }
 
-/* 紅色定位圖示 */
-
-.map-pin {
-    position: relative;
-    width: 24px;
-    height: 24px;
-    background: #dc2626;
-    border: 2px solid white;
-    border-radius: 50% 50% 50% 0;
-    transform: rotate(-45deg);
-    box-shadow: 0 2px 6px #00000040;
+.map-marker-rounded {
+    border-radius: 4px 45% 45% 4px;
 }
 
-.map-pin::after {
-    content: "";
-    position: absolute;
-    width: 8px;
-    height: 8px;
-    background: white;
-    border-radius: 50%;
-    top: 6px;
-    left: 6px;
+.map-marker-point {
+    width: 24px;
+    height: 24px;
+    transform: translate(-50%, -50%);
 }
 
 /* 教室名稱提示 */
 
 .marker-label {
     position: absolute;
-    bottom: 35px;
+    bottom: calc(100% + 4px);
     left: 50%;
     transform: translateX(-50%);
     background: #183449;
@@ -315,6 +304,7 @@ footer {
     opacity: 0;
     visibility: hidden;
     transition: 0.2s;
+    pointer-events: none;
 }
 
 /* 滑鼠移入標記 */
@@ -326,23 +316,23 @@ footer {
 }
 
 .map-marker:hover .marker-label,
-.map-marker:focus-visible .marker-label,
-.map-marker-highlighted .marker-label {
+.map-marker:focus-visible .marker-label {
     opacity: 1;
     visibility: visible;
 }
 
-.map-marker-highlighted .map-pin {
-    background: #1d4ed8;
-    box-shadow: 0 0 0 3px white, 0 0 0 6px #1d4ed8;
+.map-marker:hover, .map-marker:focus-visible {
+    background: #0f766e18;
+}
+
+.map-marker-highlighted,
+.map-marker-highlighted:hover,
+.map-marker-highlighted:focus-visible {
+    border: 3px solid #1d4ed8;
+    box-shadow: 0 0 0 2px white, 0 0 0 4px #1d4ed8;
 }
 
 .floor-room-highlighted {
     border-color: #1d4ed8;
     background: #eff6ff;
-}
-
-.map-marker:hover .map-pin {
-    background: #b91c1c;
-    transform: rotate(-45deg) scale(1.15);
 }

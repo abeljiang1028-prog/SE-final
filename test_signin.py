@@ -122,6 +122,32 @@ class SigninTests(unittest.TestCase):
                     self.assertEqual(self.request("POST", "/login", form)[0], 303)
                 self.assertEqual(link in self.request("GET", "/")[2], role == "admin")
 
+    def test_space_pages_show_management_links_only_to_admins(self):
+        pages = ("/rooms-page", "/floorplans-page", "/rooms-page/42")
+        admin_pages = ("/admin/rooms-page", "/admin/positions-page")
+        for role in (None, "teacher", "admin"):
+            with self.subTest(role=role):
+                if role:
+                    form = {"username": "test", "password": "pw", "csrf": self.csrf()}
+                    with patch("routes.signin.authenticate", return_value={**self.user, "role": role}):
+                        self.assertEqual(self.request("POST", "/login", form)[0], 303)
+                for page in pages:
+                    status, _, html = self.request("GET", page)
+                    self.assertEqual(status, 200)
+                    self.assertEqual('class="space-header-sticky"' in html, role == "admin")
+                    for admin_page in admin_pages:
+                        self.assertEqual(f'href="{admin_page}"' in html, role == "admin")
+                if role:
+                    with patch("routes.admin.require_approved_user", return_value={**self.user, "role": role}):
+                        for page in admin_pages:
+                            status, _, html = self.request("GET", page)
+                            self.assertEqual(status, 200 if role == "admin" else 403)
+                            if role == "admin":
+                                self.assertIn('class="space-header-sticky"', html)
+                                for path in (*pages[:2], *admin_pages):
+                                    self.assertIn(f'href="{path}"', html)
+                                self.assertIn(f'href="{page}" class="active" aria-current="page"', html)
+
     def test_inventory_add_item_preserves_custom_english_name(self):
         with patch("routes.admin.require_approved_user", return_value={**self.user, "role": "admin"}):
             with patch("routes.inventory.get_db") as database:
