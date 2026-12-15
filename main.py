@@ -188,3 +188,22 @@ def admin_borrows_page(request: Request, admin=Depends(require_admin)):
         request=request,
         name="admin_borrows.html"
     )
+
+
+@app.get("/scheduling-page", response_class=HTMLResponse)
+def scheduling_page(request: Request, user=Depends(require_borrow_page_user)):
+    template_name = "admin_scheduling.html" if user.get("role") == "admin" else "scheduling.html"
+    return templates.TemplateResponse(
+        request=request,
+        name=template_name,
+        context={"current_user": user}
+    )
+
+
+@app.get("/admin/scheduling-page", response_class=HTMLResponse)
+def admin_scheduling_page(request: Request, admin=Depends(require_admin)):
+    return templates.TemplateResponse(
+        request=request,
+        name="admin_scheduling.html",
+        context={"current_user": admin}
+    )
