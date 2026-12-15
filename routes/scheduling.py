@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field, field_validator
 from db import get_db
 from routes.admin import require_admin
 from routes.auth import require_approved_user
+from routes.room_occupancy import ensure_no_borrow_conflict
 
 router = APIRouter(prefix="/api/scheduling", tags=["Scheduling"])
 
@@ -23,9 +24,12 @@ def require_scheduler(request: Request):
 
 
 @contextmanager
-def scheduling_cursor():
+def scheduling_cursor(*, lock_borrows=False):
     try:
         with get_db() as conn, conn.cursor() as cursor:
+            if lock_borrows:
+                # 與借用申請及核准序列化，避免雙方同時通過時段檢查。
+                cursor.execute("LOCK TABLE borrow_requests IN SHARE ROW EXCLUSIVE MODE")
             yield cursor
     except (UndefinedTable, InsufficientPrivilege) as exc:
         raise HTTPException(status_code=503, detail="排課資料庫尚未完成設定") from exc
@@ -83,6 +87,15 @@ def result_id(cur):
     return row
 
 
+def editable_room(cur, course_id, user):
+    cur.execute("""
+        SELECT room_id FROM course_schedules
+        WHERE id = %s AND (%s OR teacher_id = %s)
+        FOR UPDATE
+    """, (course_id, user["role"] == "admin", user["id"]))
+    return result_id(cur)["room_id"]
+
+
 @router.get("")
 def schedule_data(user=Depends(require_scheduler)):
     with scheduling_cursor() as cur:
@@ -115,29 +128,36 @@ def schedule_data(user=Depends(require_scheduler)):
 
 @router.post("/courses", status_code=201)
 def create_course(data: CourseDetails, user=Depends(require_scheduler)):
-    with scheduling_cursor() as cur:
+    with scheduling_cursor(lock_borrows=True) as cur:
+        values = course_values(cur, data, user)
+        ensure_no_borrow_conflict(cur, data.room_id, data.day, data.period_no)
         cur.execute("""
             INSERT INTO course_schedules (name, teacher_id, room_id, day, period_no)
             VALUES (%s, %s, %s, %s, %s) RETURNING id
-        """, course_values(cur, data, user))
+        """, values)
         return result_id(cur)
 
 
 @router.put("/courses/{course_id}")
 def update_course(course_id: int, data: CourseDetails, user=Depends(require_scheduler)):
-    with scheduling_cursor() as cur:
+    with scheduling_cursor(lock_borrows=True) as cur:
+        editable_room(cur, course_id, user)
+        values = course_values(cur, data, user)
+        ensure_no_borrow_conflict(cur, data.room_id, data.day, data.period_no)
         cur.execute("""
             UPDATE course_schedules
             SET name = %s, teacher_id = %s, room_id = %s, day = %s, period_no = %s
-            WHERE id = %s AND (%s OR teacher_id = %s) RETURNING id
-        """, (*course_values(cur, data, user), course_id, user["role"] == "admin", user["id"]))
+            WHERE id = %s RETURNING id
+        """, (*values, course_id))
         return result_id(cur)
 
 
 @router.patch("/courses/{course_id}/time")
 def move_course(course_id: int, data: CourseTime, admin=Depends(require_admin)):
-    with scheduling_cursor() as cur:
+    with scheduling_cursor(lock_borrows=True) as cur:
+        room_id = editable_room(cur, course_id, admin)
         validate_period(cur, data.period_no)
+        ensure_no_borrow_conflict(cur, room_id, data.day, data.period_no)
         cur.execute("""
             UPDATE course_schedules SET day = %s, period_no = %s WHERE id = %s RETURNING id
         """, (data.day, data.period_no, course_id))

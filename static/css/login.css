@@ -52,6 +52,49 @@
     background: #d5dfeb;
 }
 
+.account-access {
+    border-top: 5px solid #316782;
+    padding: clamp(24px, 5vw, 38px);
+}
+
+.account-access h1 {
+    margin-bottom: 12px;
+    font-size: clamp(1.5rem, 4vw, 1.9rem);
+}
+
+.account-access p {
+    margin: 0;
+    line-height: 1.6;
+}
+
+.account-access-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.account-access-actions :is(a, button) {
+    padding: 12px;
+    border-radius: 8px;
+    font: inherit;
+    text-align: center;
+    text-decoration: none;
+}
+
+.account-access-actions a {
+    background: #183449;
+    color: white;
+}
+
+.account-access-actions a:hover {
+    background: #316782;
+}
+
+.account-access-actions button.secondary:hover {
+    background: #d5dfeb;
+}
+
 .account-error,
 .account-notice {
     padding: 12px;

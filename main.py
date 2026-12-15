@@ -14,7 +14,7 @@ from routes.borrows import router as borrows_router
 from routes.inventory import router as inventory_router
 from routes.rooms import router as rooms_router
 from routes.scheduling import check_scheduling_role, router as scheduling_router
-from routes.signin import login_url, return_path, router as signin_router
+from routes.signin import login_url, return_path, router as signin_router, session_csrf
 from ui import templates
 
 load_dotenv()
@@ -196,7 +196,20 @@ def admin_borrows_page(request: Request, admin=Depends(require_admin)):
 
 @app.get("/scheduling-page", response_class=HTMLResponse)
 def scheduling_page(request: Request, user=Depends(require_borrow_page_user)):
-    check_scheduling_role(user)
+    try:
+        check_scheduling_role(user)
+    except HTTPException as exc:
+        return templates.TemplateResponse(
+            request=request,
+            name="scheduling_access.html",
+            context={
+                "message": exc.detail,
+                "csrf": session_csrf(request),
+                "login_url": login_url(request.url.path),
+            },
+            status_code=exc.status_code,
+            headers={"Cache-Control": "no-store"},
+        )
     template_name = "admin_scheduling.html" if user.get("role") == "admin" else "scheduling.html"
     return templates.TemplateResponse(
         request=request,

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ t('志願排課模組') }} - 管理員調課模式</title>
+  <title>{{ t('志願排課模組') }} - {{ t('管理員調課模式') }}</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="/static/css/borrows.css?v=2" rel="stylesheet">
   <link href="/static/css/scheduling.css?v=1" rel="stylesheet">
@@ -18,63 +18,64 @@
     <!-- 頁面標題與模式切換（對齊借用系統橫幅風格） -->
     <div class="booking-heading mb-4">
       <div>
-        <h2>{{ t('志願排課模組') }} — 管理員調課模式</h2>
+        <h2>{{ t('志願排課模組') }} — {{ t('管理員調課模式') }}</h2>
         <p class="scheduling-subtitle mb-0 mt-1">
           <span class="user-role-pill ms-2">
-            {{ current_user.name }}（管理員）
+            {% set display_name = t('系統管理員') if current_user.username == 'admin' and current_user.name == '系統管理員' else current_user.name %}
+            {{ t('{name}（{role}）').format(name=display_name, role=t('管理員')) }}
           </span>
         </p>
       </div>
 
     </div>
 
-    <p id="scheduling-status" class="alert alert-secondary" role="status">正在載入共用排課資料…</p>
+    <p id="scheduling-status" class="alert alert-secondary" role="status">{{ t('正在載入共用排課資料…') }}</p>
 
     <!-- 上半部：登記表單 + 課程清單 -->
     <div class="workspace-grid mb-4">
       <!-- 左側：新增 / 編輯表單 -->
       <section class="card shadow-sm scheduling-card">
         <div class="card-header scheduling-card-header">
-          <h5 class="mb-0 fw-bold" id="form-title">登記排課志願</h5>
+          <h5 class="mb-0 fw-bold" id="form-title">{{ t('登記排課志願') }}</h5>
         </div>
         <div class="card-body">
           <input type="hidden" id="edit-id">
 
           <div class="mb-3">
-            <label for="c-name" class="form-label fw-semibold">課程名稱</label>
-            <input type="text" class="form-control" id="c-name" maxlength="100" placeholder="請輸入課程名稱">
+            <label for="c-name" class="form-label fw-semibold">{{ t('課程名稱') }}</label>
+            <input type="text" class="form-control" id="c-name" maxlength="100" placeholder="{{ t('請輸入課程名稱') }}">
           </div>
 
           <div class="mb-3" id="teacher-select-group">
-            <label for="c-teacher" class="form-label fw-semibold">指派授課老師</label>
+            <label for="c-teacher" class="form-label fw-semibold">{{ t('指派授課老師') }}</label>
             <select class="form-select" id="c-teacher"></select>
           </div>
 
           <div class="row g-2 mb-3">
             <div class="col-sm-6">
-              <label for="c-day" class="form-label fw-semibold">希望日期（星期）</label>
+              <label for="c-day" class="form-label fw-semibold">{{ t('希望日期（星期）') }}</label>
               <select id="c-day" class="form-select">
-                <option value="Mon">星期一</option>
-                <option value="Tue">星期二</option>
-                <option value="Wed">星期三</option>
-                <option value="Thu">星期四</option>
-                <option value="Fri">星期五</option>
+                <option value="Mon">{{ t('星期一') }}</option>
+                <option value="Tue">{{ t('星期二') }}</option>
+                <option value="Wed">{{ t('星期三') }}</option>
+                <option value="Thu">{{ t('星期四') }}</option>
+                <option value="Fri">{{ t('星期五') }}</option>
               </select>
             </div>
             <div class="col-sm-6">
-              <label for="c-slot" class="form-label fw-semibold">時段區間</label>
+              <label for="c-slot" class="form-label fw-semibold">{{ t('時段區間') }}</label>
               <select id="c-slot" class="form-select"></select>
             </div>
           </div>
 
           <div class="mb-3">
-            <label for="c-room" class="form-label fw-semibold">希望的教室</label>
+            <label for="c-room" class="form-label fw-semibold">{{ t('希望的教室') }}</label>
             <select id="c-room" class="form-select"></select>
           </div>
 
           <div class="d-flex gap-2 pt-1">
-            <button type="button" class="btn btn-primary flex-grow-1" id="save-course-btn" onclick="saveCourse()" disabled>儲存排課</button>
-            <button type="button" class="btn btn-outline-secondary d-none" id="cancel-edit-btn" onclick="resetForm()">取消</button>
+            <button type="button" class="btn btn-primary flex-grow-1" id="save-course-btn" onclick="saveCourse()" disabled>{{ t('儲存排課') }}</button>
+            <button type="button" class="btn btn-outline-secondary d-none" id="cancel-edit-btn" onclick="resetForm()">{{ t('取消') }}</button>
           </div>
         </div>
       </section>
@@ -82,19 +83,19 @@
       <!-- 右側：課程清單 -->
       <section class="card shadow-sm scheduling-card">
         <div class="card-header scheduling-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <h5 class="mb-0 fw-bold" id="list-title">全系所有課程清單</h5>
+          <h5 class="mb-0 fw-bold" id="list-title">{{ t('全系所有課程清單') }}</h5>
           <span id="conflict-summary" class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 d-none"></span>
         </div>
         <div class="table-responsive">
           <table class="table table-hover align-middle mb-0 data-table">
             <thead>
               <tr>
-                <th>課程名稱</th>
-                <th>授課老師</th>
-                <th>排課時段</th>
-                <th>教室</th>
-                <th>狀態</th>
-                <th>操作</th>
+                <th>{{ t('課程名稱') }}</th>
+                <th>{{ t('授課老師') }}</th>
+                <th>{{ t('排課時段') }}</th>
+                <th>{{ t('教室') }}</th>
+                <th>{{ t('狀態') }}</th>
+                <th>{{ t('操作') }}</th>
               </tr>
             </thead>
             <tbody id="course-list-body"></tbody>
@@ -107,12 +108,12 @@
     <section class="card shadow-sm scheduling-card">
       <div class="card-header scheduling-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
         <div>
-          <h5 class="mb-0 fw-bold">周日曆排課總覽</h5>
-          <span id="drag-hint" class="hint-text">💡 <strong>管理員功能：</strong>可用滑鼠拖曳下方課程卡片至其他格子修改日期與時段</span>
+          <h5 class="mb-0 fw-bold">{{ t('周日曆排課總覽') }}</h5>
+          <span id="drag-hint" class="hint-text">{{ t('拖曳課程卡片即可調整星期與時段') }}</span>
         </div>
         <div class="filter-controls">
           <div class="filter-pills">
-            <button type="button" class="pill active" onclick="filterCalendarRoom('ALL', this)">全部教室</button>
+            <button type="button" class="pill active" onclick="filterCalendarRoom('ALL', this)">{{ t('全部教室') }}</button>
             <button type="button" class="pill" onclick="filterCalendarRoom('FLOOR_B1', this)">B1</button>
             <button type="button" class="pill" onclick="filterCalendarRoom('FLOOR_1F', this)">1F</button>
             <button type="button" class="pill" onclick="filterCalendarRoom('FLOOR_2F', this)">2F</button>
@@ -126,12 +127,12 @@
         <table class="calendar-table">
           <thead>
             <tr>
-              <th>時段 \ 星期</th>
-              <th>星期一</th>
-              <th>星期二</th>
-              <th>星期三</th>
-              <th>星期四</th>
-              <th>星期五</th>
+              <th>{{ t('時段／星期') }}</th>
+              <th>{{ t('星期一') }}</th>
+              <th>{{ t('星期二') }}</th>
+              <th>{{ t('星期三') }}</th>
+              <th>{{ t('星期四') }}</th>
+              <th>{{ t('星期五') }}</th>
             </tr>
           </thead>
           <tbody id="calendar-body"></tbody>
@@ -149,6 +150,6 @@
     window.SCHEDULING_MODE = 'admin';
   </script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="/static/js/scheduling.js?v=3"></script>
+  <script src="/static/js/scheduling.js?v=5"></script>
 </body>
 </html>

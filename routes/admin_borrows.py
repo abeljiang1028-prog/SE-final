@@ -3,6 +3,7 @@ from pydantic import BaseModel
 from typing import Optional
 from db import get_db
 from routes.admin import require_admin
+from routes.room_occupancy import ensure_no_course_conflict
 
 router = APIRouter(prefix="/admin/borrows", tags=["Admin Borrows"])
 
@@ -80,6 +81,9 @@ def review_borrow(borrow_id: int, data: ReviewData, admin = Depends(require_admi
                     (admin["id"], data.comment, borrow_id)
                 )
             else:
+                ensure_no_course_conflict(
+                    cur, record["room_id"], record["borrow_date"], record["start_period"], record["end_period"],
+                )
 
                 # 取得本次申請的物品與數量
                 cur.execute(

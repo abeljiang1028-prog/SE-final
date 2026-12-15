@@ -38,6 +38,11 @@
     margin-inline-start: auto;
 }
 
+.booking-page .status-course {
+    background: #dbeafe;
+    color: #1e3a8a;
+}
+
 .booking-page .main-container {
     max-width: 1200px;
     margin: 32px auto;

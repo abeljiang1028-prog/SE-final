@@ -145,6 +145,28 @@ body {
     border: 1px solid #e9ecef;
 }
 
+.announcement-filter {
+    padding: 4px 0;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: var(--text-gray);
+}
+
+.announcement-filter:hover,
+.announcement-filter[aria-pressed="true"] {
+    color: var(--text-dark);
+}
+
+.announcement-filter[aria-pressed="true"] {
+    border-bottom-color: var(--bs-primary);
+    font-weight: 700;
+}
+
+.announcement-section [data-announcement-category][hidden] {
+    display: none !important;
+}
+
 .announcement-item {
     transition: background-color 0.2s;
 }

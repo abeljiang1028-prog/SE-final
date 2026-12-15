@@ -1,4 +1,4 @@
-const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+const DAY_LABELS = {Mon: '星期一', Tue: '星期二', Wed: '星期三', Thu: '星期四', Fri: '星期五'};
 // 由後端登入 session 取得目前登入使用者姓名與角色
 const LOGGED_IN_USER = window.SCHEDULING_USER;
 const CURRENT_TEACHER_NAME = LOGGED_IN_USER.name;
@@ -20,7 +20,7 @@ function setScheduleStatus(message, failure = false) {
   const status = document.getElementById('scheduling-status');
   status.hidden = !message;
   status.className = failure ? 'alert alert-danger' : 'alert alert-secondary';
-  status.textContent = message;
+  status.textContent = message ? ui(message) : '';
 }
 
 function fillSelect(id, options) {
@@ -47,9 +47,9 @@ async function loadSchedule() {
     periods = data.periods;
     const rooms = data.rooms.map(room => [room.id, room.code + ' · ' + ui(room.name)]);
     fillSelect('c-room', rooms);
-    fillSelect('room-filter-select', [['', '指定教室'], ...rooms]);
+    fillSelect('room-filter-select', [['', ui('指定教室')], ...rooms]);
     fillSelect('c-slot', periods.map(period => [period.period_no, period.label]));
-    fillSelect('c-teacher', [['', '選擇教師帳號'],
+    fillSelect('c-teacher', [['', ui('選擇教師帳號')],
       ...data.teachers.map(teacher => [teacher.id, teacher.name + ' (' + teacher.username + ')'])]);
     document.getElementById('save-course-btn').disabled = !rooms.length
       || !periods.length || (IS_ADMIN_USER && !data.teachers.length);
@@ -107,12 +107,12 @@ function setMode(mode) {
 
   if (mode === 'admin') {
     if (teacherGroup) teacherGroup.classList.remove('d-none');
-    if (listTitle) listTitle.textContent = '全系所有課程清單';
-    if (dragHint) dragHint.innerHTML = '💡 <strong>管理員功能：</strong>可用滑鼠拖曳下方課程卡片至其他格子修改日期與時段';
+    if (listTitle) listTitle.textContent = ui('全系所有課程清單');
+    if (dragHint) dragHint.textContent = ui('拖曳課程卡片即可調整星期與時段');
   } else {
     if (teacherGroup) teacherGroup.classList.add('d-none');
-    if (listTitle) listTitle.textContent = `我的排課清單（${CURRENT_TEACHER_NAME}）`;
-    if (dragHint) dragHint.textContent = '檢視目前管院所有已登記之課程時段';
+    if (listTitle) listTitle.textContent = ui('我的排課清單（{name}）', {name: CURRENT_TEACHER_NAME});
+    if (dragHint) dragHint.textContent = ui('檢視目前管院所有已登記之課程時段');
   }
 
   resetForm();
@@ -182,10 +182,10 @@ function editCourse(id) {
   const c = courses.find(item => item.id === id);
   if (!c) return;
   if (currentMode !== 'admin' && c.teacher_id !== LOGGED_IN_USER.id) {
-    alert('只能調整自己的課程！');
+    alert(ui('只能調整自己的課程！'));
     return;
   }
-  document.getElementById('form-title').textContent = '修改排課資料';
+  document.getElementById('form-title').textContent = ui('修改排課資料');
   document.getElementById('edit-id').value = c.id;
   document.getElementById('c-name').value = c.name;
   const teacherInput = document.getElementById('c-teacher');
@@ -200,15 +200,15 @@ async function deleteCourse(id) {
   const c = courses.find(item => item.id === id);
   if (!c) return;
   if (currentMode !== 'admin' && c.teacher_id !== LOGGED_IN_USER.id) {
-    alert('只能刪除自己的課程！');
+    alert(ui('只能刪除自己的課程！'));
     return;
   }
-  if (!confirm('確定要刪除此筆排課嗎？')) return;
+  if (!confirm(ui('確定要刪除此筆排課嗎？'))) return;
   if (await changeCourse('DELETE', '/courses/' + id)) resetForm();
 }
 
 function resetForm() {
-  document.getElementById('form-title').textContent = '登記排課志願';
+  document.getElementById('form-title').textContent = ui('登記排課志願');
   document.getElementById('edit-id').value = '';
   document.getElementById('c-name').value = '';
   const teacherInput = document.getElementById('c-teacher');
@@ -232,16 +232,14 @@ function renderList(conflicts) {
     : courses.filter(c => c.teacher_id === LOGGED_IN_USER.id);
 
   if (currentMode === 'admin' && conflicts.size > 0) {
-    summary.textContent = `發現 ${conflicts.size} 筆時間或教室衝突課程`;
+    summary.textContent = ui('排課衝突共 {count} 筆', {count: conflicts.size});
     summary.classList.remove('d-none');
   } else {
     summary.classList.add('d-none');
   }
 
-  const dayMap = { Mon: '一', Tue: '二', Wed: '三', Thu: '四', Fri: '五' };
-
   if (visibleCourses.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">目前尚無排課資料</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">${escapeHtml(ui('目前尚無排課資料'))}</td></tr>`;
     return;
   }
 
@@ -251,16 +249,18 @@ function renderList(conflicts) {
     if (isConflict) {
       tr.classList.add('row-conflict');
     }
+    const statusClass = isConflict ? 'status-conflict' : 'status-ok';
+    const statusLabel = ui(isConflict ? '時間/教室衝突' : '正常');
 
     tr.innerHTML = `
       <td><strong>${escapeHtml(c.name)}</strong></td>
       <td>${escapeHtml(c.teacher)}</td>
-      <td>星期${dayMap[c.day]} ${escapeHtml(periods.find(p => p.period_no === c.period_no)?.label)}</td>
+      <td>${escapeHtml(ui(DAY_LABELS[c.day]))} ${escapeHtml(periods.find(p => p.period_no === c.period_no)?.label)}</td>
       <td>${escapeHtml(c.room)}</td>
-      <td>${isConflict ? '<span class="status-conflict">時間/教室衝突</span>' : '<span class="status-ok">正常</span>'}</td>
+      <td><span class="${statusClass}">${escapeHtml(statusLabel)}</span></td>
       <td class="text-nowrap">
-        <button type="button" class="btn btn-sm btn-outline-primary me-1" onclick="editCourse(${c.id})">修改</button>
-        <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteCourse(${c.id})">刪除</button>
+        <button type="button" class="btn btn-sm btn-outline-primary me-1" onclick="editCourse(${c.id})">${escapeHtml(ui('修改'))}</button>
+        <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteCourse(${c.id})">${escapeHtml(ui('刪除'))}</button>
       </td>
     `;
     tbody.appendChild(tr);
@@ -275,7 +275,7 @@ function renderCalendar(conflicts) {
     const tr = document.createElement('tr');
     tr.innerHTML = `<td class="time-col">${escapeHtml(label)}</td>`;
 
-    DAYS.forEach(day => {
+    Object.keys(DAY_LABELS).forEach(day => {
       const td = document.createElement('td');
 
       if (currentMode === 'admin') {

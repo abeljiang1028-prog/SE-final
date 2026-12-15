@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="{{ language }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ t('無法進入志願排課') }} · NCNU</title>
+    <link rel="stylesheet" href="/static/css/rooms.css?v=6">
+    <link rel="stylesheet" href="/static/css/login.css?v=3">
+    {% include "_ui_head.html" %}
+</head>
+<body>
+<header>
+    <div class="brand">{{ t('NCNU｜暨大管院空間管理系統') }}</div>
+    {% include "_navigation.html" %}
+</header>
+<main class="account">
+    <section class="search-panel account-access" aria-labelledby="access-title">
+        <h1 id="access-title">{{ t('無法進入志願排課') }}</h1>
+        <p>{{ t(message) }}</p>
+        <div class="account-access-actions">
+            <a href="/">{{ t('回到主頁') }}</a>
+            <form action="/logout" method="post">
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                <input type="hidden" name="next" value="{{ login_url }}">
+                <button type="submit" class="secondary">{{ t('切換帳號') }}</button>
+            </form>
+        </div>
+    </section>
+</main>
+</body>
+</html>

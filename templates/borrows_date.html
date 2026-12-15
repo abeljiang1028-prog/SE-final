@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ t('依日期查詢可用教室') }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="/static/css/borrows.css?v=2" rel="stylesheet">
+    <link href="/static/css/borrows.css?v=4" rel="stylesheet">
     <style>
         /* 表格微調 */
         .date-table th, .date-table td {
@@ -126,7 +126,9 @@
     async function loadOccupiedData() {
         const res = await fetch(`/borrows/date?date=${selectedDate}`);
         const data = await res.json();
-        occupiedData = data.records;
+        occupiedData = [...data.records, ...data.course_slots.map(slot => ({
+            room_id: slot.room_id, start_period: slot.period_no, end_period: slot.period_no, status: 'course'
+        }))];
         renderTable();
     }
 
@@ -141,15 +143,15 @@
             const roomRecords = occupiedData.filter(r => r.room_id === room.id);
             
             // 計算 13 個節次中，哪些被佔用了
-            let occupiedPeriods = [];
+            const occupiedPeriods = new Set();
             roomRecords.forEach(r => {
                 for (let p = r.start_period; p <= r.end_period; p++) {
-                    occupiedPeriods.push({ period: p, status: r.status });
+                    occupiedPeriods.add(p);
                 }
             });
 
             // 判斷是否「整間教室全滿」
-            const isFull = occupiedPeriods.length >= 13;
+            const isFull = occupiedPeriods.size >= 13;
 
             // 如果勾選排除，且這間教室全滿，就跳過不顯示
             if (excludeFull && isFull) return;
@@ -162,8 +164,12 @@
                 statusHtml = `<div class="d-flex flex-wrap gap-1">`;
                 // 顯示被借用的區段
                 roomRecords.forEach(r => {
-                    const badgeClass = r.status === 'pending' ? 'badge-pending' : 'badge-approved';
-                    const text = r.status === 'pending' ? ui("待審核") : ui("已滿");
+                    const badge = {
+                        course: ['status-course', '已有排課'],
+                        pending: ['badge-pending', '待審核']
+                    }[r.status] || ['badge-approved', '已滿'];
+                    const [badgeClass, label] = badge;
+                    const text = ui(label);
                     statusHtml += `<span class="badge ${badgeClass}">${ui("第 {start}–{end} 節", {start: r.start_period, end: r.end_period})} (${text})</span>`;
                 });
                 statusHtml += `</div>`;
@@ -239,6 +245,7 @@
         } else {
             const err = await res.json();
             alert(ui("預約失敗：") + " " + ui(err.detail));
+            if (res.status === 409) await loadOccupiedData();
         }
     }
 </script>

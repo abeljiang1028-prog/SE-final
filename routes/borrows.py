@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta
 from typing import List, Optional
 from db import get_db
 from routes.auth import get_current_user
-from datetime import timedelta
+from routes.room_occupancy import TAIPEI_TIME, course_slots, ensure_no_course_conflict
 
 router = APIRouter(prefix="/borrows", tags=["Borrows"])
 
@@ -67,7 +67,7 @@ def create_borrow_request(
     real_user_id = current_user["user"]["id"]
     
     # 基本時間檢查
-    today = datetime.now(timezone(timedelta(hours=8))).date()
+    today = datetime.now(TAIPEI_TIME).date()
 
     if data.borrow_date < today:
         raise HTTPException(
@@ -104,7 +104,7 @@ def create_borrow_request(
                     detail="找不到指定節次"
                 )
 
-            now = datetime.now(timezone(timedelta(hours=8)))
+            now = datetime.now(TAIPEI_TIME)
 
             if data.borrow_date == now.date():
                 if now.time() >= period["start_time"]:
@@ -113,9 +113,12 @@ def create_borrow_request(
                         detail="不能申請已經開始的節次"
                     )
 
+            # 與排課寫入、借用審核使用同一張表的交易鎖。
+            cur.execute("LOCK TABLE borrow_requests IN ROW EXCLUSIVE MODE")
+            ensure_no_course_conflict(cur, data.room_id, data.borrow_date, data.start_period, data.end_period)
+
             # 檢查物品數量與總庫存
             if data.items:
-                cur.execute("LOCK TABLE borrow_requests IN ROW EXCLUSIVE MODE")
                 seen_items = set()
 
                 for item in data.items:
@@ -280,12 +283,14 @@ def get_room_week_borrows(
                 WHERE room_id = %s 
                   AND borrow_date BETWEEN %s AND %s
                   AND status IN ('pending', 'approved', 'checked_out')
+                ORDER BY (status = 'pending') DESC, id ASC
                 """,
                 (room_id, start_date, end_date)
             )
             records = cur.fetchall()
+            scheduled = course_slots(cur, start_date, end_date, room_id)
 
-    return {"records": records}
+    return {"records": records, "course_slots": scheduled}
 
 
 # --- 7. 取得指定日期所有教室的預約狀況 ---
@@ -307,5 +312,6 @@ def get_date_borrows(
                 (date,)
             )
             records = cur.fetchall()
+            scheduled = course_slots(cur, date, date)
 
-    return {"records": records}
+    return {"records": records, "course_slots": scheduled}

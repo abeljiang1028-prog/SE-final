@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ t('教室借用週視圖') }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="/static/css/borrows.css?v=3" rel="stylesheet">
+    <link href="/static/css/borrows.css?v=4" rel="stylesheet">
     <style>
         /* 表格樣式微調 */
         .week-table th, .week-table td {
@@ -221,11 +221,11 @@
         const res = await fetch(`/borrows/room/${roomId}/week?start_date=${startDateStr}`);
         const data = await res.json();
         
-        renderTable(data.records, startDateStr);
+        renderTable(data.records, data.course_slots, startDateStr);
     }
 
     // 畫出表格與填入資料
-    function renderTable(records, startDateStr) {
+    function renderTable(records, courseSlots, startDateStr) {
         const weekdays = [
             ui("週一"), ui("週二"), ui("週三"), ui("週四"),
             ui("週五"), ui("週六"), ui("週日")
@@ -233,8 +233,9 @@
 
         const today = formatDate(new Date());
 
+        const weekDates = weekdays.map((_, day) => getDateOfDay(startDateStr, day));
         for (let d = 0; d < 7; d++) {
-            const dateStr = getDateOfDay(startDateStr, d);
+            const dateStr = weekDates[d];
             const header = document.getElementById('day' + d);
 
             header.innerHTML =
@@ -255,18 +256,13 @@
 
         // 將預約資料填入矩陣
         records.forEach(r => {
-            const date = new Date(r.borrow_date);
-            const dayIndex = (date.getDay() === 0 ? 6 : date.getDay() - 1); // 0=週一, 6=週日
-            
-            // 將起訖節次轉為陣列索引 (0-12)
+            const dayIndex = weekDates.indexOf(r.borrow_date);
             for (let p = r.start_period; p <= r.end_period; p++) {
-                grid[p-1][dayIndex] = {
-                    isStart: p === r.start_period,
-                    rowspan: r.end_period - r.start_period + 1,
-                    status: r.status,
-                    id: r.id
-                };
+                grid[p - 1][dayIndex] = r;
             }
+        });
+        courseSlots.forEach(slot => {
+            grid[slot.period_no - 1][weekDates.indexOf(slot.borrow_date)] = {status: 'course'};
         });
 
         // 產生 HTML
@@ -292,22 +288,21 @@
                 if (isLunch) td.classList.add('lunch-break');
 
                 if (cellData) {
-                    // 有預約
-                    td.rowSpan = cellData.rowspan;
-                    if (cellData.status === 'pending') {
+                    // 只合併連續且屬於同一筆的格子，避免蓋到排課標示。
+                    for (let next = p + 1; next < 13 && grid[next][d] === cellData; next++) {
+                        grid[next][d] = 'covered';
+                        td.rowSpan++;
+                    }
+                    if (cellData.status === 'course') {
+                        td.innerHTML = `<span class="badge status-course w-100 py-2">${ui("已有排課")}</span>`;
+                    } else if (cellData.status === 'pending') {
                         td.innerHTML = `<span class="badge status-pending w-100 py-2">${ui("已有人填寫")}<br>${ui("預約待審核")}</span>`;
                     } else {
                         td.innerHTML = `<span class="badge status-approved w-100 py-2">${ui("已滿")}</span>`;
                     }
-                    
-                    // 把被覆蓋的格子標記為 'covered'
-                    for (let i = 1; i < cellData.rowspan; i++) {
-                        if (p + i < 13) grid[p + i][d] = 'covered';
-                    }
                 } else {
                     // 空閒格子
-                    const dateStr = getDateOfDay(startDateStr, d);
-                    const todayStr = formatDate(new Date());
+                    const dateStr = weekDates[d];
 
                     if (isExpired(dateStr, p + 1)) {
                         td.style.backgroundColor = '#e9ecef';
@@ -327,7 +322,7 @@
 
     // 計算某週的第 d 天日期 (d: 0=一, 6=日)
     function getDateOfDay(mondayStr, d) {
-        const date = new Date(mondayStr);
+        const date = new Date(`${mondayStr}T00:00:00`);
         date.setDate(date.getDate() + d);
         return formatDate(date);
     }
@@ -407,6 +402,7 @@
         } else {
             const err = await res.json();
             alert(ui("預約失敗：") + " " + ui(err.detail));
+            if (res.status === 409) await loadWeekData();
         }
     }
 </script>
