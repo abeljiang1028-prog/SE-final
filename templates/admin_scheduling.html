@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ t('志願排課模組') }} - 管理員調課模式</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/css/borrows.css?v=2" rel="stylesheet">
+  <link href="/static/css/scheduling.css?v=1" rel="stylesheet">
+  {% include "_ui_head.html" %}
+</head>
+<body class="booking-page">
+  {% include "_booking_header.html" %}
+
+  <main class="container main-container scheduling-container">
+    <!-- 頁面標題與模式切換（對齊借用系統橫幅風格） -->
+    <div class="booking-heading mb-4">
+      <div>
+        <h2>{{ t('志願排課模組') }} — 管理員調課模式</h2>
+        <p class="scheduling-subtitle mb-0 mt-1">
+          <span class="user-role-pill ms-2">
+            {{ current_user.name }}（管理員）
+          </span>
+        </p>
+      </div>
+
+    </div>
+
+    <!-- 上半部：登記表單 + 課程清單 -->
+    <div class="workspace-grid mb-4">
+      <!-- 左側：新增 / 編輯表單 -->
+      <section class="card shadow-sm scheduling-card">
+        <div class="card-header scheduling-card-header">
+          <h5 class="mb-0 fw-bold" id="form-title">登記排課志願</h5>
+        </div>
+        <div class="card-body">
+          <input type="hidden" id="edit-id">
+
+          <div class="mb-3">
+            <label for="c-name" class="form-label fw-semibold">課程名稱</label>
+            <input type="text" class="form-control" id="c-name" placeholder="請輸入課程名稱">
+          </div>
+
+          <div class="mb-3" id="teacher-select-group">
+            <label for="c-teacher" class="form-label fw-semibold">指派授課老師</label>
+            <input type="text" class="form-control" id="c-teacher" placeholder="請輸入授課老師姓名">
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-sm-6">
+              <label for="c-day" class="form-label fw-semibold">希望日期（星期）</label>
+              <select id="c-day" class="form-select">
+                <option value="Mon">星期一</option>
+                <option value="Tue">星期二</option>
+                <option value="Wed">星期三</option>
+                <option value="Thu">星期四</option>
+                <option value="Fri">星期五</option>
+              </select>
+            </div>
+            <div class="col-sm-6">
+              <label for="c-slot" class="form-label fw-semibold">時段區間</label>
+              <select id="c-slot" class="form-select">
+                <option value="08:10-09:00">A (08:10-09:00)</option>
+                <option value="09:10-10:00">B (09:10-10:00)</option>
+                <option value="10:10-11:00">C (10:10-11:00)</option>
+                <option value="11:10-12:00">D (11:10-12:00)</option>
+                <option value="13:30-14:20">E (13:30-14:20)</option>
+                <option value="14:30-15:20">F (14:30-15:20)</option>
+                <option value="15:30-16:20">G (15:30-16:20)</option>
+                <option value="16:30-17:20">H (16:30-17:20)</option>
+                <option value="17:30-18:20">I (17:30-18:20)</option>
+                <option value="18:30-19:20">J (18:30-19:20)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="c-room" class="form-label fw-semibold">希望的教室</label>
+            <select id="c-room" class="form-select">
+              <optgroup label="地下一樓 (B1)">
+                <option value="管B11">管B11</option>
+                <option value="管B15">管B15</option>
+              </optgroup>
+              <optgroup label="一樓 (1F)">
+                <option value="管112">管112</option>
+                <option value="管113">管113</option>
+                <option value="管115">管115</option>
+              </optgroup>
+              <optgroup label="二樓 (2F)">
+                <option value="管203">管203</option>
+                <option value="管204">管204</option>
+                <option value="管206">管206</option>
+                <option value="管207">管207</option>
+                <option value="管210">管210</option>
+                <option value="管212">管212</option>
+                <option value="管213">管213</option>
+                <option value="管215">管215</option>
+                <option value="管217">管217</option>
+                <option value="管226">管226</option>
+                <option value="管228">管228</option>
+                <option value="管241">管241</option>
+                <option value="管255">管255</option>
+                <option value="管260">管260</option>
+                <option value="管268">管268</option>
+              </optgroup>
+              <optgroup label="三樓 (3F)">
+                <option value="管305">管305</option>
+                <option value="管312">管312</option>
+                <option value="管316">管316</option>
+                <option value="管320">管320</option>
+                <option value="管328">管328</option>
+                <option value="管329">管329</option>
+                <option value="管331">管331</option>
+                <option value="管350">管350</option>
+                <option value="管352">管352</option>
+                <option value="管371">管371</option>
+              </optgroup>
+              <optgroup label="四樓 (4F)">
+                <option value="管427">管427</option>
+                <option value="管432">管432</option>
+                <option value="管443">管443</option>
+                <option value="管451">管451</option>
+                <option value="管457">管457</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="d-flex gap-2 pt-1">
+            <button type="button" class="btn btn-primary flex-grow-1" onclick="saveCourse()">儲存排課</button>
+            <button type="button" class="btn btn-outline-secondary d-none" id="cancel-edit-btn" onclick="resetForm()">取消</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右側：課程清單 -->
+      <section class="card shadow-sm scheduling-card">
+        <div class="card-header scheduling-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <h5 class="mb-0 fw-bold" id="list-title">全系所有課程清單</h5>
+          <span id="conflict-summary" class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 d-none"></span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 data-table">
+            <thead>
+              <tr>
+                <th>課程名稱</th>
+                <th>授課老師</th>
+                <th>排課時段</th>
+                <th>教室</th>
+                <th>狀態</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="course-list-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- 下半部：周日曆總覽 -->
+    <section class="card shadow-sm scheduling-card">
+      <div class="card-header scheduling-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+          <h5 class="mb-0 fw-bold">周日曆排課總覽</h5>
+          <span id="drag-hint" class="hint-text">💡 <strong>管理員功能：</strong>可用滑鼠拖曳下方課程卡片至其他格子修改日期與時段</span>
+        </div>
+        <div class="filter-controls">
+          <div class="filter-pills">
+            <button type="button" class="pill active" onclick="filterCalendarRoom('ALL', this)">全部教室</button>
+            <button type="button" class="pill" onclick="filterCalendarRoom('FLOOR_B1', this)">B1</button>
+            <button type="button" class="pill" onclick="filterCalendarRoom('FLOOR_1', this)">1F</button>
+            <button type="button" class="pill" onclick="filterCalendarRoom('FLOOR_2', this)">2F</button>
+            <button type="button" class="pill" onclick="filterCalendarRoom('FLOOR_3', this)">3F</button>
+            <button type="button" class="pill" onclick="filterCalendarRoom('FLOOR_4', this)">4F</button>
+          </div>
+          <select id="room-filter-select" class="form-select form-select-sm filter-select" onchange="filterCalendarByExactRoom(this.value)">
+            <option value="">🔍 指定單一教室...</option>
+            <option value="管B11">管B11</option>
+            <option value="管B15">管B15</option>
+            <option value="管112">管112</option>
+            <option value="管113">管113</option>
+            <option value="管115">管115</option>
+            <option value="管203">管203</option>
+            <option value="管204">管204</option>
+            <option value="管206">管206</option>
+            <option value="管207">管207</option>
+            <option value="管210">管210</option>
+            <option value="管212">管212</option>
+            <option value="管213">管213</option>
+            <option value="管215">管215</option>
+            <option value="管217">管217</option>
+            <option value="管226">管226</option>
+            <option value="管228">管228</option>
+            <option value="管241">管241</option>
+            <option value="管255">管255</option>
+            <option value="管260">管260</option>
+            <option value="管268">管268</option>
+            <option value="管305">管305</option>
+            <option value="管312">管312</option>
+            <option value="管316">管316</option>
+            <option value="管320">管320</option>
+            <option value="管328">管328</option>
+            <option value="管329">管329</option>
+            <option value="管331">管331</option>
+            <option value="管350">管350</option>
+            <option value="管352">管352</option>
+            <option value="管371">管371</option>
+            <option value="管427">管427</option>
+            <option value="管432">管432</option>
+            <option value="管443">管443</option>
+            <option value="管451">管451</option>
+            <option value="管457">管457</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="calendar-table">
+          <thead>
+            <tr>
+              <th>時段 \ 星期</th>
+              <th>星期一</th>
+              <th>星期二</th>
+              <th>星期三</th>
+              <th>星期四</th>
+              <th>星期五</th>
+            </tr>
+          </thead>
+          <tbody id="calendar-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    window.SCHEDULING_USER = {
+      name: {{ current_user.name | tojson }},
+      role: {{ current_user.role | tojson }}
+    };
+    window.SCHEDULING_MODE = 'admin';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/static/js/scheduling.js?v=2"></script>
+</body>
+</html>
