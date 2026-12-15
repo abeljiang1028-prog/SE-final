@@ -4,20 +4,26 @@ import json
 import os
 import secrets
 import time
+from datetime import timedelta, timezone
+from typing import Literal
 from urllib.error import URLError
 from urllib.parse import unquote, urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request as URLRequest, build_opener
 
-from fastapi import APIRouter, Form, HTTPException, Request
+from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from psycopg.errors import UniqueViolation
 
 from db import get_db
-from routes.auth import authenticate, password_hash, require_approved_user, start_session
+from routes.admin import pending_users, require_admin, review_pending_user
+from routes.auth import authenticate, create_pending_account, password_hash, require_approved_user, start_session
 from ui import templates
 
 router = APIRouter(include_in_schema=False)
 DEFAULT_NEXT = "/rooms-page"
+TEACHER_NEXT = "/scheduling-page"
+TEACHER_REVIEW = "/admin/teacher-accounts"
+TAIPEI_TIME = timezone(timedelta(hours=8))
 
 
 def return_path(value: str) -> str:
@@ -42,15 +48,21 @@ def google_config():
     ))
 
 
-def render_login(request, destination, *, error=None, status_code=200):
+def session_csrf(request):
     if "signin_csrf" not in request.session:
         request.session["signin_csrf"] = secrets.token_urlsafe(32)
+    return request.session["signin_csrf"]
+
+
+def render_login(request, destination, *, error=None, status_code=200, registering=False):
     return templates.TemplateResponse(
         request=request,
         name="login.html",
         context={
             "destination": return_path(destination),
-            "csrf": request.session["signin_csrf"],
+            "login_url": login_url(destination),
+            "registering": registering,
+            "csrf": session_csrf(request),
             "user": request.session.get("user"),
             "google_enabled": all(google_config()),
             "google_signed_in": request.session.get("google_signed_in", False),
@@ -87,11 +99,72 @@ def password_login(
     return RedirectResponse(return_path(next), status_code=303)
 
 
+@router.get("/register/teacher", response_class=HTMLResponse)
+def teacher_registration_page(request: Request, next: str = TEACHER_NEXT):
+    if request.session.get("user"):
+        return RedirectResponse(login_url(next), status_code=303)
+    return render_login(request, next, registering=True)
+
+
+@router.post("/register/teacher", response_class=HTMLResponse)
+def teacher_registration(
+    request: Request, username: str = Form(...), password: str = Form(...),
+    name: str = Form(...), csrf: str = Form(...), next: str = Form(TEACHER_NEXT),
+):
+    if request.session.get("user"):
+        return RedirectResponse(login_url(next), status_code=303)
+    check_csrf(request, csrf)
+    try:
+        create_pending_account(username, password, name, role="teacher")
+    except HTTPException as exc:
+        return render_login(request, next, error=exc.detail, status_code=exc.status_code, registering=True)
+    request.session["signin_notice"] = "教師帳號已送出，請等待管理員審核。"
+    return RedirectResponse(login_url(next), status_code=303)
+
+
 @router.post("/logout")
 def logout_page(request: Request, csrf: str = Form(...), next: str = Form(DEFAULT_NEXT)):
     check_csrf(request, csrf)
     request.session.clear()
     return RedirectResponse(return_path(next), status_code=303)
+
+
+@router.get(TEACHER_REVIEW, response_class=HTMLResponse)
+def teacher_review_page(request: Request, admin=Depends(require_admin)):
+    teachers = pending_users(teachers_only=True)
+    for teacher in teachers:
+        submitted_at = teacher["created_at"]
+        teacher["submitted_at"] = submitted_at.replace(tzinfo=timezone.utc).astimezone(TAIPEI_TIME) if submitted_at else None
+    return templates.TemplateResponse(
+        request=request,
+        name="admin_teacher_accounts.html",
+        context={
+            "teachers": teachers,
+            "csrf": session_csrf(request),
+            "feedback": request.session.pop("teacher_review_feedback", None),
+        },
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@router.post(TEACHER_REVIEW + "/{user_id}")
+def submit_teacher_review(
+    request: Request, user_id: int, action: Literal["approve", "reject"] = Form(...),
+    csrf: str = Form(...), admin=Depends(require_admin),
+):
+    check_csrf(request, csrf)
+    status, message = (
+        ("approved", "教師帳號已核准。") if action == "approve" else ("rejected", "教師帳號已拒絕。")
+    )
+    try:
+        review_pending_user(user_id, admin["id"], status, teachers_only=True)
+    except HTTPException as exc:
+        if exc.status_code != 404:
+            raise
+        request.session["teacher_review_feedback"] = {"error": True, "message": "找不到待審核的教師申請。"}
+    else:
+        request.session["teacher_review_feedback"] = {"error": False, "message": message}
+    return RedirectResponse(TEACHER_REVIEW, status_code=303)
 
 
 @router.post("/auth/google")

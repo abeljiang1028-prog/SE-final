@@ -10,7 +10,9 @@
   {% include "_ui_head.html" %}
 </head>
 <body class="booking-page">
-  {% include "_booking_header.html" %}
+  {% with show_booking_links = false %}
+    {% include "_booking_header.html" %}
+  {% endwith %}
 
   <main class="container main-container scheduling-container">
     <!-- 頁面標題與模式切換（對齊借用系統橫幅風格） -->

@@ -53,6 +53,49 @@ class SigninTests(unittest.TestCase):
         self.assertEqual(status, 200)
         return re.search(r'name="csrf" value="([^"]+)"', html)[1]
 
+    def test_teacher_registration_requires_csrf_and_ignores_submitted_role(self):
+        path = "/register/teacher"
+        _, _, login = self.request("GET", "/login")
+        self.assertIn(f'href="{path}"', login)
+        status, _, form = self.request("GET", path)
+        self.assertEqual(status, 200)
+        self.assertIn('autocomplete="new-password"', form)
+        fields = {"username": "demo-teacher", "password": "test-password", "name": "Demo", "role": "admin"}
+        with patch("routes.signin.create_pending_account") as create:
+            self.assertEqual(self.request("POST", path, dict(fields, csrf="invalid"))[0], 403)
+            create.assert_not_called()
+            status, headers, _ = self.request("POST", path, dict(fields, csrf=self.csrf()))
+            self.assertEqual((status, headers[b"location"]), (303, b"/login?next=%2Fscheduling-page"))
+            create.assert_called_once_with("demo-teacher", "test-password", "Demo", role="teacher")
+        _, _, login = self.request("GET", headers[b"location"].decode())
+        self.assertIn("教師帳號已送出，請等待管理員審核。", login)
+        self.assertEqual(self.request("GET", "/auth/me")[0], 401)
+
+    def test_teacher_review_rejects_non_admins(self):
+        path = "/admin/teacher-accounts"
+        form = {"csrf": self.csrf(), "action": "approve"}
+        self.assertEqual(self.request("GET", path)[0], 401)
+        for role in ("teacher", "user"):
+            with self.subTest(role=role), patch("routes.admin.require_approved_user", return_value={"role": role}):
+                self.assertEqual(self.request("GET", path)[0], 403)
+                self.assertEqual(self.request("POST", f"{path}/13", form)[0], 403)
+
+    def test_teacher_review_requires_csrf_and_limits_updates_to_teachers(self):
+        path = "/admin/teacher-accounts"
+        admin = {"id": 1, "role": "admin"}
+        with patch("routes.admin.require_approved_user", return_value=admin), \
+             patch("routes.signin.pending_users", return_value=[]) as pending, \
+             patch("routes.signin.review_pending_user") as review:
+            self.assertEqual(self.request("GET", path)[0], 200)
+            pending.assert_called_once_with(teachers_only=True)
+            self.assertEqual(self.request("POST", f"{path}/13", {"csrf": "invalid", "action": "approve"})[0], 403)
+            review.assert_not_called()
+            status, headers, _ = self.request("POST", f"{path}/13", {"csrf": self.csrf(), "action": "approve"})
+            self.assertEqual((status, headers[b"location"]), (303, path.encode()))
+            review.assert_called_once_with(13, 1, "approved", teachers_only=True)
+            self.assertIn("教師帳號已核准。", self.request("GET", path)[2])
+            self.assertNotIn("教師帳號已核准。", self.request("GET", path)[2])
+
     def test_guest_can_open_each_public_space_page(self):
         for path in ("/rooms-page", "/floorplans-page", "/rooms-page/42"):
             with self.subTest(path=path):

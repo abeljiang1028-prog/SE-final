@@ -14,6 +14,8 @@
 }
 
 .account-options {
+    display: grid;
+    gap: 12px;
     margin-top: 24px;
     padding-top: 20px;
     border-top: 1px solid #dbe5ee;
@@ -32,6 +34,22 @@
     margin-top: 20px;
     color: #24526f;
     text-align: center;
+}
+
+.account-options .secondary {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    background: #e2e8f0;
+    color: #334155;
+    font: inherit;
+    font-size: 15px;
+    text-align: center;
+    text-decoration: none;
+}
+
+.account-options .secondary:hover {
+    background: #d5dfeb;
 }
 
 .account-error,

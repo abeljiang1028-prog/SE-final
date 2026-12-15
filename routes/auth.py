@@ -1,3 +1,4 @@
+from typing import Literal
 
 from fastapi import APIRouter, Form, HTTPException, Request
 from psycopg.errors import UniqueViolation
@@ -19,6 +20,11 @@ def register(
     password: str = Form(...),
     name: str = Form(...)
 ):
+    user = create_pending_account(username, password, name, role="user")
+    return {"message": "註冊成功，請等待管理員審核", "user": user}
+
+
+def create_pending_account(username: str, password: str, name: str, *, role: Literal["user", "teacher"]):
     username = username.strip()
     name = name.strip()
 
@@ -57,18 +63,15 @@ def register(
                     """
                     INSERT INTO users
                     (username, password_hash, name, role, status)
-                    VALUES (%s, %s, %s, 'user', 'pending')
+                    VALUES (%s, %s, %s, %s, 'pending')
                     RETURNING id, username, name, role, status
                     """,
-                    (username, hashed_password, name)
+                    (username, hashed_password, name, role)
                 )
 
                 user = cur.fetchone()
 
-        return {
-            "message": "註冊成功，請等待管理員審核",
-            "user": user
-        }
+        return user
 
     except UniqueViolation:
         raise HTTPException(

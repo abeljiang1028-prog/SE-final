@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ t("帳號設定" if user else "登入") }} · NCNU</title>
+    <title>{{ t("註冊教師帳號" if registering else ("帳號設定" if user else "登入")) }} · NCNU</title>
     <link rel="stylesheet" href="/static/css/rooms.css?v=6">
-    <link rel="stylesheet" href="/static/css/login.css">
+    <link rel="stylesheet" href="/static/css/login.css?v=2">
     {% include "_ui_head.html" %}
 </head>
 <body>
@@ -19,31 +19,39 @@
 </header>
 <main class="account">
     <section class="search-panel" aria-labelledby="account-title">
-        <h1 id="account-title">{{ t("帳號設定" if user else "登入") }}</h1>
+        <h1 id="account-title">{{ t("註冊教師帳號" if registering else ("帳號設定" if user else "登入")) }}</h1>
         {% if error %}<p class="account-error" role="alert">{{ t(error) }}</p>{% endif %}
         {% if notice %}<p class="account-notice" role="status">{{ t(notice) }}</p>{% endif %}
         {% if user %}
         <p>{{ t("目前以 {name}（{username}）登入。").format(name=user.name, username=user.username) }}</p>
         {% if user.role == "admin" %}
-        <p><a href="/admin/rooms-page">{{ t('教室管理') }}</a> · <a href="/admin/positions-page">{{ t('平面圖位置管理') }}</a></p>
+        <p><a href="/admin/rooms-page">{{ t('教室管理') }}</a> · <a href="/admin/positions-page">{{ t('平面圖位置管理') }}</a> · <a href="/admin/teacher-accounts">{{ t('教師帳號審核') }}</a></p>
         {% endif %}
         {% else %}
-        <form action="/login" method="post">
+        {% if registering %}<p>{{ t('教師帳號須由管理員核准後才能登入。') }}</p>{% endif %}
+        <form action="{{ '/register/teacher' if registering else '/login' }}" method="post">
             <input type="hidden" name="csrf" value="{{ csrf }}">
             <input type="hidden" name="next" value="{{ destination }}">
+            {% if registering %}
+            <div class="field">
+                <label for="name">{{ t('姓名') }}</label>
+                <input id="name" name="name" autocomplete="name" maxlength="100" required>
+            </div>
+            {% endif %}
             <div class="field">
                 <label for="username">{{ t('帳號') }}</label>
-                <input id="username" name="username" autocomplete="username" required>
+                <input id="username" name="username" autocomplete="username"{% if registering %} maxlength="50"{% endif %} required>
             </div>
             <div class="field">
                 <label for="password">{{ t('密碼') }}</label>
-                <input id="password" name="password" type="password" autocomplete="current-password" required>
+                <input id="password" name="password" type="password" autocomplete="{{ 'new-password' if registering else 'current-password' }}"{% if registering %} minlength="8" aria-describedby="password-hint"{% endif %} required>
+                {% if registering %}<small id="password-hint">{{ t('密碼至少需要 8 個字元') }}</small>{% endif %}
             </div>
-            <button type="submit">{{ t('登入') }}</button>
+            <button type="submit">{{ t('送出註冊' if registering else '登入') }}</button>
         </form>
         {% endif %}
 
-        {% if not google_signed_in %}
+        {% if not registering and not google_signed_in %}
         <div class="account-options">
             {% if google_enabled %}
             <form action="/auth/google" method="post">
@@ -60,6 +68,9 @@
             {% else %}
             <p>{{ t('Google 登入尚未啟用。') }}</p>
             {% endif %}
+            {% if not user %}
+            <a class="secondary" href="/register/teacher">{{ t('註冊教師帳號') }}</a>
+            {% endif %}
         </div>
         {% endif %}
         {% if user %}
@@ -69,6 +80,8 @@
             <button type="submit" class="secondary">{{ t('登出') }}</button>
         </form>
         <a class="account-back" href="{{ destination }}">{{ t('返回上一個功能') }}</a>
+        {% elif registering %}
+        <a class="account-back" href="{{ login_url }}">{{ t('返回登入') }}</a>
         {% else %}
         <a class="account-back" href="/rooms-page">{{ t('以訪客身分瀏覽空間') }}</a>
         {% endif %}
