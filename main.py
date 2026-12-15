@@ -13,6 +13,7 @@ from routes.auth import require_approved_user, router as auth_router
 from routes.borrows import router as borrows_router
 from routes.inventory import router as inventory_router
 from routes.rooms import router as rooms_router
+from routes.scheduling import check_scheduling_role, router as scheduling_router
 from routes.signin import login_url, return_path, router as signin_router
 from ui import templates
 
@@ -47,6 +48,7 @@ app.include_router(admin_router)
 app.include_router(rooms_router)
 app.include_router(borrows_router)
 app.include_router(inventory_router)
+app.include_router(scheduling_router)
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -189,4 +191,24 @@ def admin_borrows_page(request: Request, admin=Depends(require_admin)):
     return templates.TemplateResponse(
         request=request,
         name="admin_borrows.html"
+    )
+
+
+@app.get("/scheduling-page", response_class=HTMLResponse)
+def scheduling_page(request: Request, user=Depends(require_borrow_page_user)):
+    check_scheduling_role(user)
+    template_name = "admin_scheduling.html" if user.get("role") == "admin" else "scheduling.html"
+    return templates.TemplateResponse(
+        request=request,
+        name=template_name,
+        context={"current_user": user}
+    )
+
+
+@app.get("/admin/scheduling-page", response_class=HTMLResponse)
+def admin_scheduling_page(request: Request, admin=Depends(require_admin)):
+    return templates.TemplateResponse(
+        request=request,
+        name="admin_scheduling.html",
+        context={"current_user": admin}
     )

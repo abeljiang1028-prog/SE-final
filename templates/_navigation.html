@@ -15,7 +15,7 @@
             {% if request.url.path == "/" and request.session.get("user", {}).get("role") == "admin" %}
             <a href="/admin/inventory">{{ t("B 模組設備管理") }}</a>
             {% endif %}
-            <span aria-disabled="true">{{ t("志願排課模組") }} <small>{{ t("開發中") }}</small></span>
+            <a href="/scheduling-page">{{ t("志願排課模組") }}</a>
             <a href="https://www.im.ncnu.edu.tw/" target="_blank" rel="noopener noreferrer">{{ t("🌐 資管系官方網站") }}</a>
         </nav>
     </details>

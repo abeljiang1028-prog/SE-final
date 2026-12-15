@@ -146,3 +146,13 @@ CREATE TABLE IF NOT EXISTS borrow_request_items (
         CHECK (quantity > 0),
     UNIQUE (borrow_request_id, item_id)
 );
+
+-- 志願排課：每週固定的教室與上課節次
+CREATE TABLE IF NOT EXISTS course_schedules (
+    id          SERIAL PRIMARY KEY,
+    name        VARCHAR(100) NOT NULL CHECK (btrim(name) <> ''),
+    teacher_id  INTEGER NOT NULL REFERENCES users(id),
+    room_id     INTEGER NOT NULL REFERENCES rooms(id),
+    day         VARCHAR(3) NOT NULL CHECK (day IN ('Mon', 'Tue', 'Wed', 'Thu', 'Fri')),
+    period_no   INTEGER NOT NULL REFERENCES periods(period_no)
+);

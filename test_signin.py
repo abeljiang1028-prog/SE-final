@@ -69,7 +69,7 @@ class SigninTests(unittest.TestCase):
         _, _, page = self.request("GET", "/")
         self.assertIn('lang="en"', page)
         self.assertIn("Course scheduling", page)
-        self.assertIn("In development", page)
+        self.assertIn('href="/scheduling-page"', page)
         self.assertIn('href="/borrows-page"', page)
         _, _, page = self.request("GET", "/rooms-page")
         self.assertIn("Search spaces", page)
