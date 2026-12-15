@@ -127,7 +127,7 @@
         const res = await fetch(`/borrows/date?date=${selectedDate}`);
         const data = await res.json();
         occupiedData = [...data.records, ...data.course_slots.map(slot => ({
-            room_id: slot.room_id, start_period: slot.period_no, end_period: slot.period_no, status: 'course'
+            ...slot, start_period: slot.period_no, end_period: slot.end_period ?? slot.period_no, status: 'course'
         }))];
         renderTable();
     }
@@ -169,8 +169,9 @@
                         pending: ['badge-pending', '待審核']
                     }[r.status] || ['badge-approved', '已滿'];
                     const [badgeClass, label] = badge;
-                    const text = ui(label);
-                    statusHtml += `<span class="badge ${badgeClass}">${ui("第 {start}–{end} 節", {start: r.start_period, end: r.end_period})} (${text})</span>`;
+                    const title = document.documentElement.lang === 'en' && r.name_en ? r.name_en : r.name;
+                    const text = title ? `${uiEscape(title)} · ${uiEscape(r.teacher)}` : ui(label);
+                    statusHtml += `<span class="badge ${badgeClass} text-wrap">${ui("第 {start}–{end} 節", {start: r.start_period, end: r.end_period})} (${text})</span>`;
                 });
                 statusHtml += `</div>`;
             }

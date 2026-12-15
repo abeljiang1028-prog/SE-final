@@ -136,8 +136,8 @@
 
 /* 表單群組與等寬字型 */
 #c-slot,
-#c-slot option,
-.calendar-table td.time-col {
+#c-end-slot,
+.calendar-table .time-col {
   font-family: "Consolas", "Monaco", "Courier New", "Microsoft JhengHei", monospace;
 }
 
@@ -207,16 +207,9 @@ optgroup option {
   background: #122839;
 }
 
-.calendar-table td {
+.calendar-table .time-col {
   border: 1px solid var(--sched-border);
   height: 64px;
-  vertical-align: top;
-  padding: 5px;
-  background: #ffffff;
-  transition: background 0.15s;
-}
-
-.calendar-table td.time-col {
   background: #f8fafc;
   font-weight: 600;
   font-size: 12px;
@@ -225,7 +218,27 @@ optgroup option {
   vertical-align: middle;
 }
 
-.calendar-table td.drag-over {
+.calendar-day {
+  position: relative;
+  padding: 0;
+  border: 1px solid var(--sched-border);
+  background: #fff;
+}
+
+.calendar-day-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--lane-count), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--slot-count), minmax(0, 1fr));
+}
+
+.calendar-slot {
+  grid-column: 1 / -1;
+  border-bottom: 1px solid var(--sched-border);
+}
+
+.calendar-slot.drag-over {
   background: var(--sched-light);
   outline: 2px dashed var(--sched-primary);
   outline-offset: -2px;
@@ -233,18 +246,30 @@ optgroup option {
 
 /* 課程卡片 */
 .course-card {
-  background: var(--sched-light);
-  border-left: 4px solid var(--sched-primary);
-  padding: 6px 8px;
+  z-index: 1;
+  display: grid;
+  align-content: safe center;
+  margin: 4px;
+  min-width: 0;
+  overflow: auto;
+  background: var(--course-fill, var(--sched-light));
+  border-left: 4px solid var(--course-accent, var(--sched-primary));
+  padding: 4px 6px;
   border-radius: 6px;
-  margin-bottom: 5px;
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
-.course-card:last-child {
-  margin-bottom: 0;
-}
+.course-card[data-color="0"] { --course-fill: #dff4ec; --course-accent: #13745a; }
+.course-card[data-color="1"] { --course-fill: #ede7fc; --course-accent: #6940a1; }
+.course-card[data-color="2"] { --course-fill: #ffedd9; --course-accent: #a45219; }
+.course-card[data-color="3"] { --course-fill: #ddf1f8; --course-accent: #146e88; }
+.course-card[data-color="4"] { --course-fill: #fce7ef; --course-accent: #a13461; }
+.course-card[data-color="5"] { --course-fill: #f3f4d8; --course-accent: #68751d; }
+.course-card[data-color="6"] { --course-fill: #fae8d8; --course-accent: #94472b; }
+.course-card[data-color="7"] { --course-fill: #e2edf8; --course-accent: #3d6793; }
 
 .course-card .c-title {
   font-weight: 700;
@@ -253,7 +278,7 @@ optgroup option {
 
 .course-card .c-meta {
   color: var(--sched-muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .course-card.conflict {
@@ -277,4 +302,9 @@ optgroup option {
   .workspace-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.course-card.course-featured {
+  background: #dbeafe;
+  border-left-color: #1d4ed8;
 }

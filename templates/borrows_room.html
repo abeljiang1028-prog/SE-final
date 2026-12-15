@@ -29,6 +29,11 @@
         /* 預約狀態顏色 */
         .status-pending { background-color: #fff3cd; color: #856404; } /* 黃 */
         .status-approved { background-color: #f8d7da; color: #721c24; } /* 紅 */
+        .week-table td.expired-course {
+            background-color: #e5eef9 !important;
+            color: #355574;
+            cursor: not-allowed;
+        }
     </style>
     {% include "_ui_head.html" %}
 </head>
@@ -155,8 +160,7 @@
         return `${year}-${month}-${day}`;
     }
 
-    function isExpired(dateStr, periodId) {
-        const now = new Date();
+    function isExpired(dateStr, periodId, now = new Date()) {
         const todayStr = formatDate(now);
 
         if (dateStr < todayStr) return true;
@@ -231,7 +235,8 @@
             ui("週五"), ui("週六"), ui("週日")
         ];
 
-        const today = formatDate(new Date());
+        const now = new Date();
+        const today = formatDate(now);
 
         const weekDates = weekdays.map((_, day) => getDateOfDay(startDateStr, day));
         for (let d = 0; d < 7; d++) {
@@ -262,7 +267,11 @@
             }
         });
         courseSlots.forEach(slot => {
-            grid[slot.period_no - 1][weekDates.indexOf(slot.borrow_date)] = {status: 'course'};
+            const dayIndex = weekDates.indexOf(slot.borrow_date);
+            const course = {...slot, status: 'course'};
+            for (let p = slot.period_no; p <= (slot.end_period ?? slot.period_no); p++) {
+                grid[p - 1][dayIndex] = course;
+            }
         });
 
         // 產生 HTML
@@ -288,13 +297,22 @@
                 if (isLunch) td.classList.add('lunch-break');
 
                 if (cellData) {
-                    // 只合併連續且屬於同一筆的格子，避免蓋到排課標示。
+                    const isCourse = cellData.status === 'course';
+                    const dateStr = weekDates[d];
+                    const expiredCourse = isCourse && isExpired(dateStr, p + 1, now);
+                    // 跨節次課程在已過期與未到的節次之間分開顯示。
                     for (let next = p + 1; next < 13 && grid[next][d] === cellData; next++) {
+                        if (isCourse && isExpired(dateStr, next + 1, now) !== expiredCourse) break;
                         grid[next][d] = 'covered';
                         td.rowSpan++;
                     }
-                    if (cellData.status === 'course') {
-                        td.innerHTML = `<span class="badge status-course w-100 py-2">${ui("已有排課")}</span>`;
+                    if (expiredCourse) {
+                        td.classList.add('expired-course');
+                        td.textContent = ui("已過期");
+                    } else if (isCourse) {
+                        const title = document.documentElement.lang === 'en' && cellData.name_en ? cellData.name_en : cellData.name;
+                        const teacher = cellData.teacher ? `<br>${uiEscape(cellData.teacher)}` : '';
+                        td.innerHTML = `<span class="badge status-course w-100 py-2 text-wrap">${uiEscape(title || ui("已有排課"))}${teacher}</span>`;
                     } else if (cellData.status === 'pending') {
                         td.innerHTML = `<span class="badge status-pending w-100 py-2">${ui("已有人填寫")}<br>${ui("預約待審核")}</span>`;
                     } else {
@@ -304,7 +322,7 @@
                     // 空閒格子
                     const dateStr = weekDates[d];
 
-                    if (isExpired(dateStr, p + 1)) {
+                    if (isExpired(dateStr, p + 1, now)) {
                         td.style.backgroundColor = '#e9ecef';
                         td.style.color = '#999';
                         td.style.cursor = 'not-allowed';

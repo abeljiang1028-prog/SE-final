@@ -6,7 +6,7 @@
   <title>{{ t('志願排課模組') }} - {{ t('教師排課模式') }}</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="/static/css/borrows.css?v=2" rel="stylesheet">
-  <link href="/static/css/scheduling.css?v=1" rel="stylesheet">
+  <link href="/static/css/scheduling.css?v=5" rel="stylesheet">
   {% include "_ui_head.html" %}
 </head>
 <body class="booking-page">
@@ -45,8 +45,7 @@
             <input type="text" class="form-control" id="c-name" maxlength="100" placeholder="{{ t('請輸入課程名稱') }}">
           </div>
 
-          <div class="row g-2 mb-3">
-            <div class="col-sm-6">
+          <div class="mb-3">
               <label for="c-day" class="form-label fw-semibold">{{ t('希望日期（星期）') }}</label>
               <select id="c-day" class="form-select">
                 <option value="Mon">{{ t('星期一') }}</option>
@@ -55,12 +54,8 @@
                 <option value="Thu">{{ t('星期四') }}</option>
                 <option value="Fri">{{ t('星期五') }}</option>
               </select>
-            </div>
-            <div class="col-sm-6">
-              <label for="c-slot" class="form-label fw-semibold">{{ t('時段區間') }}</label>
-              <select id="c-slot" class="form-select"></select>
-            </div>
           </div>
+          {% include "_scheduling_time.html" %}
 
           <div class="mb-3">
             <label for="c-room" class="form-label fw-semibold">{{ t('希望的教室') }}</label>
@@ -103,7 +98,7 @@
       <div class="card-header scheduling-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
         <div>
           <h5 class="mb-0 fw-bold">{{ t('周日曆排課總覽') }}</h5>
-          <span id="drag-hint" class="hint-text">{{ t('檢視目前管院所有已登記之課程時段') }}</span>
+          <span id="drag-hint" class="hint-text">{{ t('檢視資管系已登記的課程時段') }}</span>
         </div>
         <div class="filter-controls">
           <div class="filter-pills">
@@ -144,6 +139,6 @@
     window.SCHEDULING_MODE = 'teacher';
   </script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="/static/js/scheduling.js?v=5"></script>
+  <script src="/static/js/scheduling.js?v=11"></script>
 </body>
 </html>

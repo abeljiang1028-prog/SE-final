@@ -21,3 +21,5 @@ GOOGLE_REDIRECT_URI=http://localhost:8000/auth/google/callback
 ### B、C 模組接入
 
 把模組掛到同一個 FastAPI 應用程式並沿用共用的 PostgreSQL 資料庫和 Session。受保護的路由使用 `Depends(require_approved_user)`（`routes.auth`），並依模組規則檢查角色或資料擁有者。HTML 頁面可在未登入時透過 `routes.signin.login_url(原本的站內路徑)` 導向共用登入頁。已登入的使用者仍須通過各路由的授權檢查。登入成功後會返回傳入的站內路徑。
+
+已有 `course_schedules` 的資料庫，請由資料庫擁有者執行一次 [課表遷移](migrations/001_editable_department_schedule.sql)，以啟用多節次排課和教師名單，並匯入 115-1 Demo 課程。共用 Neon 已套用此次遷移。全新資料庫可用 `schema.sql` 建立資料表。

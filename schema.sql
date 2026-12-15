@@ -156,3 +156,25 @@ CREATE TABLE IF NOT EXISTS course_schedules (
     day         VARCHAR(3) NOT NULL CHECK (day IN ('Mon', 'Tue', 'Wed', 'Thu', 'Fri')),
     period_no   INTEGER NOT NULL REFERENCES periods(period_no)
 );
+
+ALTER TABLE course_schedules
+    ADD COLUMN IF NOT EXISTS end_period_no INTEGER REFERENCES periods(period_no)
+    CHECK (end_period_no >= period_no);
+
+CREATE TABLE IF NOT EXISTS course_instructors (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) UNIQUE NOT NULL CHECK (btrim(name) <> ''),
+    user_id INTEGER UNIQUE REFERENCES users(id) ON DELETE SET NULL
+);
+
+ALTER TABLE course_schedules
+    ALTER COLUMN teacher_id DROP NOT NULL,
+    ADD COLUMN IF NOT EXISTS instructor_id INTEGER REFERENCES course_instructors(id)
+        CHECK ((instructor_id IS NULL) <> (teacher_id IS NULL)),
+    ADD COLUMN IF NOT EXISTS name_en VARCHAR(200),
+    ADD COLUMN IF NOT EXISTS source_code VARCHAR(20) UNIQUE,
+    ADD COLUMN IF NOT EXISTS starts_on DATE,
+    ADD COLUMN IF NOT EXISTS ends_on DATE CHECK (
+        (starts_on IS NULL AND ends_on IS NULL) OR
+        (starts_on IS NOT NULL AND ends_on IS NOT NULL AND starts_on <= ends_on)
+    );
