@@ -1,0 +1,72 @@
+[
+  {
+    "id": 1,
+    "category": "booking",
+    "badge_text": "節次表",
+    "badge_style": "warning",
+    "title": "【重要】管理學院第 1 至第 13 節上課與借用時間對照表 (含午休開放說明)",
+    "content": "每日 08:10 起至 21:20 共 13 節；第 5 節 (12:10–13:00) 為午休時間，系統仍開放教室借用。點擊後檢視完整節次表。",
+    "link_url": null,
+    "open_periods_modal": true,
+    "is_pinned": true,
+    "published_on": "2026-12-01",
+    "created_by": null,
+    "created_at": "2026-12-01T00:00:00"
+  },
+  {
+    "id": 2,
+    "category": "booking",
+    "badge_text": "審核機制",
+    "badge_style": "info",
+    "title": "同教室同時段「雙申請單並存送審」與自動退件規則說明",
+    "content": "同一教室與時段允許最多 2 張申請單同時送審；當管理員核准其中一張申請單時，系統將自動退件其餘重疊時段之申請單。點擊前往借用系統。",
+    "link_url": "/borrows-page",
+    "open_periods_modal": false,
+    "is_pinned": true,
+    "published_on": "2026-12-01",
+    "created_by": null,
+    "created_at": "2026-12-01T00:00:00"
+  },
+  {
+    "id": 3,
+    "category": "booking",
+    "badge_text": "物品領還",
+    "badge_style": "success",
+    "title": "教室鑰匙、投影筆、筆記型電腦領用與歸還標準流程",
+    "content": "預約核准後，請於借用時段前至管理學院系辦領取鑰匙與設備，由管理員於系統註記「已借出」；使用完畢後須歸還並經管理員確認歸還。",
+    "link_url": "/borrows-page",
+    "open_periods_modal": false,
+    "is_pinned": false,
+    "published_on": "2026-12-01",
+    "created_by": null,
+    "created_at": "2026-12-01T00:00:00"
+  },
+  {
+    "id": 4,
+    "category": "scheduling",
+    "badge_text": "排課系統",
+    "badge_style": "primary",
+    "title": "115 學年度第 2 學期教師志願排課系統開放登記通知",
+    "content": "教師可登記每週排課志願，管理員可查閱與調整共同課表。",
+    "link_url": "/scheduling-page",
+    "open_periods_modal": false,
+    "is_pinned": false,
+    "published_on": "2026-11-28",
+    "created_by": null,
+    "created_at": "2026-11-28T00:00:00"
+  },
+  {
+    "id": 5,
+    "category": "booking",
+    "badge_text": "測試",
+    "badge_style": "primary",
+    "title": "測試",
+    "content": "測試",
+    "link_url": null,
+    "open_periods_modal": true,
+    "is_pinned": false,
+    "published_on": "2026-12-16",
+    "created_by": 5,
+    "created_at": "2026-12-16T21:13:00"
+  }
+]
