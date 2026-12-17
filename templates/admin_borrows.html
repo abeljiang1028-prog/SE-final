@@ -13,7 +13,10 @@
 
 <div class="container main-container" style="max-width: 1200px;">
     <div class="booking-heading mb-4">
-        <h2>{{ t('🛠️ 借用審核與管理') }}</h2>
+        <h2 class="ui-icon-inline">
+            <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>{{ t('🛠️ 借用審核與管理').replace('🛠️ ', '') }}</span>
+        </h2>
         <div class="d-flex flex-wrap gap-2">
             <a href="/admin/inventory" class="btn btn-light">{{ t('設備管理') }}</a>
             <a href="/" class="btn btn-secondary">{{ t('回主頁') }}</a>
@@ -23,16 +26,28 @@
     <!-- 狀態分頁 -->
     <ul class="nav nav-tabs mb-3" id="adminTab" role="tablist">
         <li class="nav-item">
-            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#pending" type="button">{{ t('⏳ 待審核') }}</button>
+            <button class="nav-link active ui-icon-inline" data-bs-toggle="tab" data-bs-target="#pending" type="button">
+                <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>{{ t('⏳ 待審核').replace('⏳ ', '') }}</span>
+            </button>
         </li>
         <li class="nav-item">
-            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#approved" type="button">{{ t('✅ 已核准 (待領用)') }}</button>
+            <button class="nav-link ui-icon-inline" data-bs-toggle="tab" data-bs-target="#approved" type="button">
+                <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>{{ t('✅ 已核准 (待領用)').replace('✅ ', '') }}</span>
+            </button>
         </li>
         <li class="nav-item">
-            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#checked_out" type="button">{{ t('📦 已領用 (待歸還)') }}</button>
+            <button class="nav-link ui-icon-inline" data-bs-toggle="tab" data-bs-target="#checked_out" type="button">
+                <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                <span>{{ t('📦 已領用 (待歸還)').replace('📦 ', '') }}</span>
+            </button>
         </li>
         <li class="nav-item">
-            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#history" type="button">{{ t('📜 歷史紀錄') }}</button>
+            <button class="nav-link ui-icon-inline" data-bs-toggle="tab" data-bs-target="#history" type="button">
+                <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <span>{{ t('📜 歷史紀錄').replace('📜 ', '') }}</span>
+            </button>
         </li>
     </ul>
 
@@ -104,8 +119,14 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-danger" onclick="submitReview('reject')">{{ t('❌ 退件') }}</button>
-                <button type="button" class="btn btn-success" onclick="submitReview('approve')">{{ t('✅ 核准') }}</button>
+                <button type="button" class="btn btn-danger ui-icon-inline" onclick="submitReview('reject')">
+                    <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    <span>{{ t('❌ 退件').replace('❌ ', '') }}</span>
+                </button>
+                <button type="button" class="btn btn-success ui-icon-inline" onclick="submitReview('approve')">
+                    <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>{{ t('✅ 核准').replace('✅ ', '') }}</span>
+                </button>
             </div>
         </div>
     </div>
@@ -155,7 +176,7 @@
                     <td>${ui("第 {start}–{end} 節", {start: r.start_period, end: r.end_period})}</td>
                     <td>${uiEscape(itemsText)}</td>
                     <td>${uiEscape(r.review_comment || '-')}</td>
-                    <td><button class="btn btn-sm btn-success" onclick="doAction(${r.id}, 'checkout')">${ui("📦 註記領用")}</button></td>
+                    <td><button class="btn btn-sm btn-success ui-icon-inline" onclick="doAction(${r.id}, 'checkout')"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg><span>${ui("📦 註記領用").replace("📦 ", "")}</span></button></td>
                 `;
                 document.getElementById('tbody-approved').appendChild(tr);
             }
@@ -166,7 +187,7 @@
                     <td>${r.borrow_date}</td>
                     <td>${ui("第 {start}–{end} 節", {start: r.start_period, end: r.end_period})}</td>
                     <td>${uiEscape(itemsText)}</td>
-                    <td><button class="btn btn-sm btn-warning" onclick="doAction(${r.id}, 'return')">${ui("📥 確認歸還")}</button></td>
+                    <td><button class="btn btn-sm btn-warning ui-icon-inline" onclick="doAction(${r.id}, 'return')"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg><span>${ui("📥 確認歸還").replace("📥 ", "")}</span></button></td>
                 `;
                 document.getElementById('tbody-checked_out').appendChild(tr);
             }

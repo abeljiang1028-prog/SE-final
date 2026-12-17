@@ -1,0 +1,25 @@
+[
+  {
+    "id": 1,
+    "post_type": "found",
+    "title": "學生證",
+    "category": "card",
+    "description": "",
+    "room_id": 13,
+    "room_code": "管206",
+    "room_name": "一般教室",
+    "location_text": "",
+    "event_date": "2026-12-17",
+    "contact_info": "已移交院辦",
+    "image_url": null,
+    "status": "open",
+    "reporter_id": 5,
+    "reporter_name": "系統管理員",
+    "claimed_by": null,
+    "claimed_by_name": null,
+    "claimed_at": null,
+    "resolved_by": null,
+    "resolved_at": null,
+    "created_at": "2026-12-17T13:49:41+08:00"
+  }
+]

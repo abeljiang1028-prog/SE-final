@@ -12,10 +12,20 @@ from routes.admin_borrows import router as admin_borrows_router
 from routes.auth import require_approved_user, router as auth_router
 from routes.borrows import router as borrows_router
 from routes.inventory import router as inventory_router
+from routes.lost_found import router as lost_found_router
 from routes.rooms import router as rooms_router
 from routes.scheduling import check_scheduling_role, router as scheduling_router
 from routes.signin import login_url, return_path, router as signin_router, session_csrf
 from ui import templates
+from datetime import date
+from typing import Literal, Optional
+from pydantic import BaseModel, Field
+from announcements_store import (
+    ensure_initialized,
+    list_announcements as list_announcements_store,
+    create_announcement as create_announcement_store,
+    delete_announcement as delete_announcement_store,
+)
 
 load_dotenv()
 
@@ -23,6 +33,8 @@ secret_key = os.getenv("SESSION_SECRET_KEY")
 
 if not secret_key:
     raise RuntimeError("SESSION_SECRET_KEY 未設定")
+
+ensure_initialized()
 
 app = FastAPI(
     title="SE-final API",
@@ -48,15 +60,19 @@ app.include_router(admin_router)
 app.include_router(rooms_router)
 app.include_router(borrows_router)
 app.include_router(inventory_router)
+app.include_router(lost_found_router)
 app.include_router(scheduling_router)
 
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request):
-    # 將原本的 return {"message": "SE-final 啟動成功"} 註解掉或刪除
     return templates.TemplateResponse(
         request=request,
-        name="index.html"
+        name="index.html",
+        context={
+            "announcements": _fetch_announcements(),
+            "is_admin": _is_current_admin(request),
+        },
     )
 
 
@@ -225,3 +241,67 @@ def admin_scheduling_page(request: Request, admin=Depends(require_admin)):
         name="admin_scheduling.html",
         context={"current_user": admin}
     )
+
+
+
+
+class AnnouncementCreate(BaseModel):
+    category: Literal["booking", "scheduling"] = "booking"
+    badge_text: str = Field(..., min_length=1, max_length=30)
+    badge_style: Literal["warning", "info", "success", "primary", "secondary", "danger"] = "primary"
+    title: str = Field(..., min_length=1, max_length=200)
+    content: str = Field(..., min_length=1)
+    link_url: Optional[str] = Field(default=None, max_length=255)
+    open_periods_modal: bool = False
+    is_pinned: bool = False
+    published_on: Optional[date] = None
+
+
+def _is_current_admin(request: Request) -> bool:
+    try:
+        require_admin(request)
+        return True
+    except HTTPException:
+        return False
+
+
+def _sanitize_link_url(link_url: Optional[str]) -> Optional[str]:
+    if not link_url:
+        return None
+    cleaned = link_url.strip()
+    if not cleaned:
+        return None
+    # 僅允許站內相對路徑（如 /borrows-page），避免 javascript: 或外部跳轉風險
+    if not cleaned.startswith("/") or cleaned.startswith("//"):
+        raise HTTPException(status_code=400, detail="連結網址必須是以 / 開頭的站內路徑")
+    return cleaned
+
+
+def _fetch_announcements(category: Optional[str] = None):
+    return list_announcements_store(category)
+
+
+@app.get("/api/announcements")
+def list_announcements(category: Optional[str] = None):
+    if category is not None and category not in {"all", "booking", "scheduling"}:
+        raise HTTPException(status_code=400, detail="無效的公告分類")
+    filter_cat = None if category in {None, "all"} else category
+    return {"announcements": _fetch_announcements(filter_cat)}
+
+
+@app.post("/api/announcements", status_code=201)
+def create_announcement(payload: AnnouncementCreate, admin=Depends(require_admin)):
+    safe_url = None if payload.open_periods_modal else _sanitize_link_url(payload.link_url)
+    data = payload.model_dump(mode="json")
+    data["link_url"] = safe_url
+    if not data.get("published_on"):
+        data["published_on"] = date.today().isoformat()
+    created = create_announcement_store(data, admin["id"])
+    return {"message": "公告已新增", "announcement": created}
+
+
+@app.delete("/api/announcements/{announcement_id}")
+def delete_announcement(announcement_id: int, admin=Depends(require_admin)):
+    if not delete_announcement_store(announcement_id):
+        raise HTTPException(status_code=404, detail="找不到該則公告")
+    return {"message": "公告已刪除", "id": announcement_id}

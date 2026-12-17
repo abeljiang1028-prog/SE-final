@@ -1,0 +1,341 @@
+/* Almanac shared shell: masthead, navigation, controls, tables, and Bootstrap harmonization */
+
+/* 1. Shared Masthead & Navigation (_space_header, _booking_header, _navigation) */
+header:not(.modal-header):not(.card-header),
+.booking-header {
+  background-color: var(--color-sheet) !important;
+  color: var(--color-ink) !important;
+  border-top: 3px solid var(--color-accent);
+  border-bottom: var(--rule-hair) solid var(--color-rule-2);
+  box-shadow: none !important;
+  padding: var(--space-md) clamp(16px, 4vw, 48px) !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-lg);
+  min-height: 68px;
+}
+
+header:not(.modal-header):not(.card-header) .brand,
+.booking-header .booking-brand {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-lg);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+header:not(.modal-header):not(.card-header) nav a,
+.space-navigation a,
+.booking-links a {
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-ink-2);
+  text-decoration: none;
+  padding: var(--space-2xs) 0;
+  margin-left: 0;
+  border-bottom: var(--rule-bar) solid transparent;
+  white-space: nowrap;
+  transition: color var(--dur-micro) var(--ease-out),
+              border-color var(--dur-micro) var(--ease-out);
+}
+
+header:not(.modal-header):not(.card-header) nav a:hover,
+.space-navigation a:hover,
+.booking-links a:hover {
+  color: var(--color-ink);
+  border-bottom-color: var(--color-rule-2);
+}
+
+header:not(.modal-header):not(.card-header) nav a.active,
+header:not(.modal-header):not(.card-header) nav a[aria-current="page"],
+.space-navigation a.active,
+.booking-links a.active {
+  color: var(--color-ink);
+  font-weight: 600;
+  border-bottom: var(--rule-bar) solid var(--color-accent);
+}
+
+.site-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.site-language {
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.site-language a {
+  color: var(--color-muted);
+  text-decoration: none;
+}
+
+.site-language a[aria-current="true"] {
+  color: var(--color-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.site-actions .account-text {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 var(--space-sm);
+  border: var(--rule-hair) solid var(--color-accent);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-accent);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--dur-micro) var(--ease-out),
+              color var(--dur-micro) var(--ease-out);
+}
+
+.site-actions .account-text:hover {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+.site-actions .account-avatar {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  border: var(--rule-hair) solid var(--color-accent-2);
+}
+
+.site-menu summary {
+  border: var(--rule-hair) solid var(--color-rule-2);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+  background: var(--color-paper-2);
+  transition: background-color var(--dur-micro) var(--ease-out),
+              border-color var(--dur-micro) var(--ease-out);
+}
+
+.site-menu summary:hover {
+  background: var(--color-paper-3);
+  border-color: var(--color-ink);
+}
+
+.site-menu-panel {
+  border: var(--rule-hair) solid var(--color-rule-2);
+  border-top: var(--rule-bar) solid var(--color-ink);
+  border-radius: var(--radius-card);
+  background: var(--color-sheet);
+  color: var(--color-ink);
+  box-shadow: 0 8px 24px oklch(16% 0.020 245 / 0.10);
+}
+
+.site-menu-panel > a {
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+  border-radius: var(--radius-pill);
+}
+
+.site-menu-panel > a:hover,
+.site-menu-panel > a:focus-visible {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+
+/* 2. Almanac Shared Footer */
+body > footer:not(.custom-footer) {
+  max-width: var(--container-max);
+  margin: var(--space-2xl) auto 0;
+  padding: var(--space-lg) clamp(16px, 4vw, 48px) var(--space-xl);
+  border-top: var(--rule-bar) solid var(--color-rule-2);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  text-align: left;
+  background: transparent;
+}
+
+/* 3. Almanac Form Controls & Buttons */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea,
+.form-control,
+.form-select {
+  border: var(--rule-hair) solid var(--color-muted);
+  border-radius: var(--radius-input);
+  background-color: var(--color-sheet-2);
+  color: var(--color-ink);
+  font-family: var(--font-ui);
+  font-size: var(--text-md);
+  min-height: 44px;
+  transition: border-color var(--dur-micro) var(--ease-out),
+              background-color var(--dur-micro) var(--ease-out);
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus,
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--color-ink);
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+button,
+.btn {
+  border-radius: var(--radius-pill);
+  font-family: var(--font-ui);
+  font-weight: 500;
+  transition: background-color var(--dur-micro) var(--ease-out),
+              color var(--dur-micro) var(--ease-out),
+              border-color var(--dur-micro) var(--ease-out);
+}
+
+button:disabled,
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* 4. Bootstrap Harmonization (for booking, scheduling, index, admin pages) */
+:root {
+  --bs-body-bg: var(--color-paper);
+  --bs-body-color: var(--color-ink-2);
+  --bs-border-color: var(--color-rule);
+  --bs-primary: #145e9d;
+  --bs-primary-rgb: 20, 94, 157;
+  --bs-link-color: var(--color-accent);
+  --bs-link-hover-color: var(--color-accent-2);
+}
+
+.booking-page,
+body.bg-light {
+  background-color: var(--color-paper) !important;
+  color: var(--color-ink-2) !important;
+}
+
+.booking-page .card,
+.booking-page .table-responsive,
+.booking-page .modal-content,
+.modal-content {
+  background-color: var(--color-sheet) !important;
+  border: var(--rule-hair) solid var(--color-rule) !important;
+  border-top: 3px solid var(--color-accent) !important;
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+
+.modal-header {
+  background-color: var(--color-sheet) !important;
+  color: var(--color-ink) !important;
+  border-bottom: var(--rule-bar) solid var(--color-rule-2) !important;
+}
+
+.modal-header.bg-primary {
+  background-color: var(--color-accent) !important;
+  color: var(--color-accent-ink) !important;
+}
+
+.booking-page .btn-primary,
+.booking-page .btn-success,
+.btn-primary {
+  --bs-btn-bg: var(--color-accent);
+  --bs-btn-border-color: var(--color-accent);
+  --bs-btn-color: var(--color-accent-ink);
+  --bs-btn-hover-bg: var(--color-accent-2);
+  --bs-btn-hover-border-color: var(--color-accent-2);
+  --bs-btn-hover-color: var(--color-accent-ink);
+  --bs-btn-active-bg: var(--color-accent-2);
+  --bs-btn-active-border-color: var(--color-accent-2);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--color-accent);
+  --bs-btn-border-color: var(--color-accent);
+  --bs-btn-hover-bg: var(--color-accent);
+  --bs-btn-hover-border-color: var(--color-accent);
+  --bs-btn-hover-color: var(--color-accent-ink);
+}
+
+.booking-page .table,
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--color-ink-2);
+  --bs-table-border-color: var(--color-rule);
+}
+
+.booking-page .table :is(thead, thead.table-dark) th,
+.table thead th {
+  background-color: var(--color-paper-2) !important;
+  color: var(--color-ink) !important;
+  border-bottom: var(--rule-bar) solid var(--color-accent) !important;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+
+.ui-icon {
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  vertical-align: -0.16em;
+  flex-shrink: 0;
+}
+
+.ui-icon-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 5. Admin & Module Hero / Panel Harmonization */
+main .hero:not(.home-hero) {
+  background: var(--color-sheet);
+  color: var(--color-ink);
+  padding: var(--space-lg) var(--space-xl);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-left: 5px solid var(--color-accent);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  margin-bottom: var(--space-xl);
+}
+
+main .hero:not(.home-hero) h1 {
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: var(--tracking-hero);
+}
+
+main .hero:not(.home-hero) .subtitle {
+  display: none;
+}
+
+main .panel,
+.stat-card {
+  background: var(--color-sheet);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-top: 3px solid var(--color-accent);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.stat-card {
+  border-left: var(--rule-hair) solid var(--color-rule);
+}
+
+.stat-card strong,
+.stat-value {
+  font-family: var(--font-outlier);
+  font-variant-numeric: tabular-nums;
+}

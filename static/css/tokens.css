@@ -1,0 +1,93 @@
+/* Hallmark · v2.0.0 · theme: almanac-ncnu · genre: editorial · posture: restrained · mode: redesign · depth: full · scope: site */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · white paper canvas with #145e9d NCNU IM primary signal and crisp two-weight rules */
+
+:root {
+  /* Clean light-slate paper canvas so white #ffffff panels stand out clearly */
+  --color-paper: #f3f6fa;
+  --color-paper-2: #e9eff6;
+  --color-paper-3: #dce5f0;
+  --color-sheet: #ffffff;
+  --color-sheet-2: #f9fbfd;
+
+  --color-ink: #172b3d;
+  --color-ink-2: #2c4154;
+  --color-muted: #54687a;
+
+  --color-rule: #d5e0ec;
+  --color-rule-2: #9fb4ca;
+
+  --color-accent: #145e9d;
+  --color-accent-2: #0f4676;
+  --color-accent-ink: #ffffff;
+  --color-accent-wash: #eaf2fa;
+  --color-focus: #145e9d;
+
+  /* Semantic status tones */
+  --color-ok: oklch(42% 0.120 155);
+  --color-ok-bg: oklch(94% 0.025 155);
+  --color-warn: oklch(48% 0.140 75);
+  --color-warn-bg: oklch(95% 0.030 80);
+  --color-danger: oklch(46% 0.175 22);
+  --color-danger-bg: oklch(95% 0.028 22);
+  --color-info: #145e9d;
+  --color-info-bg: oklch(95.5% 0.022 248);
+
+  /* Typography */
+  --font-display: "Hanken Grotesk", "Noto Sans TC", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Newsreader", "Noto Serif TC", "Noto Sans TC", ui-serif, Georgia, serif;
+  --font-ui: "Hanken Grotesk", "Noto Sans TC", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "IBM Plex Mono", ui-monospace, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5625rem;
+  --text-title: clamp(1.35rem, 1.8vw, 1.75rem);
+  --text-section: clamp(1.75rem, 2.8vw, 2.5rem);
+  --text-display-s: clamp(2rem, 3.6vw, 3.125rem);
+  --text-display: clamp(2.25rem, 4.4vw, 3.75rem);
+
+  --tracking-display: -0.02em;
+  --tracking-hero: -0.03em;
+  --display-weight: 600;
+
+  /* Spacing scale */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+
+  /* Geometry & Rules */
+  --radius-card: 2px;
+  --radius-input: 4px;
+  --radius-pill: 4px;
+  --rule-hair: 1px;
+  --rule-bar: 2px;
+  --shadow-card: 0 2px 8px oklch(22% 0.025 245 / 0.05);
+  --container-max: 1380px;
+
+  /* Z-index layers */
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+
+  /* Motion */
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}

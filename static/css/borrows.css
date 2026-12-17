@@ -1,7 +1,7 @@
 .booking-page {
-    background: #f1f5f9;
-    color: #243746;
-    font-family: Arial, "Microsoft JhengHei", sans-serif;
+    background: var(--color-paper);
+    color: var(--color-ink-2);
+    font-family: var(--font-ui);
 }
 
 .booking-header {
@@ -10,8 +10,8 @@
     flex-wrap: wrap;
     gap: 16px 24px;
     padding: 18px 6%;
-    color: white;
-    background: #183449;
+    color: var(--color-ink);
+    background: var(--color-sheet);
 }
 
 .booking-brand, .booking-links a {
@@ -31,7 +31,7 @@
 }
 
 .booking-links a:hover {
-    color: #bae6fd;
+    color: var(--color-accent);
 }
 
 .booking-header .site-actions {
@@ -39,14 +39,14 @@
 }
 
 .booking-page .status-course {
-    background: #dbeafe;
-    color: #1e3a8a;
+    background: var(--color-info-bg);
+    color: var(--color-info);
 }
 
 .booking-page .main-container {
-    max-width: 1200px;
-    margin: 32px auto;
-    padding-inline: clamp(12px, 3vw, 28px);
+    max-width: var(--container-max);
+    margin: var(--space-xl) auto;
+    padding-inline: clamp(16px, 4vw, 48px);
 }
 
 .booking-page .booking-heading {
@@ -54,22 +54,32 @@
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 14px;
-    padding: clamp(22px, 4vw, 40px);
-    border-radius: 16px;
-    background: linear-gradient(120deg, #183449, #316782);
-    color: white;
+    gap: var(--space-md);
+    padding: var(--space-lg) var(--space-xl);
+    border-radius: var(--radius-card);
+    border: var(--rule-hair) solid var(--color-rule);
+    border-left: 5px solid var(--color-accent);
+    background: var(--color-sheet);
+    box-shadow: var(--shadow-card);
+    color: var(--color-ink);
 }
 
 .booking-heading :is(h1, h2, h3) {
     margin: 0;
-    font-weight: 700;
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--color-ink);
 }
 
 .booking-heading a.btn {
-    background: white;
-    color: #183449;
-    border-color: transparent;
+    background: transparent;
+    color: var(--color-ink);
+    border: var(--rule-hair) solid var(--color-ink);
+}
+
+.booking-heading a.btn:hover {
+    background: var(--color-ink);
+    color: var(--color-sheet);
 }
 
 .week-navigation {

@@ -1,338 +1,327 @@
-* {
-    box-sizing: border-box;
-}
+/* Hallmark · Almanac Floorplan Atlas */
 
 body {
-    margin: 0;
-    font-family: Arial, "Microsoft JhengHei", sans-serif;
-    background: #f1f5f9;
-    color: #243746;
-}
-
-header {
-    background: #183449;
-    color: white;
-    padding: 22px 6%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 20px;
-}
-
-.brand {
-    font-size: 20px;
-    font-weight: bold;
-}
-
-nav a {
-    color: white;
-    text-decoration: none;
-    margin-left: 20px;
-    padding-bottom: 8px;
-}
-
-nav a.active {
-    border-bottom: 3px solid #7dd3fc;
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink-2);
+  font-family: var(--font-ui);
 }
 
 main {
-    max-width: 1250px;
-    margin: auto;
-    padding: 35px 24px;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: var(--space-xl) clamp(16px, 4vw, 48px) var(--space-2xl);
 }
 
 .hero {
-    background: linear-gradient(120deg, #183449, #316782);
-    color: white;
-    padding: 45px;
-    border-radius: 18px;
-    margin-bottom: 30px;
+  background: var(--color-sheet);
+  padding: var(--space-lg) var(--space-xl);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-left: 5px solid var(--color-accent);
+  box-shadow: var(--shadow-card);
+  margin-bottom: var(--space-xl);
 }
 
 .hero h1 {
-    font-size: 38px;
-    margin: 12px 0;
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: 600;
+  letter-spacing: var(--tracking-hero);
+  line-height: 1.05;
+  margin: 0 0 var(--space-sm);
+  color: var(--color-ink);
+  max-width: 22ch;
 }
 
-.subtitle {
-    letter-spacing: 4px;
-    font-size: 13px;
-    color: #bae6fd;
+.hero p {
+  margin: 0;
+  font-size: var(--text-lg);
+  color: var(--color-ink-2);
+  max-width: 60ch;
 }
 
 .panel {
-    background: white;
-    padding: 28px;
-    border-radius: 16px;
-    margin-bottom: 25px;
-    box-shadow: 0 4px 20px #00000008;
+  background: var(--color-sheet);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-top: 3px solid var(--color-accent);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-lg) clamp(16px, 3vw, 32px);
+  margin-bottom: var(--space-xl);
 }
 
-h2 {
-    margin-top: 0;
-    font-size: 22px;
+.panel h2 {
+  margin: 0 0 var(--space-md);
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 600;
+  color: var(--color-ink);
 }
 
 #floorButtons {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-xs);
 }
 
 #floorButtons button {
-    background: #e2e8f0;
-    color: #334155;
-    border: none;
-    border-radius: 10px;
-    padding: 18px;
-    font-size: 18px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: 0.2s;
+  min-height: 48px;
+  background: var(--color-paper);
+  color: var(--color-ink-2);
+  border: var(--rule-hair) solid var(--color-rule-2);
+  border-radius: var(--radius-pill);
+  padding: var(--space-sm) var(--space-md);
+  font-family: var(--font-outlier);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-lg);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out),
+              color var(--dur-micro) var(--ease-out),
+              border-color var(--dur-micro) var(--ease-out);
 }
 
 #floorButtons button:hover {
-    background: #cbd5e1;
+  background: var(--color-paper-2);
+  border-color: var(--color-ink);
+  color: var(--color-ink);
 }
 
 #floorButtons button.active {
-    background: #183449;
-    color: white;
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .section-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding-bottom: var(--space-sm);
+  border-bottom: var(--rule-bar) solid var(--color-rule-2);
+  margin-bottom: var(--space-md);
 }
 
 .section-heading h2 {
-    margin: 0;
+  margin: 0;
 }
 
 #originalImage {
-    color: #0369a1;
-    text-decoration: none;
-    font-size: 14px;
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-underline-offset: 0.2em;
+  font-size: var(--text-sm);
+  font-weight: 500;
 }
 
-.map-legend, .map-scroll-hint {
-    color: #475569;
-    font-size: 14px;
+#originalImage:hover {
+  color: var(--color-accent);
+  text-decoration-thickness: 2px;
+}
+
+.map-legend,
+.map-scroll-hint {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  margin: var(--space-xs) 0;
 }
 
 .map-scroll-hint {
-    display: none;
+  display: none;
 }
 
 @media (max-width: 700px) {
-    .map-scroll-hint {
-        display: block;
-    }
+  .map-scroll-hint {
+    display: block;
+  }
 }
 
 #mapMarkers {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
 .source {
-    font-size: 13px;
-    color: #64748b;
-    margin-bottom: 0;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  margin: var(--space-sm) 0 0;
 }
 
 .source a {
-    color: #0369a1;
-    text-decoration: none;
+  color: var(--color-ink);
 }
 
 #roomCount {
-    color: #64748b;
-    font-size: 14px;
+  font-family: var(--font-outlier);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
 }
 
 #floorRoomList {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
 }
 
 .floor-room-card {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 20px;
-    transition: 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  background: var(--color-sheet-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-top: var(--rule-bar) solid var(--color-ink);
+  border-radius: var(--radius-card);
+  padding: var(--space-lg);
+  transition: background-color var(--dur-micro) var(--ease-out),
+              border-top-color var(--dur-micro) var(--ease-out);
 }
 
 .floor-room-card:hover {
-    border-color: #316782;
-    background: #f8fafc;
-    transform: translateY(-3px);
+  border-top-color: var(--color-accent);
+  background: var(--color-paper-2);
 }
 
 .room-code {
-    display: inline-block;
-    background: #e0f2fe;
-    color: #0369a1;
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-weight: bold;
+  display: inline-block;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border: var(--rule-hair) solid var(--color-rule-2);
+  padding: 2px var(--space-xs);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-outlier);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs);
+  font-weight: 500;
 }
 
 .floor-room-card h3 {
-    margin: 5px 0;
+  margin: var(--space-2xs) 0;
+  font-size: var(--text-xl);
 }
 
 .floor-room-card p {
-    color: #64748b;
-    font-size: 14px;
-    margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  margin: 0;
 }
 
 .room-link {
-    display: block;
-    width: 100%;
-    margin-top: auto;
-    background: #183449;
-    color: white;
-    padding: 12px;
-    border-radius: 8px;
-    text-align: center;
-    text-decoration: none;
-    font-size: 14px;
+  display: block;
+  width: 100%;
+  margin-top: auto;
+  min-height: 44px;
+  line-height: 42px;
+  background: transparent;
+  color: var(--color-ink);
+  border: var(--rule-hair) solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  text-align: center;
+  text-decoration: none;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  transition: background-color var(--dur-micro) var(--ease-out),
+              color var(--dur-micro) var(--ease-out);
 }
 
 .room-link:hover {
-    background: #316782;
+  background: var(--color-ink);
+  color: var(--color-sheet);
 }
 
 #message {
-    color: #64748b;
-    line-height: 1.8;
-}
-
-footer {
-    text-align: center;
-    padding: 30px;
-    color: #64748b;
-    font-size: 14px;
-}
-
-@media (max-width: 900px) {
-
-    #floorRoomList {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-}
-
-@media (max-width: 600px) {
-
-    main {
-        padding: 20px 15px;
-    }
-
-    .hero {
-        padding: 25px;
-    }
-
-    .hero h1 {
-        font-size: 28px;
-    }
-
-    .panel {
-        padding: 18px;
-    }
-
-    #floorButtons {
-        grid-template-columns: repeat(3, 1fr);
-    }
-
-    #floorRoomList {
-        grid-template-columns: 1fr;
-    }
-
+  color: var(--color-muted);
+  line-height: 1.6;
+  font-size: var(--text-sm);
 }
 
 /* 教室位置標記 */
-
 .map-marker {
-    position: absolute;
-    box-sizing: border-box;
-    border: 2px solid #0f766e;
-    border-radius: 3px;
-    pointer-events: auto;
-    cursor: pointer;
-    z-index: 5;
-    text-decoration: none;
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 5;
+  text-decoration: none;
+  transition: background-color var(--dur-micro) var(--ease-out);
 }
 
 .map-marker-rounded {
-    border-radius: 4px 45% 45% 4px;
+  border-radius: 4px 45% 45% 4px;
 }
 
 .map-marker-point {
-    width: 24px;
-    height: 24px;
-    transform: translate(-50%, -50%);
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
 }
-
-/* 教室名稱提示 */
 
 .marker-label {
-    position: absolute;
-    bottom: calc(100% + 4px);
-    left: 50%;
-    transform: translateX(-50%);
-    background: #183449;
-    color: white;
-    padding: 7px 12px;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: bold;
-    white-space: nowrap;
-    opacity: 0;
-    visibility: hidden;
-    transition: 0.2s;
-    pointer-events: none;
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--color-ink);
+  color: var(--color-sheet);
+  padding: var(--space-2xs) var(--space-sm);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur-micro) var(--ease-out);
+  pointer-events: none;
 }
-
-/* 滑鼠移入標記 */
 
 .map-marker:hover,
 .map-marker:focus-visible,
 .map-marker-highlighted {
-    z-index: 20;
+  z-index: 20;
 }
 
 .map-marker:hover .marker-label,
 .map-marker:focus-visible .marker-label {
-    opacity: 1;
-    visibility: visible;
+  opacity: 1;
+  visibility: visible;
 }
 
-.map-marker:hover, .map-marker:focus-visible {
-    background: #0f766e18;
+.map-marker:hover,
+.map-marker:focus-visible {
+  background: oklch(45% 0.180 350 / 0.14);
+  border-color: var(--color-accent);
 }
 
 .map-marker-highlighted,
 .map-marker-highlighted:hover,
 .map-marker-highlighted:focus-visible {
-    border: 3px solid #1d4ed8;
-    box-shadow: 0 0 0 2px white, 0 0 0 4px #1d4ed8;
+  border: 3px solid var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-sheet), 0 0 0 4px var(--color-accent);
 }
 
 .floor-room-highlighted {
-    border-color: #1d4ed8;
-    background: #eff6ff;
+  border-top-color: var(--color-accent);
+  background: var(--color-accent-wash);
+}
+
+@media (max-width: 960px) {
+  #floorRoomList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  #floorButtons {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #floorRoomList {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

@@ -43,13 +43,22 @@
 <div class="container main-container">
     <!-- 上方控制列 -->
     <div class="booking-heading mb-3">
-        <a href="/borrows-page" class="btn btn-secondary">{{ t('⬅️ 回上一頁') }}</a>
+        <a href="/borrows-page" class="btn btn-outline-primary ui-icon-inline">
+            <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            <span>{{ t('⬅️ 回上一頁').replace('⬅️ ', '') }}</span>
+        </a>
         <h3 id="roomTitle">{{ t('載入中...') }}</h3>
         <div class="week-navigation">
-            <button class="btn btn-outline-light" onclick="changeWeek(-7)">{{ t('⬅️ 上一週') }}</button>
-            <span id="weekRange" class="fw-bold"></span>
-            <button class="btn btn-outline-light" onclick="changeWeek(7)">{{ t('下一週 ➡️') }}</button>
-            <button class="btn btn-light" onclick="goToToday()">{{ t('回到本週') }}</button>
+            <button class="btn btn-outline-primary ui-icon-inline" onclick="changeWeek(-7)">
+                <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                <span>{{ t('⬅️ 上一週').replace('⬅️ ', '') }}</span>
+            </button>
+            <span id="weekRange" class="fw-bold mono-figure"></span>
+            <button class="btn btn-outline-primary ui-icon-inline" onclick="changeWeek(7)">
+                <span>{{ t('下一週 ➡️').replace(' ➡️', '').replace(' →', '') }}</span>
+                <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <button class="btn btn-primary" onclick="goToToday()">{{ t('回到本週') }}</button>
         </div>
     </div>
 

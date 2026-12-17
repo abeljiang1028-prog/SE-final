@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="{{ language }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ t('失物招領｜暨大管院') }}</title>
+    <link rel="stylesheet" href="/static/css/lost_found.css?v=1">
+    {% include "_ui_head.html" %}
+</head>
+<body data-logged-in="{{ 'true' if current_user else 'false' }}"
+      data-user-id="{{ current_user.id if current_user else '' }}"
+      data-is-admin="{{ 'true' if is_admin else 'false' }}">
+
+{% include "_space_header.html" %}
+
+<main>
+    <section class="hero">
+        <div>
+            <h1>{{ t('管院失物招領平台') }}</h1>
+            <p>{{ t('登記並查詢於管理學院各樓層及教室拾獲或遺失的物品，協助師生快速尋回。') }}</p>
+        </div>
+        {% if current_user %}
+        <button type="button" id="openCreateBtn" class="btn-primary-action">
+            <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>{{ t('通報拾獲 / 遺失') }}</span>
+        </button>
+        {% else %}
+        <a href="/login?next=/lost-found-page" class="btn-primary-action">
+            <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            <span>{{ t('登入後發布通報') }}</span>
+        </a>
+        {% endif %}
+    </section>
+
+    <section class="search-panel">
+        <h2 class="ui-icon-inline">
+            <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>{{ t('篩選失物紀錄') }}</span>
+        </h2>
+
+        <form id="filterForm">
+            <div class="filter-grid">
+                <div class="field">
+                    <label for="q">{{ t('關鍵字') }}</label>
+                    <input id="q" type="text" placeholder="{{ t('物品名稱、特徵或地點') }}">
+                </div>
+
+                <div class="field">
+                    <label for="post_type">{{ t('通報類型') }}</label>
+                    <select id="post_type">
+                        <option value="">{{ t('全部類型') }}</option>
+                        <option value="found">{{ t('拾獲招領') }}</option>
+                        <option value="lost">{{ t('遺失協尋') }}</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="category">{{ t('物品分類') }}</label>
+                    <select id="category">
+                        <option value="">{{ t('全部分類') }}</option>
+                        <option value="electronics">{{ t('3C 電子產品') }}</option>
+                        <option value="card">{{ t('證件 / 票卡') }}</option>
+                        <option value="stationery">{{ t('書籍 / 文具') }}</option>
+                        <option value="personal">{{ t('隨身物品 / 雨具') }}</option>
+                        <option value="other">{{ t('其他物品') }}</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="room_id">{{ t('相關教室') }}</label>
+                    <select id="room_id">
+                        <option value="">{{ t('所有教室') }}</option>
+                        {% for room in rooms %}
+                        <option value="{{ room.id }}">{{ room.code }} · {{ room.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="status">{{ t('處理狀態') }}</label>
+                    <select id="status">
+                        <option value="">{{ t('全部狀態') }}</option>
+                        <option value="open" selected>{{ t('待認領 / 協尋中') }}</option>
+                        <option value="claimed">{{ t('認領申請中') }}</option>
+                        <option value="returned">{{ t('已歸還') }}</option>
+                        <option value="closed">{{ t('已結案') }}</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn-primary">{{ t('查詢紀錄') }}</button>
+                <button type="reset" class="btn-secondary">{{ t('清除條件') }}</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="results">
+        <div class="result-heading">
+            <h2>{{ t('失物招領清單') }}</h2>
+            <span id="resultCount"></span>
+        </div>
+
+        <div id="message" role="status"></div>
+        <div id="itemList"></div>
+    </section>
+</main>
+
+<footer>
+    {{ t('國立暨南國際大學｜管院空間管理系統') }}
+</footer>
+
+<!-- 新增通報 Modal -->
+<dialog id="createDialog" class="lf-dialog" aria-labelledby="createDialogTitle">
+    <form id="createForm" enctype="multipart/form-data">
+        <div class="dialog-head">
+            <h3 id="createDialogTitle">{{ t('新增失物招領通報') }}</h3>
+            <button type="button" class="dialog-close" data-close="createDialog" aria-label="{{ t('關閉') }}">
+                <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="dialog-body">
+            <div class="dialog-grid-2">
+                <div class="field">
+                    <label for="c_post_type">{{ t('通報類型') }}</label>
+                    <select id="c_post_type" name="post_type" required>
+                        <option value="found">{{ t('拾獲招領') }}</option>
+                        <option value="lost">{{ t('遺失協尋') }}</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="c_category">{{ t('物品分類') }}</label>
+                    <select id="c_category" name="category" required>
+                        <option value="electronics">{{ t('3C 電子產品') }}</option>
+                        <option value="card">{{ t('證件 / 票卡') }}</option>
+                        <option value="stationery">{{ t('書籍 / 文具') }}</option>
+                        <option value="personal">{{ t('隨身物品 / 雨具') }}</option>
+                        <option value="other">{{ t('其他物品') }}</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="c_title">{{ t('物品名稱') }}</label>
+                <input id="c_title" name="title" type="text" maxlength="120" placeholder="{{ t('例如：黑色折疊傘、學生證') }}" required>
+            </div>
+
+            <div class="dialog-grid-2">
+                <div class="field">
+                    <label for="c_room_id">{{ t('教室地點（選填）') }}</label>
+                    <select id="c_room_id" name="room_id">
+                        <option value="">{{ t('不限 / 公共區域') }}</option>
+                        {% for room in rooms %}
+                        <option value="{{ room.id }}">{{ room.code }} · {{ room.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="c_event_date">{{ t('拾獲 / 遺失日期') }}</label>
+                    <input id="c_event_date" name="event_date" type="date">
+                </div>
+            </div>
+
+            <div class="dialog-grid-2">
+                <div class="field">
+                    <label for="c_location_text">{{ t('詳細位置補充') }}</label>
+                    <input id="c_location_text" name="location_text" type="text" maxlength="120" placeholder="{{ t('例如：2F 電梯口、講桌抽屜') }}">
+                </div>
+                <div class="field">
+                    <label for="c_contact_info">{{ t('保管處或聯絡方式') }}</label>
+                    <input id="c_contact_info" name="contact_info" type="text" maxlength="150" placeholder="{{ t('例如：已交至管院 439 系辦') }}">
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="c_description">{{ t('物品特徵描述') }}</label>
+                <textarea id="c_description" name="description" maxlength="1000" placeholder="{{ t('顏色、品牌、掛飾等辨識資訊') }}"></textarea>
+            </div>
+
+            <div class="field">
+                <label for="c_image">{{ t('物品照片（選填，JPG/PNG/WebP，5 MB 以內）') }}</label>
+                <input id="c_image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp">
+            </div>
+
+            <p id="createError" class="form-error" hidden></p>
+        </div>
+        <div class="dialog-foot">
+            <button type="button" class="btn-secondary" data-close="createDialog">{{ t('取消') }}</button>
+            <button type="submit" class="btn-primary">{{ t('送出通報') }}</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- 物品詳情與認領 Modal -->
+<dialog id="detailDialog" class="lf-dialog" aria-labelledby="detailTitle">
+    <div class="dialog-head">
+        <h3 id="detailTitle"></h3>
+        <button type="button" class="dialog-close" data-close="detailDialog" aria-label="{{ t('關閉') }}">
+            <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+    </div>
+    <div class="dialog-body" id="detailBody"></div>
+    <div class="dialog-foot" id="detailFoot"></div>
+</dialog>
+
+<script src="/static/js/lost_found.js?v=1"></script>
+</body>
+</html>
