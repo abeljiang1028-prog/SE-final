@@ -10,6 +10,7 @@
 </head>
 <body class="booking-page">
 {% include "_booking_header.html" %}
+{% set by_date = request.query_params.get('view') == 'date' %}
 
 <div class="container main-container">
     <div class="booking-heading mb-4">
@@ -20,17 +21,17 @@
     <!-- 分頁標籤 (Tabs) -->
     <ul class="nav nav-tabs mb-4" id="myTab" role="tablist">
         <li class="nav-item" role="presentation">
-            <button class="nav-link active" id="room-tab" data-bs-toggle="tab" data-bs-target="#room" type="button" role="tab">{{ t('依教室查詢') }}</button>
+            <button class="nav-link{% if not by_date %} active{% endif %}" id="room-tab" data-bs-toggle="tab" data-bs-target="#room" type="button" role="tab" aria-controls="room" aria-selected="{{ 'false' if by_date else 'true' }}">{{ t('依教室查詢') }}</button>
         </li>
         <li class="nav-item" role="presentation">
-            <button class="nav-link" id="date-tab" data-bs-toggle="tab" data-bs-target="#date" type="button" role="tab">{{ t('依日期查詢') }}</button>
+            <button class="nav-link{% if by_date %} active{% endif %}" id="date-tab" data-bs-toggle="tab" data-bs-target="#date" type="button" role="tab" aria-controls="date" aria-selected="{{ 'true' if by_date else 'false' }}">{{ t('依日期查詢') }}</button>
         </li>
     </ul>
 
     <!-- Tab 內容 -->
     <div class="tab-content" id="myTabContent">
         <!-- 依教室查詢 -->
-        <div class="tab-pane fade show active" id="room" role="tabpanel">
+        <div class="tab-pane fade{% if not by_date %} show active{% endif %}" id="room" role="tabpanel" aria-labelledby="room-tab">
             <div class="card shadow-sm">
                 <div class="card-body">
                     <label class="form-label">{{ t('請選擇要借用的教室：') }}</label>
@@ -43,7 +44,7 @@
         </div>
 
         <!-- 依日期查詢 -->
-        <div class="tab-pane fade" id="date" role="tabpanel">
+        <div class="tab-pane fade{% if by_date %} show active{% endif %}" id="date" role="tabpanel" aria-labelledby="date-tab">
             <div class="card shadow-sm">
                 <div class="card-body">
                     <label class="form-label">{{ t('請選擇日期：') }}</label>

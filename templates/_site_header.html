@@ -1,0 +1,18 @@
+{% set path = request.url.path %}
+{% set module = navigation_module(destination if path in ['/login', '/register/teacher', '/auth/google/callback'] and destination is defined else path) %}
+{% set nav_role = request.session.get('user', {}).get('role') %}
+{% set nav_admin = is_admin if path == '/' and is_admin is defined else nav_role == 'admin' %}
+<header class="site-header">
+    <div class="site-topbar">
+        <a class="site-brand" href="/" title="{{ t('NCNU｜暨大管院空間管理系統') }}">{{ t('NCNU｜暨大管院空間管理系統') }}</a>
+        {% include "_navigation.html" %}
+    </div>
+    <nav class="site-module-nav" aria-label="{{ t('模組導覽') }}">
+        {% for key, url, label, short in [('home', '/', '主頁', '主頁'), ('A', '/rooms-page', '空間查詢', '空間'), ('B', '/borrows-page', '空間/物品預約借用', '借用'), ('C', '/scheduling-page', '志願排課模組', '排課')] %}
+        <a href="{{ url }}" class="module-tab{% if module == key %} active{% endif %}"{% if module == key %} aria-current="location"{% endif %}>
+            {% if key != 'home' %}<span class="module-letter">{{ key }}</span>{% endif %}
+            <span class="module-label">{{ t(label) }}</span><span class="module-short">{{ t(short) }}</span>
+        </a>
+        {% endfor %}
+    </nav>
+</header>

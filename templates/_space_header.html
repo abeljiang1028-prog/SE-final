@@ -1,13 +1,1 @@
-{% set is_admin = request.session.get("user", {}).get("role") == "admin" %}
-{% set path = request.url.path %}
-{% set public_links = [("/rooms-page", "空間查詢"), ("/floorplans-page", "樓層導覽")] %}
-{% set admin_links = [("/admin/rooms-page", "教室管理"), ("/admin/positions-page", "平面圖位置管理")] %}
-<header{% if is_admin %} class="space-header-sticky"{% endif %}>
-    <div class="brand">{{ t("NCNU｜暨大管院空間管理系統") }}</div>
-    <nav class="space-navigation" aria-label="{{ t('空間導覽') }}">
-        {% for url, label in public_links + (admin_links if is_admin else []) %}
-        <a href="{{ url }}"{% if path == url or (url == "/rooms-page" and path.startswith("/rooms-page/")) %} class="active" aria-current="page"{% endif %}>{{ t(label) }}</a>
-        {% endfor %}
-    </nav>
-    {% include "_navigation.html" %}
-</header>
+{% include "_site_header.html" %}

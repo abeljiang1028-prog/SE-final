@@ -9,14 +9,7 @@
     {% include "_ui_head.html" %}
 </head>
 <body>
-<header>
-    <div class="brand">{{ t('NCNU｜暨大管院空間管理系統') }}</div>
-    <nav aria-label="空間導覽">
-        <a href="/rooms-page">{{ t('空間查詢') }}</a>
-        <a href="/floorplans-page">{{ t('樓層導覽') }}</a>
-    </nav>
-    {% include "_navigation.html" %}
-</header>
+{% include "_site_header.html" %}
 <main class="account">
     <section class="search-panel" aria-labelledby="account-title">
         <h1 id="account-title">{{ t("註冊教師帳號" if registering else ("帳號設定" if user else "登入")) }}</h1>
@@ -24,9 +17,6 @@
         {% if notice %}<p class="account-notice" role="status">{{ t(notice) }}</p>{% endif %}
         {% if user %}
         <p>{{ t("目前以 {name}（{username}）登入。").format(name=user.name, username=user.username) }}</p>
-        {% if user.role == "admin" %}
-        <p><a href="/admin/rooms-page">{{ t('教室管理') }}</a> · <a href="/admin/positions-page">{{ t('平面圖位置管理') }}</a> · <a href="/admin/teacher-accounts">{{ t('教師帳號審核') }}</a></p>
-        {% endif %}
         {% else %}
         {% if registering %}<p>{{ t('教師帳號須由管理員核准後才能登入。') }}</p>{% endif %}
         <form action="{{ '/register/teacher' if registering else '/login' }}" method="post">

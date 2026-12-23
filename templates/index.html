@@ -10,20 +10,7 @@
 </head>
 <body>
 
-    <!-- 頂部導覽列 -->
-    <nav class="navbar navbar-expand-lg bg-white custom-navbar py-3">
-        <div class="container-fluid px-4 px-md-5">
-            <a class="navbar-brand d-flex align-items-center" href="/">
-                <img src="/static/images/logo.png" alt="NCNU IM Logo" height="70" class="me-3">
-                <div>
-                    <h2 class="mb-0 fw-bold title-main">{{ t('管院空間查詢與排課系統') }}</h2>
-                    <h5 class="mb-0 title-sub">{{ t('國立暨南國際大學資訊管理學系') }}</h5>
-                </div>
-            </a>
-
-            {% include "_navigation.html" %}
-        </div>
-    </nav>
+{% include "_site_header.html" %}
 
     <main class="container-fluid px-4 px-md-5 mt-5">
         <h1 class="fw-bold mb-3 main-heading">{{ t('管院平面圖位置與 360° 實景空間預覽') }}</h1>
