@@ -1,4 +1,5 @@
 import asyncio
+import json
 from http.cookies import SimpleCookie
 import os
 import re
@@ -145,6 +146,31 @@ class SigninTests(unittest.TestCase):
         with patch("main.require_approved_user", return_value=self.user):
             self.assertEqual(self.request("GET", destination)[0], 200)
 
+    def test_booking_room_list_uses_shared_room_cards_and_metadata(self):
+        self.assertEqual(self.request("GET", "/borrows/rooms")[0], 401)
+        with patch("routes.signin.authenticate", return_value=self.user):
+            self.assertEqual(self.request("POST", "/login", {
+                "username": "test", "password": "pw", "csrf": self.csrf(),
+            })[0], 303)
+        room = {"id": 42, "code": "管112", "name": "一般教室", "floor": "1F",
+                "capacity": 50, "equipment": "投影機、白板", "image_url": "/static/images/example.jpg"}
+        with patch("routes.borrows.get_db") as database:
+            cursor = database.return_value.__enter__.return_value.cursor.return_value.__enter__.return_value
+            cursor.fetchall.return_value = [room]
+            status, _, body = self.request("GET", "/borrows/rooms")
+            self.assertEqual(status, 200)
+            self.assertEqual(json.loads(body), {"rooms": [room]})
+            for column in ("floor", "capacity", "equipment", "image_url"):
+                self.assertIn(column, cursor.execute.call_args.args[0])
+        with patch("main.require_approved_user", return_value=self.user):
+            _, _, booking = self.request("GET", "/borrows-page")
+            _, _, spaces = self.request("GET", "/rooms-page")
+            for page in (booking, spaces):
+                self.assertIn('/static/js/room-cards.js', page)
+                self.assertIn('/static/css/room-cards.css', page)
+            self.assertIn('id="bookingRoomList" class="room-card-grid"', booking)
+            self.assertIn('/borrows-room-page?room_id=', booking)
+
     def test_inventory_routes_require_an_administrator(self):
         form = {"code": "KEY", "name": "Key", "category": "key", "quantity": 1, "csrf": "bad"}
         self.assertEqual(self.request("GET", "/admin/inventory")[0], 401)
@@ -155,15 +181,49 @@ class SigninTests(unittest.TestCase):
         with patch("routes.admin.require_approved_user", return_value={**self.user, "role": "admin"}):
             self.assertEqual(self.request("POST", "/admin/inventory", form)[0], 403)
 
-    def test_home_shows_inventory_link_only_to_admins(self):
-        link = 'href="/admin/inventory"'
-        self.assertNotIn(link, self.request("GET", "/")[2])
-        for role in ("teacher", "admin"):
+    def test_module_menus_show_only_local_functions_and_role_specific_links(self):
+        def menu(html):
+            match = re.search(r'<nav class="site-menu-panel"[^>]*>(.*?)</nav>', html, re.S)
+            return match[1] if match else ""
+
+        admin_links = {
+            "A": ("/admin/rooms-page", "/admin/positions-page"),
+            "B": ("/admin/borrows-page", "/admin/inventory"),
+            "C": ("/admin/teacher-accounts",),
+        }
+        for role in ("user", "teacher", "admin"):
             with self.subTest(role=role):
+                account = {**self.user, "role": role}
                 form = {"username": "test", "password": "pw", "csrf": self.csrf()}
-                with patch("routes.signin.authenticate", return_value={**self.user, "role": role}):
+                with patch("routes.signin.authenticate", return_value=account):
                     self.assertEqual(self.request("POST", "/login", form)[0], 303)
-                self.assertEqual(link in self.request("GET", "/")[2], role == "admin")
+                with patch("main.require_approved_user", return_value=account), patch("routes.admin.require_approved_user", return_value=account):
+                    for module, path in (("home", "/"), ("A", "/rooms-page"), ("B", "/borrows-page?view=date"), ("C", "/scheduling-page")):
+                        with self.subTest(module=module):
+                            status, _, html = self.request("GET", path)
+                            self.assertEqual(status, 403 if module == "C" and role == "user" else 200)
+                            self.assertIn('class="site-header"', html)
+                            tabs = re.search(r'<nav class="site-module-nav"[^>]*>(.*?)</nav>', html, re.S)[1]
+                            self.assertEqual(tabs.count('class="module-tab'), 4)
+                            self.assertEqual(tabs.count('aria-current="location"'), 1)
+                            panel = menu(html)
+                            for owner, links in admin_links.items():
+                                for link in links:
+                                    self.assertEqual(f'href="{link}"' in panel, owner == module and role == "admin")
+                            if module == "home":
+                                self.assertEqual('data-bs-target="#createAnnouncementModal"' in panel, role == "admin")
+                            if module == "B":
+                                self.assertIn('href="/borrows-page?view=date" class="active"', panel)
+                                self.assertIn('class="tab-pane fade show active" id="date"', html)
+                            if module == "C":
+                                self.assertEqual(bool(panel), role == "admin")
+                                self.assertEqual('class="site-menu"' in html, role == "admin")
+                                if role == "admin":
+                                    self.assertEqual(re.findall(r'href="([^"]+)"', panel), ["/admin/teacher-accounts"])
+                                    self.assertIn('id="c-name"', html)
+                                    self.assertIn('id="link-instructor"', html)
+                                elif role == "teacher":
+                                    self.assertIn('id="c-name"', html)
 
     def test_space_pages_show_management_links_only_to_admins(self):
         pages = ("/rooms-page", "/floorplans-page", "/rooms-page/42")
@@ -177,7 +237,7 @@ class SigninTests(unittest.TestCase):
                 for page in pages:
                     status, _, html = self.request("GET", page)
                     self.assertEqual(status, 200)
-                    self.assertEqual('class="space-header-sticky"' in html, role == "admin")
+                    self.assertIn('class="site-header"', html)
                     for admin_page in admin_pages:
                         self.assertEqual(f'href="{admin_page}"' in html, role == "admin")
                 if role:
@@ -186,7 +246,7 @@ class SigninTests(unittest.TestCase):
                             status, _, html = self.request("GET", page)
                             self.assertEqual(status, 200 if role == "admin" else 403)
                             if role == "admin":
-                                self.assertIn('class="space-header-sticky"', html)
+                                self.assertIn('class="site-header"', html)
                                 for path in (*pages[:2], *admin_pages):
                                     self.assertIn(f'href="{path}"', html)
                                 self.assertIn(f'href="{page}" class="active" aria-current="page"', html)
@@ -247,7 +307,8 @@ class SigninTests(unittest.TestCase):
                 self.assertEqual(headers[b"location"], b"/schedule")
                 _, _, page = self.request("GET", "/rooms-page")
                 self.assertIn("https://lh3.googleusercontent.com/test", page)
-                _, _, page = self.request("GET", "/")
+                with patch("routes.admin.require_approved_user", return_value=account):
+                    _, _, page = self.request("GET", "/")
                 self.assertIn("https://lh3.googleusercontent.com/test", page)
                 _, _, page = self.request("GET", "/login")
                 self.assertNotIn('id="bind-password"', page)

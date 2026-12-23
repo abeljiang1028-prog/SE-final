@@ -1,4 +1,4 @@
-/* Hallmark · base floor & Almanac document primitives */
+/* Analog Scrapbook · Textured Paper & Editorial Base Primitives */
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -6,7 +6,8 @@
 
 html {
   overflow-x: clip;
-  scroll-padding-top: 84px;
+  scroll-padding-top: 136px;
+  scrollbar-gutter: stable;
   scrollbar-color: var(--color-rule-2) var(--color-paper-2);
 }
 
@@ -14,8 +15,19 @@ body {
   margin: 0;
   overflow-x: clip;
   background-color: var(--color-paper);
+  /* Subtle woven paper grain + archival drafting dot grid */
+  background-image:
+    radial-gradient(rgba(117, 106, 94, 0.14) 1px, transparent 1px),
+    repeating-linear-gradient(
+      0deg,
+      rgba(166, 149, 128, 0.03) 0px,
+      rgba(166, 149, 128, 0.03) 1px,
+      transparent 1px,
+      transparent 28px
+    );
+  background-size: 22px 22px, 100% 28px;
   color: var(--color-ink-2);
-  font-family: var(--font-ui);
+  font-family: var(--font-body);
   font-size: var(--text-md);
   line-height: 1.55;
   font-synthesis: none;
@@ -24,8 +36,8 @@ body {
 }
 
 ::selection {
-  background-color: var(--color-accent);
-  color: var(--color-accent-ink);
+  background-color: var(--kodak-gold);
+  color: var(--color-ink);
 }
 
 h1, h2, h3, h4 {
@@ -33,7 +45,7 @@ h1, h2, h3, h4 {
   font-weight: var(--display-weight);
   color: var(--color-ink);
   letter-spacing: var(--tracking-display);
-  line-height: 1.1;
+  line-height: 1.18;
   text-wrap: balance;
   overflow-wrap: break-word;
   min-width: 0;
@@ -46,7 +58,7 @@ p {
 a {
   color: var(--color-ink);
   text-decoration-color: var(--color-accent);
-  text-underline-offset: 0.18em;
+  text-underline-offset: 0.2em;
   text-decoration-thickness: 1px;
   transition: color var(--dur-micro) var(--ease-out),
               text-decoration-color var(--dur-micro) var(--ease-out);
@@ -73,7 +85,7 @@ a:hover {
   font-variant-numeric: tabular-nums;
 }
 
-/* Almanac rule primitives */
+/* Archival rule primitives */
 .rule-firm {
   border-bottom: var(--rule-bar) solid var(--color-rule-2);
 }
@@ -84,8 +96,9 @@ a:hover {
 
 .almanac-sheet {
   background-color: var(--color-sheet);
-  border-top: var(--rule-bar) solid var(--color-ink);
-  border-bottom: var(--rule-hair) solid var(--color-rule);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-top: 3px solid var(--color-ink);
+  box-shadow: var(--shadow-card);
 }
 
 .almanac-well {

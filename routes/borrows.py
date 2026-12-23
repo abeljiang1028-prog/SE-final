@@ -51,7 +51,11 @@ def get_items(current_user = Depends(get_current_user)):
 def get_rooms(current_user = Depends(get_current_user)):
     with get_db() as conn:
         with conn.cursor() as cur:
-            cur.execute("SELECT id, code, name FROM rooms ORDER BY code")
+            cur.execute("""
+                SELECT id, code, name, floor, capacity, equipment, image_url
+                FROM rooms
+                ORDER BY code
+            """)
             rooms = cur.fetchall()
     return {"rooms": rooms}
 

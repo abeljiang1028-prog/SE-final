@@ -1,0 +1,140 @@
+/* Analog Scrapbook · Polaroid Room Cards */
+
+.room-card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 26px;
+}
+
+.room-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: #FFFFFF;
+    border: 1.5px solid var(--color-rule-2);
+    border-radius: 2px;
+    padding: 12px 12px 16px;
+    overflow: visible;
+    box-shadow: var(--shadow-polaroid);
+    transition: transform 0.22s var(--ease-out),
+                box-shadow 0.22s var(--ease-out),
+                border-color 0.22s var(--ease-out);
+}
+
+/* Subtle masking tape strip at top of Polaroid card */
+.room-card::before {
+    content: "";
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-1.5deg);
+    width: 68px;
+    height: 18px;
+    background: var(--tape-cream);
+    border-left: 1px dashed rgba(166, 149, 128, 0.45);
+    border-right: 1px dashed rgba(166, 149, 128, 0.45);
+    box-shadow: 0 1px 2px rgba(35, 31, 32, 0.1);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.room-card:hover {
+    transform: translateY(-4px) rotate(-0.4deg);
+    border-color: var(--color-ink);
+    box-shadow: 0 10px 24px rgba(35, 31, 32, 0.18);
+}
+
+.room-image {
+    display: block;
+    flex-shrink: 0;
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    border: 1px solid var(--color-rule);
+}
+
+.image-placeholder {
+    height: 190px;
+    background: var(--color-paper-2);
+    border: 1px dashed var(--color-rule-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-outlier);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+}
+
+.room-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 16px 6px 4px;
+}
+
+.room-code {
+    align-self: flex-start;
+    display: inline-block;
+    background: var(--folder-butter);
+    color: var(--color-ink);
+    border: 1px solid var(--color-ink);
+    box-shadow: 2px 2px 0 var(--color-ink);
+    padding: 4px 10px;
+    border-radius: 2px;
+    font-family: var(--font-outlier);
+    font-size: var(--text-sm);
+    font-weight: 700;
+}
+
+.room-content h3 {
+    margin: 14px 0 8px;
+    font-family: var(--font-display);
+    font-size: 1.17em;
+    font-weight: 700;
+    color: var(--color-ink);
+}
+
+.room-content p {
+    margin: 5px 0;
+    color: var(--color-muted);
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+.room-content p:last-of-type {
+    margin-bottom: 18px;
+}
+
+.room-content .detail-btn {
+    width: 100%;
+    margin-top: auto;
+    background: var(--color-ink);
+    color: var(--kodak-gold);
+    padding: 11px 20px;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 2px;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color var(--dur-micro) var(--ease-out),
+                color var(--dur-micro) var(--ease-out);
+}
+
+.room-content .detail-btn:hover {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-accent-ink);
+}
+
+@media (max-width: 900px) {
+    .room-card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .room-card-grid {
+        grid-template-columns: 1fr;
+    }
+}

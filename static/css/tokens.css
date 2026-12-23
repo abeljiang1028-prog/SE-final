@@ -1,56 +1,71 @@
-/* Hallmark · v2.0.0 · theme: almanac-ncnu · genre: editorial · posture: restrained · mode: redesign · depth: full · scope: site */
-/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · white paper canvas with #145e9d NCNU IM primary signal and crisp two-weight rules */
+/* Analog Scrapbook · Retro Film & Manila Folder Archive Design System */
 
 :root {
-  /* Clean light-slate paper canvas so white #ffffff panels stand out clearly */
-  --color-paper: #f3f6fa;
-  --color-paper-2: #e9eff6;
-  --color-paper-3: #dce5f0;
-  --color-sheet: #ffffff;
-  --color-sheet-2: #f9fbfd;
+  /* Warm Paper, Kraft & Polaroid Surface Palette */
+  --color-paper: #F4EFE6;
+  --color-paper-2: #EAE1D0;
+  --color-paper-3: #DFD3BE;
+  --color-sheet: #FCF9F2;
+  --color-sheet-2: #F7F2E8;
 
-  --color-ink: #172b3d;
-  --color-ink-2: #2c4154;
-  --color-muted: #54687a;
+  /* Espresso & Sepia Ink */
+  --color-ink: #231F20;
+  --color-ink-2: #3E352F;
+  --color-muted: #756A5E;
 
-  --color-rule: #d5e0ec;
-  --color-rule-2: #9fb4ca;
+  --color-rule: #D6CBB8;
+  --color-rule-2: #A69580;
 
-  --color-accent: #145e9d;
-  --color-accent-2: #0f4676;
-  --color-accent-ink: #ffffff;
-  --color-accent-wash: #eaf2fa;
-  --color-focus: #145e9d;
+  /* Primary Stamp Terracotta + Kodak Film & Manila Folder Palette */
+  --color-accent: #C84B31;
+  --color-accent-2: #A33720;
+  --color-accent-ink: #FCF9F2;
+  --color-accent-wash: #F9EAE4;
+  --color-focus: #C84B31;
+
+  /* Reference Collage Tokens */
+  --folder-lavender: #C3B8D0;
+  --folder-cocoa: #967B65;
+  --folder-butter: #E8DF9E;
+  --folder-teal: #8BBEC9;
+  --kodak-gold: #F2B705;
+  --kodak-amber: #D99B16;
+  --film-dark: #321E14;
+  --film-border: #4B2E1E;
+  --tape-cream: rgba(235, 224, 198, 0.82);
+  --tape-sage: rgba(169, 192, 168, 0.72);
+  --sage-label: #2F5D46;
 
   /* Semantic status tones */
-  --color-ok: oklch(42% 0.120 155);
-  --color-ok-bg: oklch(94% 0.025 155);
-  --color-warn: oklch(48% 0.140 75);
-  --color-warn-bg: oklch(95% 0.030 80);
-  --color-danger: oklch(46% 0.175 22);
-  --color-danger-bg: oklch(95% 0.028 22);
-  --color-info: #145e9d;
-  --color-info-bg: oklch(95.5% 0.022 248);
+  --color-ok: #2F5D46;
+  --color-ok-bg: #E7F0EA;
+  --color-warn: #A6680E;
+  --color-warn-bg: #FCF3DB;
+  --color-danger: #B8332A;
+  --color-danger-bg: #FBE9E7;
+  --color-info: #2D6675;
+  --color-info-bg: #E6F2F4;
 
   /* Typography */
-  --font-display: "Hanken Grotesk", "Noto Sans TC", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Newsreader", "Noto Serif TC", "Noto Sans TC", ui-serif, Georgia, serif;
-  --font-ui: "Hanken Grotesk", "Noto Sans TC", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Noto Serif TC", "Playfair Display", Georgia, serif;
+  --font-editorial: "Playfair Display", "Noto Serif TC", Georgia, serif;
+  --font-body: "Noto Sans TC", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-ui: "Plus Jakarta Sans", "Noto Sans TC", ui-sans-serif, system-ui, sans-serif;
   --font-outlier: "IBM Plex Mono", ui-monospace, monospace;
 
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.5625rem;
-  --text-title: clamp(1.35rem, 1.8vw, 1.75rem);
-  --text-section: clamp(1.75rem, 2.8vw, 2.5rem);
-  --text-display-s: clamp(2rem, 3.6vw, 3.125rem);
-  --text-display: clamp(2.25rem, 4.4vw, 3.75rem);
+  --text-lg: 1.1875rem;
+  --text-xl: 1.5rem;
+  --text-title: clamp(1.25rem, 1.8vw, 1.625rem);
+  --text-section: clamp(1.625rem, 2.5vw, 2.25rem);
+  --text-display-s: clamp(1.875rem, 3.2vw, 2.75rem);
+  --text-display: clamp(2rem, 3.8vw, 3.25rem);
 
-  --tracking-display: -0.02em;
-  --tracking-hero: -0.03em;
-  --display-weight: 600;
+  --tracking-display: -0.015em;
+  --tracking-hero: -0.02em;
+  --display-weight: 700;
 
   /* Spacing scale */
   --space-3xs: 2px;
@@ -64,13 +79,14 @@
   --space-3xl: 96px;
   --space-4xl: 144px;
 
-  /* Geometry & Rules */
-  --radius-card: 2px;
-  --radius-input: 4px;
-  --radius-pill: 4px;
+  /* Tactile Geometry & Paper Shadows */
+  --radius-card: 3px;
+  --radius-input: 3px;
+  --radius-pill: 2px;
   --rule-hair: 1px;
   --rule-bar: 2px;
-  --shadow-card: 0 2px 8px oklch(22% 0.025 245 / 0.05);
+  --shadow-card: 0 2px 0 rgba(35, 31, 32, 0.08), 0 6px 16px rgba(62, 53, 47, 0.08);
+  --shadow-polaroid: 0 4px 14px rgba(35, 31, 32, 0.14), 0 1px 3px rgba(35, 31, 32, 0.09);
   --container-max: 1380px;
 
   /* Z-index layers */
@@ -84,8 +100,8 @@
   --z-tooltip: 600;
 
   /* Motion */
-  --dur-micro: 120ms;
-  --dur-short: 220ms;
+  --dur-micro: 140ms;
+  --dur-short: 240ms;
   --dur-long: 420ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in: cubic-bezier(0.7, 0, 0.84, 0);

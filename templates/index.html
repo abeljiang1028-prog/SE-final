@@ -5,230 +5,383 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ t('管院空間查詢與排課系統') }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="/static/css/index.css?v=2" rel="stylesheet">
+    <link href="/static/css/index.css?v=4" rel="stylesheet">
     {% include "_ui_head.html" %}
 </head>
 <body>
 
-<!-- 頂部導覽列 -->
-<nav class="navbar navbar-expand-lg bg-white custom-navbar py-3">
-    <div class="container-fluid px-4 px-md-5">
-        <a class="navbar-brand d-flex align-items-center" href="/">
-            <img src="/static/images/logo.png" alt="NCNU IM Logo" height="70" class="me-3">
-            <div>
-                <h2 class="mb-0 fw-bold title-main">{{ t('管院空間查詢與排課系統') }}</h2>
-                <h5 class="mb-0 title-sub">{{ t('國立暨南國際大學資訊管理學系') }}</h5>
-            </div>
-        </a>
+{% include "_site_header.html" %}
 
-        {% include "_navigation.html" %}
+    <main class="home-main">
+        <section class="home-atlas" aria-labelledby="home-heading">
+            <h1 id="home-heading" class="home-heading">{{ t('管院平面圖位置與 360° 實景空間預覽') }}</h1>
+            <p id="floorTitle" class="home-floor-status">{{ t('目前顯示：管理學院 2F') }}</p>
+
+            <div class="floor-selector" role="group" aria-label="{{ t('樓層切換') }}">
+                <button type="button" class="floor-btn" onclick="changeFloor(this, 'B1')">B1</button>
+                <button type="button" class="floor-btn" onclick="changeFloor(this, '1F')">1F</button>
+                <button type="button" class="floor-btn active" onclick="changeFloor(this, '2F')">2F</button>
+                <button type="button" class="floor-btn" onclick="changeFloor(this, '3F')">3F</button>
+                <button type="button" class="floor-btn" onclick="changeFloor(this, '4F')">4F</button>
+                <button type="button" class="floor-btn" onclick="changeFloor(this, '5F')">5F</button>
+            </div>
+
+            <div class="floorplan-stage">
+                <img id="floorImage" src="/static/images/floorplansf2.png" alt="{{ t('管院平面圖') }}" class="img-fluid" style="max-height: 760px; width: 100%; object-fit: contain;">
+            </div>
+        </section>
+
+        <!-- 系統公告與借用規範  -->
+        <section class="announcement-section" id="home-announcements" aria-labelledby="announcement-title">
+            <div class="announcement-header">
+                <div class="announcement-header-left">
+                    <h2 class="announcement-title" id="announcement-title">{{ t('📢 系統公告與借用規範') | replace('📢 ', '') }}</h2>
+                    <div class="announcement-filters" role="group" aria-label="{{ t('公告分類') }}">
+                        <button type="button" class="announcement-filter" data-category="all" aria-pressed="true" aria-controls="announcement-list">{{ t('全部') }}</button>
+                        <button type="button" class="announcement-filter" data-category="booking" aria-pressed="false" aria-controls="announcement-list">{{ t('借用規則') }}</button>
+                        <button type="button" class="announcement-filter" data-category="scheduling" aria-pressed="false" aria-controls="announcement-list">{{ t('排課時程') }}</button>
+                    </div>
+                </div>
+
+                {% if is_admin %}
+                <button type="button" class="btn btn-primary btn-sm px-3" data-bs-toggle="modal" data-bs-target="#createAnnouncementModal">
+                    {{ t('+ 新增公告') }}
+                </button>
+                {% endif %}
+            </div>
+
+            <div class="announcement-list" id="announcement-list">
+                {% for ann in announcements %}
+                {% set badge_class = {
+                'warning': 'bg-warning text-dark',
+                'info': 'bg-info text-dark',
+                'success': 'bg-success text-white',
+                'primary': 'bg-primary text-white',
+                'secondary': 'bg-secondary text-white',
+                'danger': 'bg-danger text-white'
+                }.get(ann.badge_style, 'bg-primary text-white') %}
+
+                <div class="announcement-item"
+                     data-announcement-category="{{ ann.category }}"
+                     data-announcement-id="{{ ann.id }}">
+                    {% if ann.open_periods_modal %}
+                    <a href="#" class="announcement-link"
+                       data-bs-toggle="modal" data-bs-target="#periodsModal">
+                        {% else %}
+                        <a href="#" class="announcement-link"
+                           data-bs-toggle="modal" data-bs-target="#announcementDetailModal"
+                           data-detail-badge="{{ t(ann.badge_text) }}"
+                           data-detail-badge-class="{{ badge_class }}"
+                           data-detail-title="{{ t(ann.title) }}"
+                           data-detail-content="{{ t(ann.content) }}"
+                           data-detail-published="{{ ann.published_on }}">
+                            {% endif %}
+                            <span class="badge {{ badge_class }}">{{ t(ann.badge_text) }}</span>
+                            <div>
+                                <h3>{{ t(ann.title) }}</h3>
+                                <p>{{ t(ann.content) }}</p>
+                            </div>
+                            <div class="announcement-date">
+                                {% if ann.is_pinned %}
+                                <span class="badge bg-light text-secondary border">{{ t('置頂說明') }}</span>
+                                {% else %}
+                                <span>{{ ann.published_on }}</span>
+                                {% endif %}
+                            </div>
+                        </a>
+
+                        {% if is_admin %}
+                        <button type="button"
+                                class="btn btn-outline-danger btn-sm flex-shrink-0"
+                                onclick="deleteAnnouncement({{ ann.id }})"
+                                title="{{ t('刪除公告') }}">
+                            {{ t('刪除') }}
+                        </button>
+                        {% endif %}
+                </div>
+                {% else %}
+                <p class="text-muted py-4 mb-0">{{ t('目前尚無系統公告。') }}</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        {% if is_admin %}
+        <!-- 管理員新增公告 Modal -->
+        <div class="modal fade" id="createAnnouncementModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content">
+                    <form id="createAnnouncementForm">
+                        <div class="modal-header bg-primary text-white">
+                            <h5 class="modal-title fw-bold">{{ t('新增系統公告') }}</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body p-4">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label fw-bold">{{ t('公告分類') }}</label>
+                                    <select name="category" class="form-select" required>
+                                        <option value="booking">{{ t('借用規則') }}</option>
+                                        <option value="scheduling">{{ t('排課時程') }}</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-bold">{{ t('標籤文字') }}</label>
+                                    <input type="text" name="badge_text" class="form-control" maxlength="30" placeholder="{{ t('例如：最新通知') }}" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-bold">{{ t('標籤顏色') }}</label>
+                                    <select name="badge_style" class="form-select">
+                                        <option value="primary">{{ t('深藍 (Primary)') }}</option>
+                                        <option value="info">{{ t('淺藍 (Info)') }}</option>
+                                        <option value="success">{{ t('綠色 (Success)') }}</option>
+                                        <option value="warning">{{ t('黃色 (Warning)') }}</option>
+                                        <option value="danger">{{ t('紅色 (Danger)') }}</option>
+                                        <option value="secondary">{{ t('灰色 (Secondary)') }}</option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-bold">{{ t('公告標題') }}</label>
+                                    <input type="text" name="title" class="form-control" maxlength="200" required>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-bold">{{ t('公告內容') }}</label>
+                                    <textarea name="content" class="form-control" rows="3" required></textarea>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">{{ t('跳轉站內連結（選填）') }}</label>
+                                    <input type="text" name="link_url" class="form-control" placeholder="/borrows-page">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">{{ t('公告日期（選填，預設今天）') }}</label>
+                                    <input type="date" name="published_on" class="form-control">
+                                </div>
+                                <div class="col-12 d-flex flex-wrap gap-4 pt-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="is_pinned" id="annIsPinned">
+                                        <label class="form-check-label" for="annIsPinned">{{ t('置頂顯示（顯示「置頂說明」並排在最前）') }}</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="open_periods_modal" id="annOpenPeriods">
+                                        <label class="form-check-label" for="annOpenPeriods">{{ t('點擊彈出 1–13 節次表視窗') }}</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ t('取消') }}</button>
+                            <button type="submit" class="btn btn-primary">{{ t('儲存發布') }}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </main>
+
+    <!-- 節次時間表專用的彈出視窗 (Modal) -->
+    <div class="modal fade" id="periodsModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title fw-bold">{{ t('國立暨南國際大學 管院教室借用時間對照表') }}</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="alert alert-warning mb-4">
+                        <strong>{{ t('💡 溫馨提醒：') | replace('💡 ', '') }}</strong> {{ t('第 5 節 (12:10–13:00) 為午休時間，但系統仍開放借用，若於該時段借用請保持安靜。') }}
+                    </div>
+                    <table class="table table-bordered text-center align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th width="20%">{{ t('節次') }}</th>
+                                <th width="40%">{{ t('時間') }}</th>
+                                <th width="40%">{{ t('備註') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>{{ t('第 1 節') }}</td><td>08:10 - 09:00</td><td></td></tr>
+                            <tr><td>{{ t('第 2 節') }}</td><td>09:10 - 10:00</td><td></td></tr>
+                            <tr><td>{{ t('第 3 節') }}</td><td>10:10 - 11:00</td><td></td></tr>
+                            <tr><td>{{ t('第 4 節') }}</td><td>11:10 - 12:00</td><td></td></tr>
+                            <tr class="table-warning"><td class="fw-bold">{{ t('第 5 節') }}</td><td class="fw-bold">12:10 - 13:00</td><td class="fw-bold text-danger">{{ t('午休時間 (可借用)') }}</td></tr>
+                            <tr><td>{{ t('第 6 節') }}</td><td>13:30 - 14:20</td><td></td></tr>
+                            <tr><td>{{ t('第 7 節') }}</td><td>14:30 - 15:20</td><td></td></tr>
+                            <tr><td>{{ t('第 8 節') }}</td><td>15:30 - 16:20</td><td></td></tr>
+                            <tr><td>{{ t('第 9 節') }}</td><td>16:30 - 17:20</td><td></td></tr>
+                            <tr><td>{{ t('第 10 節') }}</td><td>17:30 - 18:20</td><td></td></tr>
+                            <tr><td>{{ t('第 11 節') }}</td><td>18:30 - 19:20</td><td></td></tr>
+                            <tr><td>{{ t('第 12 節') }}</td><td>19:30 - 20:20</td><td></td></tr>
+                            <tr><td>{{ t('第 13 節') }}</td><td>20:30 - 21:20</td><td></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ t('關閉視窗') }}</button>
+                </div>
+            </div>
+        </div>
     </div>
-</nav>
 
-<main class="container-fluid px-4 px-md-5 mt-5">
-    <h1 class="fw-bold mb-3 main-heading">{{ t('管院平面圖位置與 360° 實景空間預覽') }}</h1>
-    <h4 id="floorTitle" class="fw-bold mb-4 text-secondary">{{ t('目前顯示：管理學院 2F') }}</h4>
-
-    <!-- 樓層按鈕群 -->
-    <div class="d-flex flex-wrap gap-3 mb-4">
-        <button class="btn floor-btn" onclick="changeFloor(this, 'B1')">{{ t('管理學院 B1') }}</button>
-        <button class="btn floor-btn" onclick="changeFloor(this, '1F')">{{ t('管理學院 1F') }}</button>
-        <button class="btn floor-btn active" onclick="changeFloor(this, '2F')">{{ t('管理學院 2F') }}</button>
-        <button class="btn floor-btn" onclick="changeFloor(this, '3F')">{{ t('管理學院 3F') }}</button>
-        <button class="btn floor-btn" onclick="changeFloor(this, '4F')">{{ t('管理學院 4F') }}</button>
-        <button class="btn floor-btn" onclick="changeFloor(this, '5F')">{{ t('管理學院 5F') }}</button>
-    </div>
-
-    <div class="d-flex justify-content-center align-items-center bg-light rounded mb-5" style="min-height: 500px; overflow: hidden; border: 1px solid #dee2e6;">
-        <!-- 預設載入 2F 的圖片 (floorplansf2.png) -->
-        <img id="floorImage" src="/static/images/floorplansf2.png" alt="{{ t('管院平面圖') }}" class="img-fluid w-100" style="object-fit: contain; max-height: 800px;">
-    </div>
-
-    <!-- 系統公告與借用規範  -->
-    <section class="announcement-section mb-5" id="home-announcements" aria-labelledby="announcement-title">
-        <div class="d-flex flex-wrap align-items-center gap-3 mb-4 border-bottom pb-3">
-            <h3 class="fw-bold mb-0 me-2 text-primary" id="announcement-title">{{ t('📢 系統公告與借用規範') }}</h3>
-            <div class="d-flex flex-wrap gap-3" role="group" aria-label="{{ t('公告分類') }}">
-                <button type="button" class="announcement-filter" data-category="all" aria-pressed="true" aria-controls="announcement-list">{{ t('全部') }}</button>
-                <button type="button" class="announcement-filter" data-category="booking" aria-pressed="false" aria-controls="announcement-list">{{ t('借用規則') }}</button>
-                <button type="button" class="announcement-filter" data-category="scheduling" aria-pressed="false" aria-controls="announcement-list">{{ t('排課時程') }}</button>
-            </div>
-        </div>
-
-        <div class="announcement-list" id="announcement-list">
-            <!-- 公告 1：點擊彈出節次表視窗 -->
-            <a href="#" class="announcement-item py-3 border-bottom d-flex align-items-start text-decoration-none text-dark" data-announcement-category="booking" data-bs-toggle="modal" data-bs-target="#periodsModal">
-                <span class="badge bg-warning text-dark me-3 mt-1 px-3 py-2 rounded-pill">{{ t('節次表') }}</span>
-                <div class="flex-grow-1">
-                    <h5 class="fw-bold mb-1">{{ t('【重要】管理學院第 1 至第 13 節上課與借用時間對照表 (含午休開放說明)') }}</h5>
-                    <p class="text-muted mb-0 small">{{ t('每日 08:10 起至 21:20 共 13 節；') }}<span class="text-danger fw-bold">{{ t('第 5 節 (12:10–13:00) 為午休時間，系統仍開放教室借用。') }}</span><br>{{ t('點擊後檢視完整節次表。') }}</p>
+    <!-- 公告詳情 Modal -->
+    <div class="modal fade" id="announcementDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <span id="annDetailBadge" class="badge rounded-pill px-3 py-2 bg-primary text-white"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ t('關閉') }}"></button>
                 </div>
-                <div class="ms-3 text-nowrap">
-                    <span class="text-primary small fw-bold">{{ t('查看明細 ➔') }}</span>
+                <div class="modal-body p-4">
+                    <h4 id="annDetailTitle" class="fw-bold mb-3"></h4>
+                    <p id="annDetailContent" class="mb-0" style="white-space: pre-wrap;"></p>
                 </div>
-            </a>
-
-            <!-- 公告 2：點擊跳轉至借用首頁 -->
-            <a href="/borrows-page" class="announcement-item py-3 border-bottom d-flex align-items-start text-decoration-none text-dark" data-announcement-category="booking">
-                <span class="badge bg-info text-dark me-3 mt-1 px-3 py-2 rounded-pill">{{ t('審核機制') }}</span>
-                <div class="flex-grow-1">
-                    <h5 class="fw-bold mb-1">{{ t('同教室同時段「雙申請單並存送審」與自動退件規則說明') }}</h5>
-                    <p class="text-muted mb-0 small">{{ t('同一教室與時段允許最多 2 張申請單同時送審；當管理員核准其中一張申請單時，系統將自動退件其餘重疊時段之申請單。點擊前往借用系統。') }}</p>
+                <div class="modal-footer">
+                    <span id="annDetailPublished" class="text-muted small me-auto"></span>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ t('關閉視窗') }}</button>
                 </div>
-                <div class="ms-3 text-nowrap text-end">
-                    <span class="badge bg-light text-secondary border">{{ t('置頂說明') }}</span>
-                </div>
-            </a>
-
-            <!-- 公告 3：點擊跳轉至借用首頁 -->
-            <a href="/borrows-page" class="announcement-item py-3 border-bottom d-flex align-items-start text-decoration-none text-dark" data-announcement-category="booking">
-                <span class="badge bg-success text-white me-3 mt-1 px-3 py-2 rounded-pill">{{ t('物品領還') }}</span>
-                <div class="flex-grow-1">
-                    <h5 class="fw-bold mb-1">{{ t('教室鑰匙、投影筆、筆記型電腦領用與歸還標準流程') }}</h5>
-                    <p class="text-muted mb-0 small">{{ t('預約核准後，請於借用時段前至管理學院系辦領取鑰匙與設備，由管理員於系統註記「已借出」；使用完畢後須歸還並經管理員確認歸還。') }}</p>
-                </div>
-                <div class="ms-3 text-nowrap">
-                    <span class="text-secondary small">2026-12-01</span>
-                </div>
-            </a>
-
-            <!-- 公告 4：點擊跳轉至排課系統 -->
-            <a href="/scheduling-page" class="announcement-item py-3 border-bottom d-flex align-items-start text-decoration-none text-dark" data-announcement-category="scheduling">
-                <span class="badge bg-primary text-white me-3 mt-1 px-3 py-2 rounded-pill">{{ t('排課系統') }}</span>
-                <div class="flex-grow-1">
-                    <h5 class="fw-bold mb-1">{{ t('115 學年度第 2 學期教師志願排課系統開放登記通知') }}</h5>
-                    <p class="text-muted mb-0 small">{{ t('教師可登記每週排課志願，管理員可查閱與調整共同課表。') }}</p>
-                </div>
-                <div class="ms-3 text-nowrap">
-                    <span class="text-secondary small">2026-11-28</span>
-                </div>
-            </a>
-        </div>
-
-        <div class="mt-4 d-flex justify-content-between align-items-center" data-announcement-category="booking">
-            <!-- 底部的 1-13 節次表連結，也改成彈出視窗 -->
-            <a href="#" class="text-primary text-decoration-none fw-bold small" data-bs-toggle="modal" data-bs-target="#periodsModal">{{ t('🔍 檢視完整 1-13 節次時間表') }}</a>
-        </div>
-    </section>
-</main>
-
-<!-- 節次時間表專用的彈出視窗 (Modal) -->
-<div class="modal fade" id="periodsModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content">
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title fw-bold">{{ t('國立暨南國際大學 管院教室借用時間對照表') }}</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body p-4">
-                <div class="alert alert-warning mb-4">
-                    <strong>{{ t('💡 溫馨提醒：') }}</strong> {{ t('第 5 節 (12:10–13:00) 為午休時間，但系統仍開放借用，若於該時段借用請保持安靜。') }}
-                </div>
-                <table class="table table-bordered text-center align-middle">
-                    <thead class="table-light">
-                        <tr>
-                            <th width="20%">{{ t('節次') }}</th>
-                            <th width="40%">{{ t('時間') }}</th>
-                            <th width="40%">{{ t('備註') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr><td>{{ t('第 1 節') }}</td><td>08:10 - 09:00</td><td></td></tr>
-                        <tr><td>{{ t('第 2 節') }}</td><td>09:10 - 10:00</td><td></td></tr>
-                        <tr><td>{{ t('第 3 節') }}</td><td>10:10 - 11:00</td><td></td></tr>
-                        <tr><td>{{ t('第 4 節') }}</td><td>11:10 - 12:00</td><td></td></tr>
-                        <tr class="table-warning"><td class="fw-bold">{{ t('第 5 節') }}</td><td class="fw-bold">12:10 - 13:00</td><td class="fw-bold text-danger">{{ t('午休時間 (可借用)') }}</td></tr>
-                        <tr><td>{{ t('第 6 節') }}</td><td>13:30 - 14:20</td><td></td></tr>
-                        <tr><td>{{ t('第 7 節') }}</td><td>14:30 - 15:20</td><td></td></tr>
-                        <tr><td>{{ t('第 8 節') }}</td><td>15:30 - 16:20</td><td></td></tr>
-                        <tr><td>{{ t('第 9 節') }}</td><td>16:30 - 17:20</td><td></td></tr>
-                        <tr><td>{{ t('第 10 節') }}</td><td>17:30 - 18:20</td><td></td></tr>
-                        <tr><td>{{ t('第 11 節') }}</td><td>18:30 - 19:20</td><td></td></tr>
-                        <tr><td>{{ t('第 12 節') }}</td><td>19:30 - 20:20</td><td></td></tr>
-                        <tr><td>{{ t('第 13 節') }}</td><td>20:30 - 21:20</td><td></td></tr>
-                    </tbody>
-                </table>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ t('關閉視窗') }}</button>
             </div>
         </div>
     </div>
-</div>
 
-<!-- 需求 3：頁尾 Footer -->
-<footer class="custom-footer text-white pt-5 pb-4 mt-5">
-    <div class="container px-4 px-md-5">
-        <div class="row align-items-center mb-4">
-            <!-- 左側 Logo -->
-            <div class="col-md-4 text-center text-md-start mb-4 mb-md-0">
-                <!-- 使用 CSS filter 讓深藍色 Logo 變成純白色 -->
-                <img src="/static/images/logo.png" alt="NCNU IM Logo" height="180" style="filter: brightness(0) invert(1);">
+    <footer class="custom-footer">
+        <div class="custom-footer-inner">
+            <div class="footer-grid">
+                <div class="footer-logo-wrap">
+                    <img src="/static/images/logo.png" alt="NCNU IM Logo">
+                </div>
+                <div class="footer-org">
+                    <h3>{{ t('國立暨南國際大學資訊管理學系') }}</h3>
+                    <p class="footer-org-en">National Chi Nan University Department of Information Management</p>
+
+                    <dl class="footer-meta">
+                        <dt>{{ t('地址') }}</dt>
+                        <dd>{{ t('🏠 地址：545301 南投縣埔里鎮大學路470號管理學院439室資訊管理學系') | replace('🏠 地址：', '') | replace('Address: ', '') }}</dd>
+                        <dt>{{ t('電話') }}</dt>
+                        <dd>{{ t('📞 電話：049-2910960 #4541(教師相關事務)、#4543(學生相關事務)、#4545(系辦實習生)') | replace('📞 電話：', '') | replace('Phone: ', '') }}</dd>
+                        <dt>{{ t('傳真') }}</dt>
+                        <dd>{{ t('📠 傳真：049-2915205') | replace('📠 傳真：', '') | replace('Fax: ', '') }}</dd>
+                        <dt>Email</dt>
+                        <dd><a href="mailto:im@mail.ncnu.edu.tw">im@mail.ncnu.edu.tw</a></dd>
+                        <dt>{{ t('管理員') }}</dt>
+                        <dd>{{ t('👤 網站管理員：000') | replace('👤 網站管理員：', '') | replace('Website administrator: ', '') }}</dd>
+                    </dl>
+                </div>
             </div>
-            <!-- 右側資訊 -->
-            <div class="col-md-8">
-                <h3 class="fw-bold mb-1">{{ t('國立暨南國際大學資訊管理學系') }}</h3>
-                <h5 class="fw-light mb-4">National Chi Nan University Department of Information Management</h5>
 
-                <ul class="list-unstyled footer-info mb-0">
-                    <li class="mb-2">{{ t('🏠 地址：545301 南投縣埔里鎮大學路470號管理學院439室資訊管理學系') }}</li>
-                    <li class="mb-2">{{ t('📞 電話：049-2910960 #4541(教師相關事務)、#4543(學生相關事務)、#4545(系辦實習生)') }}</li>
-                    <li class="mb-2">{{ t('📠 傳真：049-2915205') }}</li>
-                    <li class="mb-2">✉️ Email：<a href="mailto:im@mail.ncnu.edu.tw" class="text-white text-decoration-none">im@mail.ncnu.edu.tw</a></li>
-                    <li class="mb-0">{{ t('👤 網站管理員：000') }}</li>
-                </ul>
+            <div class="footer-bottom">
+                <p class="mb-0">{{ t('Copyright © 2026 國立暨南國際大學資訊管理學系') }}</p>
+                <a href="#" class="footer-top-btn" title="{{ t('回到頂端') }}" aria-label="{{ t('回到頂端') }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M8 15a.5.5 0 0 0 .5-.5V2.707l3.146 3.147a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 1 0 .708.708L7.5 2.707V14.5a.5.5 0 0 0 .5.5z" />
+                    </svg>
+                </a>
             </div>
         </div>
+    </footer>
 
-        <hr class="border-secondary opacity-25">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const announcements = document.getElementById('home-announcements');
+        const announcementFilters = announcements.querySelectorAll('.announcement-filter');
 
-        <div class="d-flex justify-content-between align-items-center mt-3">
-            <p class="mb-0 text-white-50">{{ t('Copyright © 2026 國立暨南國際大學資訊管理學系') }}</p>
-            <!-- 回到頂端按鈕 -->
-            <a href="#" class="btn btn-primary rounded-0" title="{{ t('回到頂端') }}">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-up" viewBox="0 0 16 16">
-                  <path fill-rule="evenodd" d="M8 15a.5.5 0 0 0 .5-.5V2.707l3.146 3.147a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 1 0 .708.708L7.5 2.707V14.5a.5.5 0 0 0 .5.5z"/>
-                </svg>
-            </a>
-        </div>
-    </div>
-</footer>
+        function getAnnouncementItems() {
+            return announcements.querySelectorAll('#announcement-list [data-announcement-category]');
+        }
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-    const announcements = document.getElementById('home-announcements');
-    const announcementFilters = announcements.querySelectorAll('.announcement-filter');
-    const announcementItems = announcements.querySelectorAll('[data-announcement-category]');
+        for (const filter of announcementFilters) {
+            filter.addEventListener('click', () => {
+                const category = filter.dataset.category;
+                for (const button of announcementFilters) {
+                    button.setAttribute('aria-pressed', String(button === filter));
+                }
+                for (const item of getAnnouncementItems()) {
+                    item.hidden = category !== 'all' && item.dataset.announcementCategory !== category;
+                }
+            });
+        }
 
-    for (const filter of announcementFilters) {
-        filter.addEventListener('click', () => {
-            const category = filter.dataset.category;
-            for (const button of announcementFilters) {
-                button.setAttribute('aria-pressed', String(button === filter));
+        const createForm = document.getElementById('createAnnouncementForm');
+        if (createForm) {
+            createForm.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                const formData = new FormData(createForm);
+                const publishedOnValue = formData.get('published_on');
+                const linkUrlValue = formData.get('link_url');
+
+                const payload = {
+                    category: formData.get('category'),
+                    badge_text: formData.get('badge_text'),
+                    badge_style: formData.get('badge_style'),
+                    title: formData.get('title'),
+                    content: formData.get('content'),
+                    link_url: linkUrlValue ? String(linkUrlValue).trim() : null,
+                    published_on: publishedOnValue ? String(publishedOnValue) : null,
+                    is_pinned: formData.get('is_pinned') === 'on',
+                    open_periods_modal: formData.get('open_periods_modal') === 'on',
+                };
+
+                const res = await fetch('/api/announcements', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+
+                if (res.ok) {
+                    window.location.reload();
+                } else {
+                    const err = await res.json().catch(() => ({}));
+                    alert(err.detail || ui('新增公告失敗'));
+                }
+            });
+        }
+
+        async function deleteAnnouncement(announcementId) {
+            if (!confirm(ui('確定要刪除這則公告嗎？'))) return;
+
+            const res = await fetch(`/api/announcements/${announcementId}`, {
+                method: 'DELETE',
+            });
+
+            if (res.ok) {
+                window.location.reload();
+            } else {
+                const err = await res.json().catch(() => ({}));
+                alert(err.detail || ui('刪除公告失敗'));
             }
-            for (const item of announcementItems) {
-                item.hidden = category !== 'all' && item.dataset.announcementCategory !== category;
-            }
-        });
-    }
+        }
 
-    function changeFloor(button, floorName) {
-        // 1. 切換按鈕顏色
-        document.querySelectorAll('.floor-btn').forEach(btn => btn.classList.remove('active'));
-        button.classList.add('active');
+        function changeFloor(button, floorName) {
+            // 1. 切換按鈕顏色
+            document.querySelectorAll('.floor-btn').forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
 
-        // 2. 更新文字標題
-        document.getElementById('floorTitle').innerText = ui("目前顯示：管理學院 {floor}", {floor: floorName});
+            // 2. 更新文字標題
+            document.getElementById('floorTitle').innerText = ui("目前顯示：管理學院 {floor}", { floor: floorName });
 
-        // 3. 轉換檔名後綴：'B1' -> 'b1'，'1F' -> 'f1'、'2F' -> 'f2'...
-        const lower = floorName.toLowerCase();
-        const fileSuffix = lower.endsWith('f')
-            ? 'f' + lower.slice(0, -1)
-            : lower;
+            // 3. 轉換檔名後綴：'B1' -> 'b1'，'1F' -> 'f1'、'2F' -> 'f2'...
+            const lower = floorName.toLowerCase();
+            const fileSuffix = lower.endsWith('f')
+                ? 'f' + lower.slice(0, -1)
+                : lower;
 
-        const imgElement = document.getElementById('floorImage');
-        imgElement.src = `/static/images/floorplans${fileSuffix}.png`;
-    }
-</script>
+            const imgElement = document.getElementById('floorImage');
+            imgElement.src = `/static/images/floorplans${fileSuffix}.png`;
+        }
+        const annDetailModal = document.getElementById('announcementDetailModal');
+        if (annDetailModal) {
+            annDetailModal.addEventListener('show.bs.modal', (event) => {
+                const trigger = event.relatedTarget;
+                if (!trigger) return;
+
+                const badgeEl = document.getElementById('annDetailBadge');
+                badgeEl.textContent = trigger.dataset.detailBadge || '';
+                badgeEl.className = 'badge rounded-pill px-3 py-2 ' +
+                    (trigger.dataset.detailBadgeClass || 'bg-primary text-white');
+
+                document.getElementById('annDetailTitle').textContent = trigger.dataset.detailTitle || '';
+                document.getElementById('annDetailContent').textContent = trigger.dataset.detailContent || '';
+                document.getElementById('annDetailPublished').textContent = trigger.dataset.detailPublished || '';
+            });
+        }
+    </script>
 </body>
 </html>

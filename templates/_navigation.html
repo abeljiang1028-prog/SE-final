@@ -5,19 +5,36 @@
         <span aria-hidden="true">|</span>
         <a href="/language/en?next={{ current | urlencode }}" lang="en"{% if language == "en" %} aria-current="true"{% endif %}>EN</a>
     </nav>
-    {% include "_account_link.html" %}
+    <div class="site-account">{% include "_account_link.html" %}</div>
+    {% if module != 'C' or nav_admin %}
     <details class="site-menu">
         <summary aria-label="{{ t('功能選單') }}"><span aria-hidden="true"></span></summary>
-        <nav class="site-menu-panel" aria-label="{{ t('模組導覽') }}">
-            <a href="/">{{ t("主頁") }}</a>
-            <a href="/rooms-page">{{ t("空間查詢") }}</a>
-            <a href="/borrows-page">{{ t("空間/物品預約借用") }}</a>
-            {% if request.url.path == "/" and request.session.get("user", {}).get("role") == "admin" %}
-            <a href="/admin/inventory">{{ t("B 模組設備管理") }}</a>
+        <nav class="site-menu-panel" aria-label="{{ t('功能選單') }}">
+            {% if module == 'A' %}
+                {% set links = [('/rooms-page', '空間查詢'), ('/floorplans-page', '樓層導覽')] %}
+                {% if nav_admin %}{% set links = links + [('/admin/rooms-page', '教室管理'), ('/admin/positions-page', '平面圖位置管理')] %}{% endif %}
+            {% elif module == 'B' %}
+                {% set links = [('/borrows-page', '依教室查詢'), ('/borrows-page?view=date', '依日期查詢'), ('/my-borrows-page', '我的借用紀錄')] %}
+                {% if nav_admin %}{% set links = links + [('/admin/borrows-page', '管理員 - 借用審核'), ('/admin/inventory', '設備管理')] %}{% endif %}
+            {% elif module == 'C' %}
+                {% set links = [('/admin/teacher-accounts', '教師帳號審核')] %}
+            {% else %}
+                {% set links = [('/#floorTitle', '管院平面圖'), ('/#home-announcements', '系統公告與借用規範')] %}
             {% endif %}
-            <a href="/scheduling-page">{{ t("志願排課模組") }}</a>
-            <a href="/lost-found-page">{{ t("失物招領") }}</a>
-            <a href="https://www.im.ncnu.edu.tw/" target="_blank" rel="noopener noreferrer">{{ t("🌐 資管系官方網站") }}</a>
+            {% for url, label in links %}
+            {% set selected = current == url or (url == '/rooms-page' and path.startswith('/rooms-page/')) or (url == '/borrows-page' and (path == '/borrows-room-page' or (path == url and request.query_params.get('view') != 'date'))) or (url == '/borrows-page?view=date' and (path == '/borrows-date-page' or (path == '/borrows-page' and request.query_params.get('view') == 'date'))) %}
+            <a href="{{ url }}"{% if selected %} class="active" aria-current="page"{% endif %}>{{ t(label) if label != '系統公告與借用規範' else (t('📢 系統公告與借用規範') | replace('📢 ', '')) }}</a>
+            {% endfor %}
+            {% if module == 'home' %}
+                {% if path == '/' %}
+                <button type="button" data-bs-toggle="modal" data-bs-target="#periodsModal">{{ t('節次時間表') }}</button>
+                {% if nav_admin %}<button type="button" data-bs-toggle="modal" data-bs-target="#createAnnouncementModal">{{ t('新增系統公告') }}</button>{% endif %}
+                {% endif %}
+                <a href="https://www.im.ncnu.edu.tw/" target="_blank" rel="noopener noreferrer">{{ t('🌐 資管系官方網站') | replace('🌐 ', '') }}</a>
+            {% endif %}
         </nav>
     </details>
+    {% else %}
+    <span class="site-menu-slot" aria-hidden="true"></span>
+    {% endif %}
 </div>

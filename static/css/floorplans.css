@@ -60,20 +60,41 @@ main {
 #floorButtons {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: var(--space-xs);
+  gap: 10px;
+  padding: 18px 14px;
+  background-color: var(--film-dark);
+  border: 2px solid var(--color-ink);
+  border-radius: 4px;
+  box-shadow: var(--shadow-polaroid);
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 10px,
+      var(--color-paper) 10px 22px,
+      transparent 22px 34px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 10px,
+      var(--color-paper) 10px 22px,
+      transparent 22px 34px
+    );
+  background-size: 100% 7px, 100% 7px;
+  background-position: 8px 5px, 8px calc(100% - 5px);
+  background-repeat: no-repeat;
 }
 
 #floorButtons button {
   min-height: 48px;
-  background: var(--color-paper);
-  color: var(--color-ink-2);
-  border: var(--rule-hair) solid var(--color-rule-2);
-  border-radius: var(--radius-pill);
+  background: #462B1D;
+  color: var(--color-paper);
+  border: 1.5px solid var(--film-border);
+  border-radius: 2px;
   padding: var(--space-sm) var(--space-md);
   font-family: var(--font-outlier);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-lg);
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   transition: background-color var(--dur-micro) var(--ease-out),
               color var(--dur-micro) var(--ease-out),
@@ -81,15 +102,17 @@ main {
 }
 
 #floorButtons button:hover {
-  background: var(--color-paper-2);
-  border-color: var(--color-ink);
-  color: var(--color-ink);
+  background: #5E3B28;
+  border-color: var(--kodak-gold);
+  color: var(--kodak-gold);
 }
 
 #floorButtons button.active {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-accent-ink);
+  background: var(--kodak-gold);
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+  font-weight: 700;
+  box-shadow: 0 0 0 2px var(--kodak-amber);
 }
 
 .section-heading {

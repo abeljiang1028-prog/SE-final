@@ -4,7 +4,7 @@
 
 body {
     margin: 0;
-    font-family: Arial, "Microsoft JhengHei", sans-serif;
+    font-family: var(--font-ui);
     background: #f1f5f9;
     color: #243746;
 }

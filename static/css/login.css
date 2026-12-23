@@ -160,3 +160,61 @@
     background: #ecfdf5;
     color: #166534;
 }
+
+/* Password hold-to-reveal toggle */
+.password-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-wrap input {
+    width: 100%;
+    padding-right: 44px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-input);
+    background: transparent;
+    color: var(--color-muted);
+    cursor: pointer;
+    user-select: none;
+    touch-action: none;
+    transition: color var(--dur-micro) var(--ease-out),
+                background-color var(--dur-micro) var(--ease-out);
+}
+
+.password-toggle:hover {
+    color: var(--color-ink);
+    background: var(--color-paper-2);
+}
+
+.password-toggle:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+}
+
+.password-toggle .icon-eye-off {
+    display: none;
+}
+
+.password-toggle.is-showing {
+    color: var(--color-accent);
+}
+
+.password-toggle.is-showing .icon-eye {
+    display: none;
+}
+
+.password-toggle.is-showing .icon-eye-off {
+    display: block;
+}

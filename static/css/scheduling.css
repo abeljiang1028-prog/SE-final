@@ -80,8 +80,8 @@
 }
 
 .scheduling-card-header {
-  background: #ffffff;
-  border-bottom: 1px solid var(--sched-border);
+  background: var(--color-paper-2);
+  border-bottom: 1.5px dashed var(--color-rule-2);
   padding: 14px 18px;
   color: var(--sched-navy);
 }
@@ -140,7 +140,7 @@
 #c-slot,
 #c-end-slot,
 .calendar-table .time-col {
-  font-family: "Consolas", "Monaco", "Courier New", "Microsoft JhengHei", monospace;
+  font-family: var(--font-outlier);
 }
 
 optgroup {

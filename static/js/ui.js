@@ -35,7 +35,29 @@ function roomDetailValue(value) {
 
 document.addEventListener("click", (event) => {
     for (const menu of document.querySelectorAll(".site-menu[open]")) {
-        if (!menu.contains(event.target)) menu.open = false;
+        if (!menu.contains(event.target) || event.target.closest(".site-menu-panel a, .site-menu-panel button")) {
+            menu.open = false;
+        }
+    }
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+    for (const menu of document.querySelectorAll(".site-menu")) {
+        let closeTimer;
+
+        menu.addEventListener("pointerenter", (event) => {
+            if (event.pointerType !== "mouse") return;
+            clearTimeout(closeTimer);
+            menu.open = true;
+        });
+
+        menu.addEventListener("pointerleave", (event) => {
+            if (event.pointerType !== "mouse") return;
+            clearTimeout(closeTimer);
+            closeTimer = setTimeout(() => {
+                if (!menu.querySelector(":focus-visible")) menu.open = false;
+            }, 150);
+        });
     }
 });
 

@@ -1,13 +1,22 @@
 import os
+from datetime import date
+from typing import Literal, Optional
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 from starlette.middleware.sessions import SessionMiddleware
 
+from announcements_store import (
+    create_announcement as create_announcement_store,
+    delete_announcement as delete_announcement_store,
+    ensure_initialized,
+    list_announcements as list_announcements_store,
+)
 from db import get_db
-from routes.admin import router as admin_router, require_admin
+from routes.admin import require_admin, router as admin_router
 from routes.admin_borrows import router as admin_borrows_router
 from routes.auth import require_approved_user, router as auth_router
 from routes.borrows import router as borrows_router
@@ -17,15 +26,6 @@ from routes.rooms import router as rooms_router
 from routes.scheduling import check_scheduling_role, router as scheduling_router
 from routes.signin import login_url, return_path, router as signin_router, session_csrf
 from ui import templates
-from datetime import date
-from typing import Literal, Optional
-from pydantic import BaseModel, Field
-from announcements_store import (
-    ensure_initialized,
-    list_announcements as list_announcements_store,
-    create_announcement as create_announcement_store,
-    delete_announcement as delete_announcement_store,
-)
 
 load_dotenv()
 
@@ -39,7 +39,7 @@ ensure_initialized()
 app = FastAPI(
     title="SE-final API",
     description="三人期末專案共用 API",
-    version="1.0.0"
+    version="1.0.0",
 )
 app.mount("/static", StaticFiles(directory="static"), name="static")
 app.include_router(admin_borrows_router)
@@ -50,7 +50,7 @@ app.add_middleware(
     secret_key=secret_key,
     session_cookie="se_final_session",
     same_site="lax",
-    https_only=os.getenv("SESSION_HTTPS_ONLY", "").lower() == "true"
+    https_only=os.getenv("SESSION_HTTPS_ONLY", "").lower() == "true",
 )
 
 # 加入帳號系統路由
@@ -82,8 +82,11 @@ def set_language(language: str, next: str = "/"):
         raise HTTPException(status_code=404)
     response = RedirectResponse(return_path(next), status_code=303)
     response.set_cookie(
-        "ui_language", language, max_age=365 * 24 * 60 * 60,
-        httponly=True, samesite="lax",
+        "ui_language",
+        language,
+        max_age=365 * 24 * 60 * 60,
+        httponly=True,
+        samesite="lax",
         secure=os.getenv("SESSION_HTTPS_ONLY", "").lower() == "true",
     )
     return response
@@ -93,37 +96,30 @@ def set_language(language: str, next: str = "/"):
 def test_db():
     with get_db() as conn:
         with conn.cursor() as cur:
-            cur.execute("""
+            cur.execute(
+                """
                 SELECT
                     current_database() AS database,
                     current_user AS db_user
-            """)
+                """
+            )
             result = cur.fetchone()
 
     return {
         "status": "success",
         "database": result["database"],
-        "db_user": result["db_user"]
+        "db_user": result["db_user"],
     }
 
 
 @app.get("/rooms-page", response_class=HTMLResponse)
 def rooms_page(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="rooms.html"
-    )
+    return templates.TemplateResponse(request=request, name="rooms.html")
 
 
 @app.get("/admin/rooms-page", response_class=HTMLResponse)
-def admin_rooms_page(
-    request: Request,
-    admin=Depends(require_admin)
-):
-    return templates.TemplateResponse(
-        request=request,
-        name="admin_rooms.html"
-    )
+def admin_rooms_page(request: Request, admin=Depends(require_admin)):
+    return templates.TemplateResponse(request=request, name="admin_rooms.html")
 
 
 @app.get("/rooms-page/{room_id}", response_class=HTMLResponse)
@@ -131,28 +127,21 @@ def room_detail_page(request: Request, room_id: int):
     return templates.TemplateResponse(
         request=request,
         name="room_detail.html",
-        context={"room_id": room_id}
+        context={"room_id": room_id},
     )
 
 
 @app.get("/floorplans-page", response_class=HTMLResponse)
 def floorplans_page(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="floorplans.html"
-    )
+    return templates.TemplateResponse(request=request, name="floorplans.html")
 
 
 # 管理員空間位置設定頁面
 @app.get("/admin/positions-page", response_class=HTMLResponse)
-def admin_positions_page(
-    request: Request,
-    admin=Depends(require_admin)
-):
-    return templates.TemplateResponse(
-        request=request,
-        name="admin_positions.html"
-    )
+def admin_positions_page(request: Request, admin=Depends(require_admin)):
+    return templates.TemplateResponse(request=request, name="admin_positions.html")
+
+
 def require_borrow_page_user(request: Request):
     try:
         return require_approved_user(request)
@@ -169,45 +158,40 @@ def require_borrow_page_user(request: Request):
 
 @app.get("/borrows-page", response_class=HTMLResponse)
 def borrows_page(request: Request, user=Depends(require_borrow_page_user)):
-    return templates.TemplateResponse(
-        request=request,
-        name="borrows_home.html"
-    )
+    return templates.TemplateResponse(request=request, name="borrows_home.html")
 
 
 @app.get("/my-borrows-page", response_class=HTMLResponse)
 def my_borrows_page(request: Request, user=Depends(require_borrow_page_user)):
-    return templates.TemplateResponse(
-        request=request,
-        name="my_borrows.html"
-    )
+    return templates.TemplateResponse(request=request, name="my_borrows.html")
 
 
 @app.get("/borrows-room-page", response_class=HTMLResponse)
-def borrows_room_page(request: Request, room_id: int, user=Depends(require_borrow_page_user)):
+def borrows_room_page(
+    request: Request, room_id: int, user=Depends(require_borrow_page_user)
+):
     return templates.TemplateResponse(
         request=request,
         name="borrows_room.html",
-        context={"room_id": room_id}
+        context={"room_id": room_id},
     )
 
 
 @app.get("/borrows-date-page", response_class=HTMLResponse)
-def borrows_date_page(request: Request, date: str, user=Depends(require_borrow_page_user)):
+def borrows_date_page(
+    request: Request, date: str, user=Depends(require_borrow_page_user)
+):
     # 將使用者選擇的日期傳給模板
     return templates.TemplateResponse(
         request=request,
         name="borrows_date.html",
-        context={"selected_date": date}
+        context={"selected_date": date},
     )
 
 
 @app.get("/admin/borrows-page", response_class=HTMLResponse)
 def admin_borrows_page(request: Request, admin=Depends(require_admin)):
-    return templates.TemplateResponse(
-        request=request,
-        name="admin_borrows.html"
-    )
+    return templates.TemplateResponse(request=request, name="admin_borrows.html")
 
 
 @app.get("/scheduling-page", response_class=HTMLResponse)
@@ -226,11 +210,13 @@ def scheduling_page(request: Request, user=Depends(require_borrow_page_user)):
             status_code=exc.status_code,
             headers={"Cache-Control": "no-store"},
         )
-    template_name = "admin_scheduling.html" if user.get("role") == "admin" else "scheduling.html"
+    template_name = (
+        "admin_scheduling.html" if user.get("role") == "admin" else "scheduling.html"
+    )
     return templates.TemplateResponse(
         request=request,
         name=template_name,
-        context={"current_user": user}
+        context={"current_user": user},
     )
 
 
@@ -239,16 +225,16 @@ def admin_scheduling_page(request: Request, admin=Depends(require_admin)):
     return templates.TemplateResponse(
         request=request,
         name="admin_scheduling.html",
-        context={"current_user": admin}
+        context={"current_user": admin},
     )
-
-
 
 
 class AnnouncementCreate(BaseModel):
     category: Literal["booking", "scheduling"] = "booking"
     badge_text: str = Field(..., min_length=1, max_length=30)
-    badge_style: Literal["warning", "info", "success", "primary", "secondary", "danger"] = "primary"
+    badge_style: Literal[
+        "warning", "info", "success", "primary", "secondary", "danger"
+    ] = "primary"
     title: str = Field(..., min_length=1, max_length=200)
     content: str = Field(..., min_length=1)
     link_url: Optional[str] = Field(default=None, max_length=255)
@@ -273,7 +259,9 @@ def _sanitize_link_url(link_url: Optional[str]) -> Optional[str]:
         return None
     # 僅允許站內相對路徑（如 /borrows-page），避免 javascript: 或外部跳轉風險
     if not cleaned.startswith("/") or cleaned.startswith("//"):
-        raise HTTPException(status_code=400, detail="連結網址必須是以 / 開頭的站內路徑")
+        raise HTTPException(
+            status_code=400, detail="連結網址必須是以 / 開頭的站內路徑"
+        )
     return cleaned
 
 

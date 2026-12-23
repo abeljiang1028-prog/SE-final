@@ -94,10 +94,10 @@
 }
 
 .booking-page :is(.card, .table-responsive, .modal-content) {
-    border: 1px solid #dbe5ee;
-    border-radius: 14px;
-    background: white;
-    box-shadow: 0 4px 20px #00000008;
+    border: 1.5px solid var(--color-rule-2);
+    border-radius: var(--radius-card);
+    background: var(--color-sheet);
+    box-shadow: var(--shadow-card);
 }
 
 .booking-page .table-responsive .table {

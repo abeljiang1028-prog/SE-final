@@ -329,7 +329,7 @@ button.btn-secondary:hover {
 
 /* Native Dialog Modals */
 dialog.lf-dialog {
-  width: min(620px, calc(100vw - 32px));
+  width: min(620px, calc(100% - 32px));
   max-height: 90dvh;
   padding: 0;
   border: var(--rule-hair) solid var(--color-rule-2);
