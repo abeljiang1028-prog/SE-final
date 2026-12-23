@@ -6,6 +6,7 @@
     <title>{{ t('空間/物品借用 - 入口') }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="/static/css/borrows.css?v=2" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/room-cards.css?v=1">
     {% include "_ui_head.html" %}
 </head>
 <body class="booking-page">
@@ -41,6 +42,14 @@
                     <button class="btn btn-primary w-100" onclick="goToRoom()">{{ t('查看該教室借用狀況') }}</button>
                 </div>
             </div>
+            <section class="mt-4" aria-labelledby="booking-rooms-title">
+                <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+                    <h2 class="h4 mb-0" id="booking-rooms-title">{{ t('教室清單') }}</h2>
+                    <span id="bookingRoomCount" class="text-secondary"></span>
+                </div>
+                <p id="bookingRoomStatus" class="text-secondary" role="status">{{ t('正在載入空間資料...') }}</p>
+                <div id="bookingRoomList" class="room-card-grid"></div>
+            </section>
         </div>
 
         <!-- 依日期查詢 -->
@@ -57,8 +66,12 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/static/js/room-cards.js?v=1"></script>
 <script>
     document.addEventListener("DOMContentLoaded", async function() {
+        const status = document.getElementById('bookingRoomStatus');
+        const select = document.getElementById('roomSelect');
+        const roomList = document.getElementById('bookingRoomList');
         try {
             const response = await fetch('/borrows/rooms');
             if (response.status === 401) {
@@ -66,14 +79,19 @@
                 window.location.href = "/login?next=" + encodeURIComponent(location.pathname + location.search);
                 return;
             }
+            if (!response.ok) throw new Error(ui("載入教室失敗"));
             const data = await response.json();
-            const select = document.getElementById('roomSelect');
-            select.innerHTML = `<option value="">${ui("-- 請選擇 --")}</option>`;
-            
+            select.replaceChildren(new Option(ui("-- 請選擇 --"), ""));
             data.rooms.forEach(room => {
-                select.add(new Option(room.code + " - " + room.name, room.id));
+                select.add(new Option(room.code + " - " + ui(room.name), room.id));
+                roomList.appendChild(createRoomCard(room, "查看可借時段", `/borrows-room-page?room_id=${encodeURIComponent(room.id)}`));
             });
+            document.getElementById('bookingRoomCount').textContent = ui("共 {count} 筆空間", {count: data.rooms.length});
+            status.hidden = data.rooms.length > 0;
+            status.textContent = ui("找不到符合條件的空間。");
         } catch (error) {
+            select.replaceChildren(new Option(ui("載入教室失敗"), ""));
+            status.textContent = ui("載入教室失敗");
             console.error(ui("載入教室失敗"), error);
         }
     });
@@ -81,7 +99,7 @@
     function goToRoom() {
         const roomId = document.getElementById('roomSelect').value;
         if (!roomId) return alert(ui("請先選擇教室"));
-        window.location.href = `/borrows-room-page?room_id=${roomId}`;
+        window.location.href = `/borrows-room-page?room_id=${encodeURIComponent(roomId)}`;
     }
 
     function goToDate() {

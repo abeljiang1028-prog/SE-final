@@ -1,4 +1,5 @@
 import asyncio
+import json
 from http.cookies import SimpleCookie
 import os
 import re
@@ -144,6 +145,31 @@ class SigninTests(unittest.TestCase):
         self.assertEqual((code, headers[b"location"]), (303, destination.encode()))
         with patch("main.require_approved_user", return_value=self.user):
             self.assertEqual(self.request("GET", destination)[0], 200)
+
+    def test_booking_room_list_uses_shared_room_cards_and_metadata(self):
+        self.assertEqual(self.request("GET", "/borrows/rooms")[0], 401)
+        with patch("routes.signin.authenticate", return_value=self.user):
+            self.assertEqual(self.request("POST", "/login", {
+                "username": "test", "password": "pw", "csrf": self.csrf(),
+            })[0], 303)
+        room = {"id": 42, "code": "管112", "name": "一般教室", "floor": "1F",
+                "capacity": 50, "equipment": "投影機、白板", "image_url": "/static/images/example.jpg"}
+        with patch("routes.borrows.get_db") as database:
+            cursor = database.return_value.__enter__.return_value.cursor.return_value.__enter__.return_value
+            cursor.fetchall.return_value = [room]
+            status, _, body = self.request("GET", "/borrows/rooms")
+            self.assertEqual(status, 200)
+            self.assertEqual(json.loads(body), {"rooms": [room]})
+            for column in ("floor", "capacity", "equipment", "image_url"):
+                self.assertIn(column, cursor.execute.call_args.args[0])
+        with patch("main.require_approved_user", return_value=self.user):
+            _, _, booking = self.request("GET", "/borrows-page")
+            _, _, spaces = self.request("GET", "/rooms-page")
+            for page in (booking, spaces):
+                self.assertIn('/static/js/room-cards.js', page)
+                self.assertIn('/static/css/room-cards.css', page)
+            self.assertIn('id="bookingRoomList" class="room-card-grid"', booking)
+            self.assertIn('/borrows-room-page?room_id=', booking)
 
     def test_inventory_routes_require_an_administrator(self):
         form = {"code": "KEY", "name": "Key", "category": "key", "quantity": 1, "csrf": "bad"}
